@@ -10,6 +10,7 @@ export const MARKETING_SERVICE_SEO: Pick<
   | 'social-media-content'
   | 'digital-advertising'
   | 'consultoria'
+  | 'content-day'
 > = {
   'content-strategy': {
     pt: {
@@ -969,6 +970,128 @@ export const MARKETING_SERVICE_SEO: Pick<
           question: 'Lieu ?',
           answer:
             'Remote ou Faro/Algarve.',
+        },
+      ],
+    },
+  },
+  'content-day': {
+    pt: {
+      metaTitle: 'Content Day — produção de conteúdo num dia',
+      metaDescription:
+        'Um dia de captação para foto, vídeo e peças de redes sociais prontas a publicar. Flow Productions em Faro, Portugal: Content Day para marcas em Portugal e na UE.',
+      keywords: [
+        'content day',
+        'produção de conteúdo',
+        'dia de captação',
+        'conteúdo redes sociais',
+        'Flow Productions Faro',
+        'content day Algarve',
+      ],
+      schemaFaqs: [
+        {
+          question: 'O que é um Content Day?',
+          answer:
+            'É um dia de produção concentrada em que a Flow planeia, capta e organiza foto, vídeo e peças para redes sociais, site ou campanhas. O objetivo é sair com um lote de conteúdos alinhados com a marca, em vez de produções isoladas ao longo do ano.',
+        },
+        {
+          question: 'O que está incluído?',
+          answer:
+            'Brief e shot list, direção no dia, captação de imagem e som, e um conjunto de peças editadas ou prontas a editar conforme o âmbito acordado. O volume exato — reels, fotos de produto, entrevistas — fica definido na proposta.',
+        },
+        {
+          question: 'Onde acontece?',
+          answer:
+            'No estúdio, nas instalações do cliente ou num local combinado no Algarve e em Portugal. A Flow Productions está em Faro e trabalha com marcas em todo o país e na UE.',
+        },
+        {
+          question: 'Quanto tempo demora a receber os conteúdos?',
+          answer:
+            'A captação é num dia. A entrega das peças editadas depende do volume e das rondas de revisão, e fica calendarizada no kickoff.',
+        },
+        {
+          question: 'Serve para que tipo de marcas?',
+          answer:
+            'Marcas que precisam de consistência nas redes, lançamentos, hospitalidade, retalho ou campanhas sazonais e querem produzir muito conteúdo útil numa única sessão.',
+        },
+      ],
+    },
+    en: {
+      metaTitle: 'Content Day — one-day content production',
+      metaDescription:
+        'A one-day shoot for photo, video and social pieces ready to publish. Flow Productions in Faro, Portugal: Content Days for brands across Portugal and the EU.',
+      keywords: [
+        'content day',
+        'content production day',
+        'social content shoot',
+        'brand content batch',
+        'Flow Productions Faro',
+        'Algarve content studio',
+      ],
+      schemaFaqs: [
+        {
+          question: 'What is a Content Day?',
+          answer:
+            'A concentrated production day where Flow plans, captures and organises photo, video and pieces for social, web or campaigns. You leave with a batch of on-brand content instead of one-off shoots through the year.',
+        },
+        {
+          question: 'What is included?',
+          answer:
+            'Brief and shot list, on-set direction, image and sound capture, and a set of edited or edit-ready pieces depending on scope. Exact volume — reels, product stills, interviews — is fixed in the proposal.',
+        },
+        {
+          question: 'Where does it take place?',
+          answer:
+            'In studio, at your premises or an agreed location in the Algarve and across Portugal. Flow Productions is based in Faro and works with brands nationwide and in the EU.',
+        },
+        {
+          question: 'When do we receive the assets?',
+          answer:
+            'Capture happens in one day. Edited delivery depends on volume and review rounds, and is scheduled at kickoff.',
+        },
+        {
+          question: 'Who is it for?',
+          answer:
+            'Brands that need consistent social content, launches, hospitality, retail or seasonal campaigns and want a useful batch from a single session.',
+        },
+      ],
+    },
+    fr: {
+      metaTitle: 'Content Day — production de contenu en une journée',
+      metaDescription:
+        'Une journée de captation photo, vidéo et contenus sociaux prêts à publier. Flow Productions à Faro, Portugal : Content Day pour les marques au Portugal et dans l’UE.',
+      keywords: [
+        'content day',
+        'journée de contenu',
+        'production réseaux sociaux',
+        'tournage de marque',
+        'Flow Productions Faro',
+        'studio contenu Algarve',
+      ],
+      schemaFaqs: [
+        {
+          question: 'Qu’est-ce qu’un Content Day ?',
+          answer:
+            'Une journée de production concentrée où Flow planifie, capte et organise photo, vidéo et pièces pour les réseaux, le site ou les campagnes. Vous repartez avec un lot de contenus alignés sur la marque.',
+        },
+        {
+          question: 'Qu’est-ce qui est inclus ?',
+          answer:
+            'Brief et shot list, direction sur place, captation image et son, et un ensemble de pièces montées ou prêtes à monter selon le périmètre. Le volume est fixé dans la proposition.',
+        },
+        {
+          question: 'Où cela se passe-t-il ?',
+          answer:
+            'En studio, chez le client ou sur un lieu convenu en Algarve et au Portugal. Flow Productions est à Faro et travaille avec des marques dans tout le pays et l’UE.',
+        },
+        {
+          question: 'Quand recevons-nous les fichiers ?',
+          answer:
+            'La captation tient en une journée. La livraison des pièces montées dépend du volume et des retours, et est calendrier au kickoff.',
+        },
+        {
+          question: 'Pour quelles marques ?',
+          answer:
+            'Marques qui ont besoin de régularité sur les réseaux, de lancements, d’hôtellerie, de retail ou de campagnes saisonnières, et veulent beaucoup de contenu utile en une session.',
         },
       ],
     },

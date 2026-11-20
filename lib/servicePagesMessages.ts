@@ -1050,6 +1050,16 @@ const DEFS: Def[] = [
     },
   },
   {
+    slug: 'content-day',
+    cat: 'marketing',
+    title: { pt: 'Content Day', en: 'Content Day', fr: 'Content Day' },
+    tagline: {
+      pt: 'Um dia de produção concentrada para captar foto, vídeo e peças prontas a publicar.',
+      en: 'A concentrated production day to capture photo, video and publish-ready pieces.',
+      fr: 'Une journée de production concentrée pour capturer photo, vidéo et contenus prêts à publier.',
+    },
+  },
+  {
     slug: 'storytelling-audiovisual',
     cat: 'audiovisual',
     title: { pt: 'Storytelling Audiovisual', en: 'Audiovisual Storytelling', fr: 'Storytelling audiovisuel' },

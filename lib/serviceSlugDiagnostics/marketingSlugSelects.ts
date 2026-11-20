@@ -11,7 +11,8 @@ export const MARKETING_SLUG_SELECTS: Record<
   | 'brand-strategy'
   | 'social-media-content'
   | 'digital-advertising'
-  | 'consultoria',
+  | 'consultoria'
+  | 'content-day',
   Four
 > = {
   'content-strategy': [
@@ -252,6 +253,36 @@ export const MARKETING_SLUG_SELECTS: Record<
       l('RACI par iniciativa', 'RACI per initiative', 'RACI par initiative'),
       l('Revisões trimestrais formais', 'Formal quarterly reviews', 'Revues trimestrielles formelles'),
       l('Playbook partilhado com agency', 'Shared playbook with agency', 'Playbook partagé avec l’agence'),
+    ]),
+  ],
+  'content-day': [
+    sb(l('O que falta hoje em conteúdo', 'What content is missing today', 'Ce qui manque en contenu'), [
+      l('Poucas peças novas por mês', 'Too few new pieces per month', 'Trop peu de pièces par mois'),
+      l('Foto e vídeo desatualizados', 'Outdated photo and video', 'Photo et vidéo datées'),
+      l('Redes sem ritmo de publicação', 'Social without a publishing rhythm', 'Réseaux sans rythme'),
+      l('Lançamento sem material suficiente', 'Launch without enough assets', 'Lancement sans assez de matière'),
+      l('Já produzimos, mas de forma dispersa', 'We produce, but in a scattered way', 'On produit, mais de façon dispersée'),
+    ]),
+    sb(l('Objetivo do Content Day', 'Content Day goal', 'Objectif du Content Day'), [
+      l('Alimentar redes durante meses', 'Feed social for months', 'Alimenter les réseaux pendant des mois'),
+      l('Lançar produto ou campanha', 'Launch a product or campaign', 'Lancer un produit ou une campagne'),
+      l('Retratos de equipa e bastidores', 'Team portraits and behind the scenes', 'Portraits d’équipe et coulisses'),
+      l('Conteúdo para site e anúncios', 'Content for site and ads', 'Contenu pour site et ads'),
+      l('Renovar o banco de imagens da marca', 'Refresh the brand asset library', 'Renouveler la banque d’images'),
+    ]),
+    sb(l('Principal constrangimento', 'Main constraint', 'Contrainte principale'), [
+      l('Pouco tempo das pessoas-chave', 'Little time from key people', 'Peu de temps des personnes clés'),
+      l('Local ou logística por definir', 'Location or logistics still open', 'Lieu ou logistique à définir'),
+      l('Mensagem ainda pouco clara', 'Message still unclear', 'Message encore flou'),
+      l('Orçamento para um dia, não uma série', 'Budget for one day, not a series', 'Budget pour un jour, pas une série'),
+      l('Aprovações lentas antes do dia', 'Slow approvals before the day', 'Approbations lentes avant le jour'),
+    ]),
+    sb(l('Maturidade de produção', 'Production maturity', 'Maturité de production'), [
+      l('Nunca fizemos um dia dedicado', 'Never done a dedicated shoot day', 'Jamais de journée dédiée'),
+      l('Shoots pontuais sem plano', 'One-off shoots without a plan', 'Tournages ponctuels sans plan'),
+      l('Shot list e referências prontas', 'Shot list and references ready', 'Shot list et références prêtes'),
+      l('Calendário editorial à espera de peças', 'Editorial calendar waiting on assets', 'Calendrier éditorial en attente'),
+      l('Playbook de conteúdo recorrente', 'Recurring content playbook', 'Playbook de contenu récurrent'),
     ]),
   ],
 };

@@ -25,6 +25,7 @@ export const SERVICE_ITEM_HREF: Record<string, Record<number, string>> = {
     6: '/servicos/digital-advertising',
     7: '/servicos/storytelling',
     8: '/servicos/consultoria',
+    9: '/servicos/content-day',
   },
   audiovisual: {
     1: '/servicos/storytelling-audiovisual',
@@ -66,6 +67,7 @@ export const SERVICE_PAGE_SLUGS = [
   'social-media-content',
   'digital-advertising',
   'consultoria',
+  'content-day',
   'storytelling-audiovisual',
   'fotografia',
   'video',
