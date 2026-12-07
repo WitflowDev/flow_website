@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
 const ECORIS_URL = 'https://ecoris.pt/';
@@ -39,7 +39,7 @@ export default async function EcorisPage({
 
   return (
     <div className="bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       <section className="-mt-20 pt-20 w-full overflow-hidden bg-gray-100">
         <Image

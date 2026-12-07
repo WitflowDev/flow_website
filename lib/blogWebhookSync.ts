@@ -2,11 +2,12 @@ import { marked } from 'marked';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { extractCoverImageUrl } from '@/lib/blogCms';
 import { parseCmsAuthor, type BlogAuthorLocales } from '@/lib/blogAuthor';
+import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
 async function mdToHtml(md: string): Promise<string> {
   if (!md) return '';
-  if (md.trimStart().startsWith('<')) return md;
-  return await marked(md, { gfm: true, breaks: true });
+  const html = md.trimStart().startsWith('<') ? md : await marked(md, { gfm: true, breaks: true });
+  return sanitizeBlogHtml(html);
 }
 
 export type BlogWebhookPayload = {

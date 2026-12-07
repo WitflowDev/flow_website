@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { getPageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import ContactPageClient from './ContactPageClient';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
@@ -43,7 +43,7 @@ export default async function ContactPage({
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
       <ContactPageClient />
     </>
   );

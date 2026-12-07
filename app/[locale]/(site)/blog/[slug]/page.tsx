@@ -3,13 +3,14 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
-import { getPageMetadata, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
 import RegisterSlugMap from '@/components/blog/RegisterSlugMap';
 import { resolveBlogAuthor, type BlogAuthorLocales } from '@/lib/blogAuthor';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
+import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
 
@@ -185,9 +186,10 @@ export default async function BlogPostPage({
   const title = post.title?.[locale] || post.title?.pt || '';
   const excerpt = post.excerpt?.[locale] || post.excerpt?.pt || '';
   const contentRaw = post.content?.[locale] || post.content?.pt || '';
-  const content = contentRaw && !contentRaw.trimStart().startsWith('<')
+  const rendered = contentRaw && !contentRaw.trimStart().startsWith('<')
     ? await marked(contentRaw, { gfm: true, breaks: true })
     : contentRaw;
+  const content = sanitizeBlogHtml(rendered);
   const coverImage = await resolveBlogCoverImage(post);
   const seoImage = coverImage || '/images/og-default.jpg';
   const author = resolveBlogAuthor(post, locale);
@@ -219,8 +221,8 @@ export default async function BlogPostPage({
   return (
     <div className="bg-white min-h-screen">
       <RegisterSlugMap slugMap={post.slug ?? {}} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       {coverImage && (
         <div className="hidden md:block relative w-full aspect-[2/1] overflow-hidden bg-gray-200">

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveGoogleDriveVideoUrl } from '@/lib/resolveGoogleDriveVideoUrl';
+import { isAllowedDriveFileId } from '@/lib/allowedDriveFile';
 import { getClientIp, rateLimit } from '@/lib/publicApiGuard';
 
 export const dynamic = 'force-dynamic';
@@ -15,8 +16,13 @@ export async function GET(request: NextRequest) {
   }
 
   const ip = getClientIp(request);
-  if (!rateLimit(`drive-video:${ip}`, { limit: 60, windowMs: 60_000 })) {
+  const allowedRate = await rateLimit(`drive-video:${ip}`, { limit: 60, windowMs: 60_000 });
+  if (!allowedRate) {
     return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
+
+  if (!(await isAllowedDriveFileId(fileId))) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   try {

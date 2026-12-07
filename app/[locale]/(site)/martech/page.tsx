@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, breadcrumbJsonLd, faqJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript } from '@/lib/seo';
 import MartechDiagnostic from '@/components/martech/MartechDiagnostic';
 import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
 
@@ -58,8 +58,8 @@ export default async function MartechPage({
 
   return (
     <div className="bg-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
 
       {/* Hero Section with Image - Hidden on mobile */}
       <section className="hidden md:block relative w-full overflow-hidden bg-[#5b54a0]">
