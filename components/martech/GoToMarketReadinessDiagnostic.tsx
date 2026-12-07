@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { GtmReadinessResponse } from '@/app/api/tools/go-to-market-readiness-diagnostic/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
   currentSituation: { launching: 'launching a new offer', repositioning: 'repositioning an existing offer', entering: 'entering a new market or segment', scaling: 'trying to scale an existing motion', notSure: 'not sure' },
@@ -81,7 +82,7 @@ export default function GoToMarketReadinessDiagnostic({ locale }: Props) {
       const res = await fetch('/api/tools/website-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, language: lang }),
+        body: publicToolJson({ url, language: lang }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -184,7 +185,7 @@ export default function GoToMarketReadinessDiagnostic({ locale }: Props) {
         const res = await fetch('/api/tools/go-to-market-readiness-diagnostic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildPayload()),
+          body: publicToolJson(buildPayload()),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');

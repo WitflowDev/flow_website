@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { PaidMediaWasteAuditResponse } from '@/app/api/tools/paid-media-waste-audit/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
   monthlyAdSpend: {
@@ -139,7 +140,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
       const res = await fetch('/api/tools/website-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, language: lang }),
+        body: publicToolJson({ url, language: lang }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -258,7 +259,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
         const res = await fetch('/api/tools/paid-media-waste-audit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildPayload()),
+          body: publicToolJson(buildPayload()),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');

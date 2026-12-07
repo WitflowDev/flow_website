@@ -25,6 +25,7 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  serverExternalPackages: ['undici'],
   experimental: {
     optimizePackageImports: ['framer-motion', 'lucide-react'],
   },

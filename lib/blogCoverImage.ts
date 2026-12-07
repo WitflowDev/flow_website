@@ -1,4 +1,4 @@
-import { createServiceClient } from '@/lib/supabase/service';
+import { createAnonClient } from '@/lib/supabase/anon';
 
 const COVERS_BUCKET = 'covers';
 
@@ -25,7 +25,7 @@ export async function resolveBlogCoverImage(post: PostCoverFields): Promise<stri
 }
 
 async function lookupCoverInStorage(cmsId: string): Promise<string | null> {
-  const supabase = createServiceClient();
+  const supabase = createAnonClient();
   if (!supabase) return null;
 
   const { data: files, error } = await supabase.storage

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { DiagnosticResponse } from '@/app/api/tools/non-gated-demand-gen-diagnostic/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
   salesCycle: { under1: 'less than 1 month', '1to3': '1 to 3 months', '3to6': '3 to 6 months', over6: 'more than 6 months' },
@@ -81,7 +82,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
       const res = await fetch('/api/tools/website-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, language: lang }),
+        body: publicToolJson({ url, language: lang }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -191,7 +192,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
         const res = await fetch('/api/tools/non-gated-demand-gen-diagnostic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: publicToolJson(payload),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');

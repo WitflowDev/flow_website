@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { LandingPageAuditResponse, LandingPagePlanResponse, LandingPagePlannerResponse } from '@/app/api/tools/landing-page-and-ai-offer-planner/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 
 const AUDIT_PAGE_GOAL = { leads: 'lead generation', meeting: 'booked meeting', demo: 'demo request', purchase: 'purchase', download: 'download', contact: 'contact request' } as const;
 const AUDIT_TRAFFIC = { googleAds: 'Google Ads', linkedInAds: 'LinkedIn Ads', metaAds: 'Meta Ads', organic: 'organic search', email: 'email', social: 'social media', direct: 'direct', partner: 'partner traffic' } as const;
@@ -112,7 +113,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
       const res = await fetch('/api/tools/website-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, language: lang }),
+        body: publicToolJson({ url, language: lang }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -266,7 +267,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
         const res = await fetch('/api/tools/landing-page-and-ai-offer-planner', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
+          body: publicToolJson(body),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');
