@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
-import { getPageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { getTranslations } from 'next-intl/server';
@@ -86,7 +86,7 @@ export default async function BlogPage({
 
   return (
     <div className="pt-20 md:pt-24 pb-16 md:pb-20 px-4 bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-6 md:mb-16 text-center">Blog Flow</h1>
 

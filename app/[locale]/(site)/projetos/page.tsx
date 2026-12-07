@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
-import { getPageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
 
@@ -70,7 +70,7 @@ export default async function ProjectsPage({
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       {/* Hero Image Section - Hidden on mobile */}
       <section className="hidden md:block relative w-full overflow-hidden bg-gray-100">

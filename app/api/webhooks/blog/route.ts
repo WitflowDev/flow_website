@@ -1,9 +1,18 @@
+import { timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/service';
 import { isBlogDeleteEvent, isBlogSyncEvent } from '@/lib/blogCms';
 import { syncBlogPostFromCms } from '@/lib/blogWebhookSync';
 
 const WEBHOOK_SECRET = process.env.CMS_WEBHOOK_SECRET?.trim();
+
+function webhookSecretMatches(incoming: string | null, secret: string): boolean {
+  if (!incoming) return false;
+  const provided = Buffer.from(incoming);
+  const expected = Buffer.from(secret);
+  if (provided.length !== expected.length) return false;
+  return timingSafeEqual(provided, expected);
+}
 
 export async function POST(req: NextRequest) {
   if (!WEBHOOK_SECRET) {
@@ -12,7 +21,7 @@ export async function POST(req: NextRequest) {
   }
 
   const incoming = req.headers.get('x-webhook-secret');
-  if (incoming !== WEBHOOK_SECRET) {
+  if (!webhookSecretMatches(incoming, WEBHOOK_SECRET)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
@@ -49,11 +58,8 @@ export async function POST(req: NextRequest) {
         .select('id')
         .eq('cms_id', cmsId);
       if (lookupError) {
-        console.error('[blog-webhook] Delete lookup error:', lookupError.message);
-        return NextResponse.json(
-          { error: 'DB lookup failed', detail: lookupError.message },
-          { status: 500 },
-        );
+        console.error('[blog-webhook] Delete lookup error:', lookupError.code);
+        return NextResponse.json({ error: 'DB lookup failed' }, { status: 500 });
       }
       for (const row of data ?? []) rowIds.add(row.id);
     }
@@ -76,8 +82,8 @@ export async function POST(req: NextRequest) {
     const ids = [...rowIds];
     const { error } = await supabase.from('blog_posts').delete().in('id', ids);
     if (error) {
-      console.error('[blog-webhook] Delete error:', error.message);
-      return NextResponse.json({ error: 'DB delete failed', detail: error.message }, { status: 500 });
+      console.error('[blog-webhook] Delete error:', error.code);
+      return NextResponse.json({ error: 'DB delete failed' }, { status: 500 });
     }
 
     console.log(`[blog-webhook] Deleted ${ids.length} post row(s) slug="${slug}" cmsId="${cmsId}"`);
@@ -95,10 +101,7 @@ export async function POST(req: NextRequest) {
 
   if ('error' in result) {
     console.error(`[blog-webhook] ${result.error}:`, result.detail ?? '');
-    return NextResponse.json(
-      { error: result.error, detail: result.detail },
-      { status: result.status },
-    );
+    return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
   console.log(

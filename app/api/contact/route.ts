@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { sendMail, isSendGridConfigured } from '@/lib/sendgrid';
+import { getClientIp, rateLimit } from '@/lib/publicApiGuard';
 import { z } from 'zod';
 
 const contactSchema = z.object({
@@ -11,6 +12,7 @@ const contactSchema = z.object({
     .union([z.boolean(), z.literal('true'), z.literal('on')])
     .transform((v) => v === true || v === 'true' || v === 'on')
     .refine((v) => v === true, 'Consent is required'),
+  honeypot: z.string().max(500).optional(),
 });
 
 function escapeHtml(s: string): string {
@@ -22,12 +24,26 @@ function escapeHtml(s: string): string {
     .replace(/'/g, '&#039;');
 }
 
+function subjectName(name: string): string {
+  return name.replace(/[\r\n]+/g, ' ').trim();
+}
+
 export async function POST(request: NextRequest) {
   try {
+    const ip = getClientIp(request);
+    const allowed = await rateLimit(`contact:${ip}`, { limit: 5, windowMs: 10 * 60_000 });
+    if (!allowed) {
+      return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+    }
+
     const body = await request.json();
     const locale = request.headers.get('accept-language')?.split(',')[0] || 'pt';
 
     const validatedData = contactSchema.parse(body);
+
+    if (validatedData.honeypot && validatedData.honeypot.trim().length > 0) {
+      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+    }
 
     const supabase = await createClient();
 
@@ -47,19 +63,17 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      console.error('Supabase contact_messages insert error:', error.message, error.details);
-      return NextResponse.json(
-        { error: 'Failed to save message', code: error.code },
-        { status: 500 }
-      );
+      console.error('Supabase contact_messages insert error:', error.code);
+      return NextResponse.json({ error: 'Failed to save message' }, { status: 500 });
     }
 
     if (isSendGridConfigured()) {
       try {
         const inbox = process.env.CONTACT_INBOX_EMAIL || 'info@flowproductions.pt';
+        const safeName = subjectName(validatedData.name);
         await sendMail({
           to: inbox,
-          subject: `Nova mensagem de contacto: ${validatedData.name}`,
+          subject: `Nova mensagem de contacto: ${safeName}`,
           text: `
 Nome: ${validatedData.name}
 Email: ${validatedData.email}
@@ -77,7 +91,6 @@ ${validatedData.message}
         });
       } catch (emailErr) {
         console.error('SendGrid error in contact route:', emailErr);
-        // Don't fail the request – message is already saved in DB
       }
     }
 
@@ -92,6 +105,10 @@ ${validatedData.message}
         { error: 'Validation failed', details: error.errors },
         { status: 400 }
       );
+    }
+
+    if (error instanceof SyntaxError) {
+      return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
 
     console.error('Contact form error:', error);

@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { AiAgentOpportunityResponse } from '@/app/api/tools/ai-agent-opportunity-diagnostic/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
   weeklyInboundVolume: {
@@ -141,7 +142,7 @@ export default function AiAgentOpportunityDiagnostic({ locale }: Props) {
       const res = await fetch('/api/tools/website-suggest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, language: lang }),
+        body: publicToolJson({ url, language: lang }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -269,7 +270,7 @@ export default function AiAgentOpportunityDiagnostic({ locale }: Props) {
         const res = await fetch('/api/tools/ai-agent-opportunity-diagnostic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildPayload()),
+          body: publicToolJson(buildPayload()),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');

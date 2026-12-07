@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { formatBoldHtml } from '@/lib/formatBoldHtml';
 import { normalizeProjectYear, yearFromPublishedAt } from '@/lib/projectYear';
 import {
@@ -134,8 +134,8 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(creativeWorkSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(creativeWorkSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       {/* Header: title centered over image area, then two-column — meta left, image right */}
       <section className="pt-24 md:pt-32 pb-0 px-4 bg-white">

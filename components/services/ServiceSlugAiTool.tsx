@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { ServiceSlugAssessmentResponse } from '@/app/api/tools/service-slug-assessment/route';
+import { publicToolJson } from '@/lib/publicToolBody';
 import type { ServicePageSlug } from '@/lib/serviceItemRoutes';
 import { getServicosAiSectionIdForSlug } from '@/lib/servicePagesMessages';
 import { getServiceSlugDiagnostic } from '@/lib/serviceSlugDiagnostics/registry';
@@ -82,7 +83,7 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
         const res = await fetch('/api/tools/website-suggest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ url, language: lang }),
+          body: publicToolJson({ url, language: lang }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -193,7 +194,7 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
         const res = await fetch('/api/tools/service-slug-assessment', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(buildPayload()),
+          body: publicToolJson(buildPayload()),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
-import { getSEOConfig, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
+import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdScript } from '@/lib/seo';
 import { Analytics } from '@vercel/analytics/next';
 import '../globals.css';
 
@@ -63,11 +63,11 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://flagcdn.com" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(orgSchema) }}
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(webSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(webSchema) }}
         />
       </head>
       <body className={`${poppins.className} antialiased`}>

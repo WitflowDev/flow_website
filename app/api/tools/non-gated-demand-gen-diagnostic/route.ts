@@ -5,8 +5,10 @@ import {
   generateLlmText,
   getOpenAIApiKey,
   LlmBlockedError,
+  type LlmPrompt,
 } from '@/lib/openai';
 import { assertPublicToolAccess } from '@/lib/publicApiGuard';
+import { TOOL_TEXT } from '@/lib/toolTextLimits';
 
 function normalizeUrl(val: string): string {
   const s = val.trim();
@@ -17,48 +19,48 @@ function normalizeUrl(val: string): string {
 
 const requestSchema = z.object({
   language: z.enum(['en', 'pt', 'fr']),
-  websiteUrl: z.string().transform((s) => s.trim()).pipe(z.string().min(1).transform(normalizeUrl).pipe(z.string().url())),
-  industry: z.string().transform((s) => s.trim()).pipe(z.string().min(1)),
-  mainOffer: z.string().transform((s) => s.trim()).pipe(z.string().min(1)),
-  salesCycle: z.string().min(1),
-  leadSources: z.array(z.string()).min(1),
-  publishingConsistency: z.string().min(1),
-  distributionChannels: z.array(z.string()).min(1),
-  preSalesContentAccess: z.string().min(1),
-  measurementMethods: z.array(z.string()).min(1),
-  biggestChallenge: z.string().min(1),
+  websiteUrl: z.string().max(TOOL_TEXT.url).transform((s) => s.trim()).pipe(z.string().max(TOOL_TEXT.url).min(1).transform(normalizeUrl).pipe(z.string().max(TOOL_TEXT.url).url())),
+  industry: z.string().max(TOOL_TEXT.phrase).transform((s) => s.trim()).pipe(z.string().max(TOOL_TEXT.phrase).min(1)),
+  mainOffer: z.string().max(TOOL_TEXT.phrase).transform((s) => s.trim()).pipe(z.string().max(TOOL_TEXT.phrase).min(1)),
+  salesCycle: z.string().min(1).max(TOOL_TEXT.option),
+  leadSources: z.array(z.string().max(TOOL_TEXT.option)).min(1).max(TOOL_TEXT.inputList),
+  publishingConsistency: z.string().min(1).max(TOOL_TEXT.option),
+  distributionChannels: z.array(z.string().max(TOOL_TEXT.option)).min(1).max(TOOL_TEXT.inputList),
+  preSalesContentAccess: z.string().min(1).max(TOOL_TEXT.option),
+  measurementMethods: z.array(z.string().max(TOOL_TEXT.option)).min(1).max(TOOL_TEXT.inputList),
+  biggestChallenge: z.string().min(1).max(TOOL_TEXT.option),
 });
 
 const frictionPointSchema = z.object({
-  title: z.string(),
+  title: z.string().max(TOOL_TEXT.title),
   severity: z.enum(['low', 'medium', 'high']).catch('medium'),
-  explanation: z.string(),
+  explanation: z.string().max(TOOL_TEXT.explanation),
 });
 
 const demandLeakSchema = z.object({
-  title: z.string(),
-  explanation: z.string(),
+  title: z.string().max(TOOL_TEXT.title),
+  explanation: z.string().max(TOOL_TEXT.explanation),
 });
 
 const responseSchema = z.object({
-  toolName: z.string().optional().default('nonGatedDemandGenDiagnostic'),
-  language: z.string(),
-  overallScore: z.union([z.number(), z.string()]).transform((v) => {
+  toolName: z.string().max(TOOL_TEXT.toolName).optional().default('nonGatedDemandGenDiagnostic'),
+  language: z.string().max(TOOL_TEXT.language),
+  overallScore: z.union([z.number(), z.string().max(TOOL_TEXT.score)]).transform((v) => {
     const n = typeof v === 'string' ? parseInt(v, 10) : v;
     return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50;
   }),
   maturityLevel: z.enum(['early', 'emerging', 'structured', 'advanced']),
-  summary: z.string(),
+  summary: z.string().max(TOOL_TEXT.summary),
   topFrictionPoints: z.array(frictionPointSchema).max(5).optional().default([]),
   demandLeaks: z.array(demandLeakSchema).max(5).optional().default([]),
-  priorityActions: z.array(z.string()).min(1).max(10).transform((arr) => arr.slice(0, 5)),
-  ctaText: z.string().optional().default('Get a tailored demand gen action plan with our AI adviser'),
-  pdfTitle: z.string().optional().default('Non-Gated demand diagnostic report'),
+  priorityActions: z.array(z.string().max(TOOL_TEXT.action)).min(1).max(10).transform((arr) => arr.slice(0, 5)),
+  ctaText: z.string().max(TOOL_TEXT.cta).optional().default('Get a tailored demand gen action plan with our AI adviser'),
+  pdfTitle: z.string().max(TOOL_TEXT.pdfTitle).optional().default('Non-Gated demand diagnostic report'),
 });
 
 export type DiagnosticResponse = z.infer<typeof responseSchema>;
 
-function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): string {
+function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): LlmPrompt {
   const langInstruction =
     lang === 'pt'
       ? 'Write all output in Portuguese (Portugal).'
@@ -66,7 +68,8 @@ function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): stri
         ? 'Write all output in French.'
         : 'Write all output in English.';
 
-  return `You are a B2B demand generation strategist focused on SMEs in the UK and Portugal.
+  return {
+    system: `You are a B2B demand generation strategist focused on SMEs in the UK and Portugal.
 Your job is to assess how well a company is creating demand without over-relying on gated content.
 Identify trust, distribution, content, and measurement weaknesses.
 Return only valid JSON matching this exact schema. No markdown, no code fence, no extra text.
@@ -87,7 +90,8 @@ Schema:
   "pdfTitle": "<report title in requested language>"
 }
 
-User answers:
+Return only the JSON object.`,
+    user: `User answers:
 - Website: ${payload.websiteUrl}
 - Industry: ${payload.industry}
 - Main offer: ${payload.mainOffer}
@@ -97,14 +101,13 @@ User answers:
 - Distribution channels: ${payload.distributionChannels.join(', ')}
 - Before sales (content access): ${payload.preSalesContentAccess}
 - How they measure demand: ${payload.measurementMethods.join(', ')}
-- Biggest challenge: ${payload.biggestChallenge}
-
-Return only the JSON object.`;
+- Biggest challenge: ${payload.biggestChallenge}`,
+  };
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const blocked = assertPublicToolAccess(request);
+    const blocked = await assertPublicToolAccess(request);
     if (blocked) return blocked;
 
     if (!getOpenAIApiKey()) {
@@ -137,30 +140,20 @@ export async function POST(request: NextRequest) {
     let json: unknown;
     try {
       json = JSON.parse(rawJson);
-    } catch (e) {
-      console.error('OpenAI JSON parse error', e);
-      return NextResponse.json(
-        { error: 'Invalid JSON from AI', raw: text.slice(0, 600) },
-        { status: 502 }
-      );
+    } catch (parseErr) {
+      console.error('non-gated-demand-gen-diagnostic invalid JSON', parseErr, text.slice(0, 600));
+      return NextResponse.json({ error: 'Invalid AI response' }, { status: 502 });
     }
 
     const validated = responseSchema.safeParse(json);
     if (!validated.success) {
-      const err = validated.error.flatten();
-      console.error('OpenAI schema validation failed', err);
-      return NextResponse.json(
-        { error: 'AI response schema invalid', details: err, raw: text.slice(0, 600) },
-        { status: 502 }
-      );
+      console.error('non-gated-demand-gen-diagnostic schema invalid', validated.error.flatten(), text.slice(0, 600));
+      return NextResponse.json({ error: 'Invalid AI response' }, { status: 502 });
     }
 
     return NextResponse.json(validated.data);
   } catch (err) {
     console.error('non-gated-demand-gen-diagnostic error:', err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

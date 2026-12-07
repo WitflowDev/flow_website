@@ -1,0 +1,20 @@
+/** Explicit bounds for public tool inputs and model output. */
+export const TOOL_TEXT = {
+  url: 2048,
+  slug: 120,
+  option: 400,
+  phrase: 2000,
+  context: 4000,
+  title: 300,
+  explanation: 2000,
+  summary: 2500,
+  action: 600,
+  toolName: 80,
+  language: 16,
+  cta: 500,
+  pdfTitle: 300,
+  score: 16,
+  note: 2000,
+  topic: 300,
+  inputList: 30,
+} as const;

@@ -5,8 +5,10 @@ import {
   generateLlmText,
   getOpenAIApiKey,
   LlmBlockedError,
+  type LlmPrompt,
 } from '@/lib/openai';
 import { assertPublicToolAccess } from '@/lib/publicApiGuard';
+import { TOOL_TEXT } from '@/lib/toolTextLimits';
 
 function normalizeUrl(val: string): string {
   const s = val.trim();
@@ -17,52 +19,52 @@ function normalizeUrl(val: string): string {
 
 const requestSchema = z.object({
   language: z.enum(['en', 'pt', 'fr']),
-  websiteUrl: z.string().transform((s) => s.trim()).optional(),
-  industry: z.string().optional(),
-  mainOffer: z.string().optional(),
-  weeklyInboundVolume: z.string().min(1),
-  overloadedAreas: z.array(z.string()).min(1),
-  currentHandlingState: z.string().min(1),
-  ruleClarity: z.string().min(1),
-  consistencyNeeds: z.array(z.string()).min(1),
-  biggestChallenge: z.string().min(1),
-  handoffImportance: z.string().min(1),
-  knowledgeReadiness: z.string().min(1),
-  firstPhasePriority: z.string().min(1),
+  websiteUrl: z.string().max(TOOL_TEXT.url).transform((s) => s.trim()).optional(),
+  industry: z.string().max(TOOL_TEXT.phrase).optional(),
+  mainOffer: z.string().max(TOOL_TEXT.phrase).optional(),
+  weeklyInboundVolume: z.string().min(1).max(TOOL_TEXT.option),
+  overloadedAreas: z.array(z.string().max(TOOL_TEXT.option)).min(1).max(TOOL_TEXT.inputList),
+  currentHandlingState: z.string().min(1).max(TOOL_TEXT.option),
+  ruleClarity: z.string().min(1).max(TOOL_TEXT.option),
+  consistencyNeeds: z.array(z.string().max(TOOL_TEXT.option)).min(1).max(TOOL_TEXT.inputList),
+  biggestChallenge: z.string().min(1).max(TOOL_TEXT.option),
+  handoffImportance: z.string().min(1).max(TOOL_TEXT.option),
+  knowledgeReadiness: z.string().min(1).max(TOOL_TEXT.option),
+  firstPhasePriority: z.string().min(1).max(TOOL_TEXT.option),
 });
 
 const opportunityAreaSchema = z.object({
-  title: z.string(),
-  explanation: z.string(),
+  title: z.string().max(TOOL_TEXT.title),
+  explanation: z.string().max(TOOL_TEXT.explanation),
 });
 
 const recommendedAgentSchema = z.object({
-  agentName: z.string(),
-  whatItWouldDo: z.string(),
-  whyItFits: z.string(),
-  whatItNeeds: z.array(z.string()).max(6).optional().default([]),
+  agentName: z.string().max(TOOL_TEXT.title),
+  whatItWouldDo: z.string().max(TOOL_TEXT.explanation),
+  whyItFits: z.string().max(TOOL_TEXT.explanation),
+  whatItNeeds: z.array(z.string().max(TOOL_TEXT.action)).max(6).optional().default([]),
 });
 
 const responseSchema = z.object({
-  toolName: z.string().optional().default('aiAgentOpportunityDiagnostic'),
-  language: z.string(),
-  overallScore: z.union([z.number(), z.string()]).transform((v) => {
+  toolName: z.string().max(TOOL_TEXT.toolName).optional().default('aiAgentOpportunityDiagnostic'),
+  language: z.string().max(TOOL_TEXT.language),
+  overallScore: z.union([z.number(), z.string().max(TOOL_TEXT.score)]).transform((v) => {
     const n = typeof v === 'string' ? parseInt(v, 10) : v;
     return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : 50;
   }),
   readinessLevel: z.enum(['early', 'emerging', 'ready to pilot', 'ready to implement']),
-  summary: z.string(),
+  summary: z.string().max(TOOL_TEXT.summary),
   topOpportunityAreas: z.array(opportunityAreaSchema).max(5).optional().default([]),
   recommendedAgents: z.array(recommendedAgentSchema).max(6).optional().default([]),
-  implementationPriorities: z.array(z.string()).min(1).max(6).transform((arr) => arr.slice(0, 5)),
-  governanceNote: z.string().optional().default(''),
-  ctaText: z.string().optional().default('Get a tailored AI agent action plan with our AI adviser'),
-  pdfTitle: z.string().optional().default('AI agent opportunity diagnostic report'),
+  implementationPriorities: z.array(z.string().max(TOOL_TEXT.action)).min(1).max(6).transform((arr) => arr.slice(0, 5)),
+  governanceNote: z.string().max(TOOL_TEXT.note).optional().default(''),
+  ctaText: z.string().max(TOOL_TEXT.cta).optional().default('Get a tailored AI agent action plan with our AI adviser'),
+  pdfTitle: z.string().max(TOOL_TEXT.pdfTitle).optional().default('AI agent opportunity diagnostic report'),
 });
 
 export type AiAgentOpportunityResponse = z.infer<typeof responseSchema>;
 
-function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): string {
+function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): LlmPrompt {
   const langInstruction =
     lang === 'pt' ? 'Write all output in Portuguese (Portugal).' : lang === 'fr' ? 'Write all output in French.' : 'Write all output in English.';
 
@@ -74,7 +76,8 @@ function buildPrompt(lang: string, payload: z.infer<typeof requestSchema>): stri
     .filter(Boolean)
     .join('\n');
 
-  return `You are a B2B operations and AI agent strategist focused on SMEs in the UK and Portugal.
+  return {
+    system: `You are a B2B operations and AI agent strategist focused on SMEs in the UK and Portugal.
 Your job is to assess which AI agents would create the most impact in a business and what should be implemented first.
 Identify the most relevant agent types, explain what each one needs to work well, and include governance and human handoff notes.
 Return only valid JSON matching this exact schema. No markdown, no code fence, no extra text.
@@ -96,7 +99,8 @@ Schema:
   "pdfTitle": "<report title in requested language>"
 }
 
-User answers:
+Return only the JSON object.`,
+    user: `User answers:
 ${context ? context + '\n' : ''}
 - Weekly inbound requests/enquiries: ${payload.weeklyInboundVolume}
 - Areas most overloaded: ${payload.overloadedAreas.join(', ')}
@@ -106,14 +110,13 @@ ${context ? context + '\n' : ''}
 - Biggest current challenge: ${payload.biggestChallenge}
 - Human handoff when needed: ${payload.handoffImportance}
 - Knowledge sources or process documents: ${payload.knowledgeReadiness}
-- First phase priority: ${payload.firstPhasePriority}
-
-Return only the JSON object.`;
+- First phase priority: ${payload.firstPhasePriority}`,
+  };
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const blocked = assertPublicToolAccess(request);
+    const blocked = await assertPublicToolAccess(request);
     if (blocked) return blocked;
 
     if (!getOpenAIApiKey()) {
@@ -146,24 +149,20 @@ export async function POST(request: NextRequest) {
     let json: unknown;
     try {
       json = JSON.parse(rawJson);
-    } catch {
-      return NextResponse.json({ error: 'Invalid JSON from AI', raw: text.slice(0, 600) }, { status: 502 });
+    } catch (parseErr) {
+      console.error('ai-agent-opportunity-diagnostic invalid JSON', parseErr, text.slice(0, 600));
+      return NextResponse.json({ error: 'Invalid AI response' }, { status: 502 });
     }
 
     const validated = responseSchema.safeParse(json);
     if (!validated.success) {
-      return NextResponse.json(
-        { error: 'AI response schema invalid', details: validated.error.flatten(), raw: text.slice(0, 600) },
-        { status: 502 }
-      );
+      console.error('ai-agent-opportunity-diagnostic schema invalid', validated.error.flatten(), text.slice(0, 600));
+      return NextResponse.json({ error: 'Invalid AI response' }, { status: 502 });
     }
 
     return NextResponse.json(validated.data);
   } catch (err) {
     console.error('ai-agent-opportunity-diagnostic error:', err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : 'Server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }

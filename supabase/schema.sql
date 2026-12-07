@@ -186,6 +186,20 @@ ALTER TABLE blog_tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE blog_post_tags ENABLE ROW LEVEL SECURITY;
 ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE contact_messages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+
+-- Profiles: authenticated users read only their own row.
+-- No INSERT/UPDATE/DELETE policy: role changes go through the service role, which bypasses RLS.
+-- anon keeps SELECT so admin policies that subquery profiles do not error; RLS returns zero rows to anon.
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE profiles FROM PUBLIC;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE profiles FROM anon;
+REVOKE INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER ON TABLE profiles FROM authenticated;
+GRANT SELECT ON TABLE profiles TO anon, authenticated;
+
+CREATE POLICY "Users can read own profile"
+  ON profiles FOR SELECT
+  TO authenticated
+  USING (auth.uid() = id);
 
 -- RLS Policies: Public read for published content
 
@@ -229,11 +243,25 @@ CREATE POLICY "Public can view project tags"
 
 CREATE POLICY "Public can view project-tag relations"
   ON project_project_tags FOR SELECT
-  USING (true);
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM projects
+      WHERE projects.id = project_project_tags.project_id
+        AND projects.status = 'published'
+    )
+  );
 
 CREATE POLICY "Public can view category section projects"
   ON category_section_projects FOR SELECT
-  USING (true);
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM projects
+      WHERE projects.id = category_section_projects.project_id
+        AND projects.status = 'published'
+    )
+  );
 
 -- Blog posts (public read published only)
 CREATE POLICY "Public can view published blog posts"
@@ -247,7 +275,14 @@ CREATE POLICY "Public can view blog tags"
 
 CREATE POLICY "Public can view blog post-tag relations"
   ON blog_post_tags FOR SELECT
-  USING (true);
+  USING (
+    EXISTS (
+      SELECT 1
+      FROM blog_posts
+      WHERE blog_posts.id = blog_post_tags.post_id
+        AND blog_posts.status = 'published'
+    )
+  );
 
 -- Contact messages (users can insert, admins can read all)
 CREATE POLICY "Anyone can insert contact messages"

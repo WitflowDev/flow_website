@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import MartechServiceHero from '@/components/martech/MartechServiceHero';
 import MartechSection from '@/components/martech/MartechSection';
 import MartechContentList from '@/components/martech/MartechContentList';
@@ -42,7 +42,7 @@ export default async function ThirtyDaysWebsiteCampanhaPage({
 
   return (
     <div className="bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       <MartechServiceHero
         label={t('hero.label')}
