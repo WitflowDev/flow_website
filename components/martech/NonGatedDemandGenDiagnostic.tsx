@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { DiagnosticResponse } from '@/app/api/tools/non-gated-demand-gen-diagnostic/route';
+import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
@@ -59,7 +60,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
-  const lang = (locale === 'pt' || locale === 'fr' ? locale : 'en') as 'en' | 'pt' | 'fr';
+  const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -245,9 +246,6 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
     const smallLine = 5;
     let yPos = margin;
 
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt');
-    const pageUrl = `${baseUrl}/${locale}/martech/non-gated-demand-gen`;
-
     const checkPageBreak = (needed: number) => {
       if (yPos + needed > pageHeight - margin) {
         doc.addPage();
@@ -347,7 +345,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
     doc.setFont('helvetica', 'normal');
 
     doc.save(filename);
-  }, [result, lang, locale, t]);
+  }, [result, lang, t]);
 
   // —— Result view ——
   if (step === 'result' && result) {

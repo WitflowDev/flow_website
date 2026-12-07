@@ -3,6 +3,7 @@ import { Link } from '@/i18n/routing';
 import Image from 'next/image';
 import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
+import { throwSupabaseError } from '@/lib/supabase/errors';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { getTranslations } from 'next-intl/server';
 
@@ -48,36 +49,32 @@ export default async function BlogPage({
   const t = await getTranslations({ locale, namespace: 'blog' });
   const supabase = await createClient();
 
-  let posts: {
-    id: string;
-    title: Record<string, string>;
-    slug: Record<string, string>;
-    featured_image_path: string | null;
-    cms_id: string | null;
-    published_at: string | null;
-    coverImage: string | null;
-  }[] = [];
-
-  if (supabase) {
-    const { data } = await supabase
-      .from('blog_posts')
-      .select('id, title, slug, featured_image_path, cms_id, published_at')
-      .eq('status', 'published')
-      .not('title', 'is', null)
-      .not('slug', 'is', null)
-      .order('published_at', { ascending: false });
-    const filtered = (data || []).filter((p) => {
-      const hasTitle = p.title?.pt || p.title?.en || p.title?.fr;
-      const hasSlug = p.slug?.pt || p.slug?.en || p.slug?.fr;
-      return hasTitle && hasSlug;
-    });
-    posts = await Promise.all(
-      filtered.map(async (p) => ({
-        ...p,
-        coverImage: await resolveBlogCoverImage(p),
-      })),
-    );
+  if (!supabase) {
+    console.error('[blog] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
   }
+
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('id, title, slug, featured_image_path, cms_id, published_at')
+    .eq('status', 'published')
+    .not('title', 'is', null)
+    .not('slug', 'is', null)
+    .order('published_at', { ascending: false });
+
+  if (error) throwSupabaseError('[blog] failed to load published posts', error);
+
+  const filtered = (data ?? []).filter((post) => {
+    const hasTitle = post.title?.pt || post.title?.en || post.title?.fr;
+    const hasSlug = post.slug?.pt || post.slug?.en || post.slug?.fr;
+    return hasTitle && hasSlug;
+  });
+  const posts = await Promise.all(
+    filtered.map(async (post) => ({
+      ...post,
+      coverImage: await resolveBlogCoverImage(post),
+    })),
+  );
 
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },

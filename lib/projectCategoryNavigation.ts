@@ -1,4 +1,8 @@
 import { designCarouselProjects } from '@/lib/designCarouselProjects';
+import type { createClient } from '@/lib/supabase/server';
+import { throwSupabaseError } from '@/lib/supabase/errors';
+
+type AppSupabase = NonNullable<Awaited<ReturnType<typeof createClient>>>;
 
 export type ProjectNavigationCategory =
   | 'animacao'
@@ -179,7 +183,7 @@ type ProjectNavRecord = {
 };
 
 export async function fetchAdjacentProjectsInCategory(
-  supabase: NonNullable<Awaited<ReturnType<typeof import('@/lib/supabase/server').createClient>>>,
+  supabase: AppSupabase,
   currentSlug: string,
   category: ProjectNavigationCategory
 ): Promise<{ prev: ProjectNavRecord | null; next: ProjectNavRecord | null }> {
@@ -195,14 +199,16 @@ export async function fetchAdjacentProjectsInCategory(
   if (slugsToFetch.length === 0) return { prev: null, next: null };
 
   const filter = slugsToFetch.map((value) => `slug->>pt.eq.${value}`).join(',');
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .select('title, slug')
     .eq('status', 'published')
     .or(filter);
 
+  if (error) throwSupabaseError('[projetos/slug] failed to load adjacent projects', error);
+
   const byPtSlug = new Map(
-    (data ?? []).map((project) => [project.slug?.pt as string, project as ProjectNavRecord])
+    (data ?? []).map((project) => [project.slug.pt, project])
   );
 
   return {

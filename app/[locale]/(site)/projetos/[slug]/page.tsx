@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
+import { throwSupabaseError } from '@/lib/supabase/errors';
 import { Link } from '@/i18n/routing';
 import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { formatBoldHtml } from '@/lib/formatBoldHtml';
@@ -25,9 +26,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const supabase = await createClient();
-  if (!supabase) return { title: 'Projeto' };
+  if (!supabase) {
+    console.error('[projetos/slug] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
+  }
 
-  const { data: project } = await supabase
+  const { data: project, error } = await supabase
     .from('projects')
     .select('title, summary, featured_image_path')
     .eq(`slug->>${locale}`, slug)
@@ -35,7 +39,8 @@ export async function generateMetadata({
     .limit(1)
     .maybeSingle();
 
-  if (!project) return { title: 'Projeto' };
+  if (error) throwSupabaseError('[projetos/slug] metadata query failed', error);
+  if (!project) notFound();
 
   const title       = project.title[locale]   || project.title['pt']   || 'Projeto';
   const description = project.summary?.[locale] || project.summary?.['pt'] || '';
@@ -67,9 +72,12 @@ export default async function ProjectDetailPage({
   const t = await getTranslations({ locale, namespace: 'projectDetail' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
   const supabase = await createClient();
-  if (!supabase) notFound();
+  if (!supabase) {
+    console.error('[projetos/slug] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
+  }
 
-  const { data: project } = await supabase!
+  const { data: project, error } = await supabase
     .from('projects')
     .select(`
       *,
@@ -82,6 +90,7 @@ export default async function ProjectDetailPage({
     .limit(1)
     .maybeSingle();
 
+  if (error) throwSupabaseError('[projetos/slug] failed to load project', error);
   if (!project) notFound();
 
   const title     = project.title?.[locale]   || project.title?.['pt']   || 'Projeto';
@@ -92,10 +101,9 @@ export default async function ProjectDetailPage({
   const videoUrl: string | null = project.gallery?.video_url || null;
   const embedUrl = videoUrl ? getYouTubeEmbedUrl(videoUrl) : null;
 
-  const tags: { id: string; key: string; label: Record<string, string> }[] =
-    project.project_project_tags
-      ?.map((r: { project_tags: { id: string; key: string; label: Record<string, string> } }) => r.project_tags)
-      .filter(Boolean) ?? [];
+  const tags = project.project_project_tags
+    .map((row) => row.project_tags)
+    .filter((tag) => tag !== null);
 
   const publishedYear = project.published_at ? yearFromPublishedAt(project.published_at) : '';
   const ptSlug = project.slug?.pt || slug;

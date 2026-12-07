@@ -2,9 +2,10 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { LandingPageAuditResponse, LandingPagePlanResponse, LandingPagePlannerResponse } from '@/app/api/tools/landing-page-and-ai-offer-planner/route';
+import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
 
 const AUDIT_PAGE_GOAL = { leads: 'lead generation', meeting: 'booked meeting', demo: 'demo request', purchase: 'purchase', download: 'download', contact: 'contact request' } as const;
@@ -85,7 +86,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
-  const lang = (locale === 'pt' || locale === 'fr' ? locale : 'en') as 'en' | 'pt' | 'fr';
+  const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
   const updateAudit = useCallback(<K extends keyof AuditForm>(key: K, value: AuditForm[K]) => {
     setAuditForm((prev) => ({ ...prev, [key]: value }));
@@ -317,9 +318,6 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     const contentWidth = pageWidth - margin * 2;
     const lineHeight = 6;
     let yPos = margin;
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt');
-    const pageUrl = `${baseUrl}/${locale}/martech/landing-pages`;
-
     const checkPageBreak = (needed: number) => {
       if (yPos + needed > doc.internal.pageSize.getHeight() - margin) {
         doc.addPage();
@@ -474,7 +472,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     doc.setTextColor(0, 0, 0);
     doc.setFont('helvetica', 'normal');
     doc.save(filename);
-  }, [result, lang, locale, t]);
+  }, [result, lang, t]);
 
   if (step === 'result' && result) {
     const levelKey = result.resultLevel;

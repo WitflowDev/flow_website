@@ -1,7 +1,8 @@
 import { NextIntlClientProvider } from 'next-intl';
+import type { AbstractIntlMessages } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { routing } from '@/i18n/routing';
+import { isAppLocale, routing } from '@/i18n/routing';
 import { Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdScript } from '@/lib/seo';
@@ -42,11 +43,11 @@ export default async function LocaleLayout({
 }) {
   const { locale } = await params;
 
-  if (!routing.locales.includes(locale as any)) {
+  if (!isAppLocale(locale)) {
     notFound();
   }
 
-  const messages = await getMessages();
+  const messages: AbstractIntlMessages = await getMessages();
   const orgSchema = organizationJsonLd();
   const webSchema = websiteJsonLd();
 

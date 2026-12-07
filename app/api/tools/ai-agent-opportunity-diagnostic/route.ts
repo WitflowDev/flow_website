@@ -10,13 +10,6 @@ import {
 import { assertPublicToolAccess } from '@/lib/publicApiGuard';
 import { TOOL_TEXT } from '@/lib/toolTextLimits';
 
-function normalizeUrl(val: string): string {
-  const s = val.trim();
-  if (!s) return s;
-  if (/^https?:\/\//i.test(s)) return s;
-  return `https://${s}`;
-}
-
 const requestSchema = z.object({
   language: z.enum(['en', 'pt', 'fr']),
   websiteUrl: z.string().max(TOOL_TEXT.url).transform((s) => s.trim()).optional(),

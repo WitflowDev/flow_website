@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { createClient } from '@/lib/supabase/server';
+import { throwSupabaseError } from '@/lib/supabase/errors';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
@@ -34,34 +35,25 @@ export default async function ProjectsPage({
   const t = await getTranslations({ locale, namespace: 'projects' });
   const supabase = await createClient();
 
-  type TagRecord = { key: string; label: Record<string, string> };
-  type Project = {
-    id: string;
-    title: Record<string, string>;
-    slug: Record<string, string>;
-    featured_image_path: string | null;
-    project_project_tags: { project_tags: TagRecord | null }[];
-  };
-
-  let projects: Project[] = [];
-
-  if (supabase) {
-    try {
-      const { data } = await supabase
-        .from('projects')
-        .select(`
-          id, title, slug, featured_image_path,
-          project_project_tags (
-            project_tags ( key, label )
-          )
-        `)
-        .eq('status', 'published')
-        .order('display_order', { ascending: true, nullsFirst: false });
-      projects = (data ?? []) as unknown as Project[];
-    } catch (error) {
-      console.error('Error fetching projects:', error);
-    }
+  if (!supabase) {
+    console.error('[projetos] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
   }
+
+  const { data, error } = await supabase
+    .from('projects')
+    .select(`
+      id, title, slug, featured_image_path,
+      project_project_tags (
+        project_tags ( key, label )
+      )
+    `)
+    .eq('status', 'published')
+    .order('display_order', { ascending: true, nullsFirst: false });
+
+  if (error) throwSupabaseError('[projetos] failed to load published projects', error);
+
+  const projects = data ?? [];
 
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
@@ -112,9 +104,9 @@ export default async function ProjectsPage({
               {projects.map((project) => {
                 const title = project.title?.[locale] || project.title?.['pt'] || '';
                 const slug  = project.slug?.[locale]  || project.slug?.['pt']  || '';
-                const tags: TagRecord[] = project.project_project_tags
-                  ?.map((r) => r.project_tags)
-                  .filter((t): t is TagRecord => t !== null) ?? [];
+                const tags = project.project_project_tags
+                  .map((row) => row.project_tags)
+                  .filter((tag) => tag !== null);
                 const tagLabel = tags
                   .map((tag) => tag.label?.[locale] || tag.label?.['pt'] || tag.key)
                   .join(', ');

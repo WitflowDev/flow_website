@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import type { Database } from '@/lib/supabase/database';
 
 /** Anon client for public reads. Respects RLS and storage policies. */
 export function createAnonClient() {
@@ -14,5 +15,5 @@ export function createAnonClient() {
     return null;
   }
 
-  return createClient(url, key, { auth: { persistSession: false } });
+  return createClient<Database>(url, key, { auth: { persistSession: false } });
 }

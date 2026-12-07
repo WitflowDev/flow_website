@@ -1,30 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveLocale } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
 import { getClientIp, rateLimit } from '@/lib/publicApiGuard';
 import { z } from 'zod';
 
 const NEWSLETTER_LOCALES = ['pt', 'en', 'fr'] as const;
-type NewsletterLocale = (typeof NEWSLETTER_LOCALES)[number];
 
 const newsletterSchema = z.object({
   email: z.string().trim().email('Invalid email address').max(320),
   locale: z.enum(NEWSLETTER_LOCALES).optional(),
 });
-
-function isNewsletterLocale(value: string): value is NewsletterLocale {
-  return (NEWSLETTER_LOCALES as readonly string[]).includes(value);
-}
-
-function resolveNewsletterLocale(
-  explicit: NewsletterLocale | undefined,
-  acceptLanguage: string | null,
-): NewsletterLocale {
-  if (explicit) return explicit;
-  const primary = acceptLanguage?.split(',')[0]?.trim().toLowerCase() ?? '';
-  const base = primary.split('-')[0] ?? '';
-  if (isNewsletterLocale(base)) return base;
-  return 'pt';
-}
 
 const subscribed = () =>
   NextResponse.json({ success: true, message: 'Subscribed successfully' }, { status: 200 });
@@ -39,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     const body = await request.json();
     const validatedData = newsletterSchema.parse(body);
-    const locale = resolveNewsletterLocale(
+    const locale = resolveLocale(
       validatedData.locale,
       request.headers.get('accept-language'),
     );

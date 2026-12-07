@@ -1419,5 +1419,14 @@
       "cta": "Prenez rendez-vous avec nous pour mettre votre site en mouvement."
     },
     "ctaButton": "Prendre rendez-vous"
+  },
+  "statusPages": {
+    "loading": "Chargement",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Cette adresse n'existe pas ou le contenu n'est plus disponible.",
+    "backHome": "Retour à l'accueil",
+    "errorTitle": "Impossible de charger cette page",
+    "errorBody": "Une erreur s'est produite lors du chargement des données. Vous pouvez réessayer.",
+    "retry": "Réessayer"
   }
 }

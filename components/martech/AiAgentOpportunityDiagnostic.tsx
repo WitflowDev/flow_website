@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
 import { jsPDF } from 'jspdf';
 import type { AiAgentOpportunityResponse } from '@/app/api/tools/ai-agent-opportunity-diagnostic/route';
+import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
 
 const API_VALUES = {
@@ -119,7 +120,7 @@ export default function AiAgentOpportunityDiagnostic({ locale }: Props) {
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
-  const lang = (locale === 'pt' || locale === 'fr' ? locale : 'en') as 'en' | 'pt' | 'fr';
+  const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -320,9 +321,6 @@ export default function AiAgentOpportunityDiagnostic({ locale }: Props) {
     const contentWidth = pageWidth - margin * 2;
     const lineHeight = 6;
     let yPos = margin;
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : (process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt');
-    const pageUrl = `${baseUrl}/${locale}/martech/ai-agents`;
-
     const checkPageBreak = (needed: number) => {
       if (yPos + needed > doc.internal.pageSize.getHeight() - margin) {
         doc.addPage();
@@ -440,7 +438,7 @@ export default function AiAgentOpportunityDiagnostic({ locale }: Props) {
     doc.setTextColor(0, 0, 0);
     doc.setFont('helvetica', 'normal');
     doc.save(filename);
-  }, [result, lang, locale, t]);
+  }, [result, lang, t]);
 
   if (step === 'result' && result) {
     const readinessKey = result.readinessLevel.replace(/\s+/g, '');

@@ -3,12 +3,13 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
+import { throwSupabaseError } from '@/lib/supabase/errors';
 import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
 import RegisterSlugMap from '@/components/blog/RegisterSlugMap';
-import { resolveBlogAuthor, type BlogAuthorLocales } from '@/lib/blogAuthor';
+import { resolveBlogAuthor } from '@/lib/blogAuthor';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
@@ -26,37 +27,34 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const supabase = await createClient();
+  if (!supabase) {
+    console.error('[blog/slug] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
+  }
 
-  if (supabase) {
-    let post: {
-      title: Record<string, string>;
-      excerpt: Record<string, string> | null;
-      slug?: Record<string, string>;
-      featured_image_path: string | null;
-      cms_id: string | null;
-      published_at: string | null;
-      updated_at: string | null;
-    } | null = null;
+  const metadataSelect = 'title, excerpt, slug, featured_image_path, cms_id, published_at, updated_at';
+  const bySlug = await supabase
+    .from('blog_posts')
+    .select(metadataSelect)
+    .eq(`slug->>${locale}`, slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (bySlug.error) throwSupabaseError('[blog/slug] metadata query failed', bySlug.error);
 
-    const bySlug = await supabase
+  let post = bySlug.data;
+
+  if (!post && isUuid(slug)) {
+    const byId = await supabase
       .from('blog_posts')
-      .select('title, excerpt, slug, featured_image_path, cms_id, published_at, updated_at')
-      .eq(`slug->>${locale}`, slug)
+      .select(metadataSelect)
+      .eq('id', slug)
       .eq('status', 'published')
       .maybeSingle();
-    post = bySlug.data;
+    if (byId.error) throwSupabaseError('[blog/slug] metadata id query failed', byId.error);
+    post = byId.data;
+  }
 
-    if (!post && isUuid(slug)) {
-      const byId = await supabase
-        .from('blog_posts')
-        .select('title, excerpt, slug, featured_image_path, cms_id, published_at, updated_at')
-        .eq('id', slug)
-        .eq('status', 'published')
-        .maybeSingle();
-      post = byId.data;
-    }
-
-    if (post) {
+  if (post) {
       const title = post.title?.[locale] || post.title?.pt || '';
       const description = post.excerpt?.[locale] || post.excerpt?.pt || '';
       const canonicalSlug = post.slug?.[locale] || post.slug?.pt || post.slug?.en || post.slug?.fr || slug;
@@ -70,7 +68,6 @@ export async function generateMetadata({
         publishedTime: post.published_at || undefined,
         modifiedTime: post.updated_at || undefined,
       });
-    }
   }
 
   return { title: 'Blog Flow' };
@@ -92,96 +89,68 @@ export default async function BlogPostPage({
   const t = await getTranslations({ locale, namespace: 'blog' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
   const supabase = await createClient();
+  if (!supabase) {
+    console.error('[blog/slug] supabase client unavailable');
+    throw new Error('Supabase client is not configured');
+  }
 
-  let post: {
-    id?: string;
-    slug?: Record<string, string>;
-    title: Record<string, string>;
-    excerpt: Record<string, string> | null;
-    content: Record<string, string> | null;
-    featured_image_path: string | null;
-    cms_id: string | null;
-    published_at: string | null;
-    updated_at: string | null;
-    author: BlogAuthorLocales | null;
-    author_name: string | null;
-    author_job_title: string | null;
-    author_bio: string | null;
-    author_avatar_url: string | null;
-  } | null = null;
+  const selectFields =
+    'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug';
 
-  let allPosts: {
-    id: string;
-    slug: Record<string, string>;
-    title: Record<string, string>;
-    featured_image_path: string | null;
-    cms_id: string | null;
-    coverImage: string | null;
-  }[] = [];
+  const byLocaleSlug = await supabase
+    .from('blog_posts')
+    .select(selectFields)
+    .eq(`slug->>${locale}`, slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (byLocaleSlug.error) throwSupabaseError('[blog/slug] failed to load post', byLocaleSlug.error);
 
-  if (supabase) {
-    const selectFields =
-      'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug';
+  let post = byLocaleSlug.data;
 
-    // Try current locale first, then fall back to any locale slug match
-    const byLocaleSlug = await supabase
-      .from('blog_posts')
-      .select(selectFields)
-      .eq(`slug->>${locale}`, slug)
-      .eq('status', 'published')
-      .maybeSingle();
-    post = byLocaleSlug.data;
-
-    // If not found by current locale, try all other locales (post may only have pt/en/fr slug)
-    if (!post) {
-      const otherLocales = ['pt', 'en', 'fr'].filter((l) => l !== locale);
-      for (const l of otherLocales) {
-        const byOtherSlug = await supabase
-          .from('blog_posts')
-          .select(selectFields)
-          .eq(`slug->>${l}`, slug)
-          .eq('status', 'published')
-          .maybeSingle();
-        if (byOtherSlug.data) {
-          post = byOtherSlug.data;
-          break;
-        }
-      }
-    }
-
-    // Last resort: try by UUID
-    if (!post && isUuid(slug)) {
-      const byId = await supabase
+  if (!post) {
+    const otherLocales = ['pt', 'en', 'fr'].filter((candidate) => candidate !== locale);
+    for (const candidate of otherLocales) {
+      const byOtherSlug = await supabase
         .from('blog_posts')
         .select(selectFields)
-        .eq('id', slug)
+        .eq(`slug->>${candidate}`, slug)
         .eq('status', 'published')
         .maybeSingle();
-      post = byId.data;
+      if (byOtherSlug.error) throwSupabaseError('[blog/slug] failed to load post', byOtherSlug.error);
+      if (byOtherSlug.data) {
+        post = byOtherSlug.data;
+        break;
+      }
     }
+  }
 
-    const { data: posts } = await supabase
+  if (!post && isUuid(slug)) {
+    const byId = await supabase
       .from('blog_posts')
-      .select('id, slug, title, featured_image_path, cms_id')
+      .select(selectFields)
+      .eq('id', slug)
       .eq('status', 'published')
-      .order('published_at', { ascending: false })
-      .limit(20);
-    const related = (posts || []) as {
-      id: string;
-      slug: Record<string, string>;
-      title: Record<string, string>;
-      featured_image_path: string | null;
-      cms_id: string | null;
-    }[];
-    allPosts = await Promise.all(
-      related.map(async (p) => ({
-        ...p,
-        coverImage: await resolveBlogCoverImage(p),
-      })),
-    );
+      .maybeSingle();
+    if (byId.error) throwSupabaseError('[blog/slug] failed to load post by id', byId.error);
+    post = byId.data;
   }
 
   if (!post) notFound();
+
+  const { data: relatedRows, error: relatedError } = await supabase
+    .from('blog_posts')
+    .select('id, slug, title, featured_image_path, cms_id')
+    .eq('status', 'published')
+    .order('published_at', { ascending: false })
+    .limit(20);
+  if (relatedError) throwSupabaseError('[blog/slug] failed to load related posts', relatedError);
+
+  const allPosts = await Promise.all(
+    (relatedRows ?? []).map(async (related) => ({
+      ...related,
+      coverImage: await resolveBlogCoverImage(related),
+    })),
+  );
 
   const title = post.title?.[locale] || post.title?.pt || '';
   const excerpt = post.excerpt?.[locale] || post.excerpt?.pt || '';

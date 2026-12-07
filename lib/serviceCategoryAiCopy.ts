@@ -1,3 +1,4 @@
+import { isAppLocale, routing } from '@/i18n/routing';
 import type { ServicePageCategory } from '@/lib/servicePagesMessages';
 
 export type ServiceAiLocale = 'pt' | 'en' | 'fr';
@@ -594,8 +595,7 @@ const CHROME: Record<ServiceAiLocale, ServiceAiChrome> = {
 };
 
 export function normalizeServiceAiLocale(locale: string): ServiceAiLocale {
-  if (locale === 'pt' || locale === 'fr') return locale;
-  return 'en';
+  return isAppLocale(locale) ? locale : routing.defaultLocale;
 }
 
 export function getServiceAiChrome(locale: string): ServiceAiChrome {

@@ -1419,5 +1419,14 @@
       "cta": "Book a conversation with us so we can get your website flowing."
     },
     "ctaButton": "Book a conversation"
+  },
+  "statusPages": {
+    "loading": "Loading",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This address does not exist or the content is no longer available.",
+    "backHome": "Back to home",
+    "errorTitle": "This page could not be loaded",
+    "errorBody": "Something went wrong while fetching the data. You can try again.",
+    "retry": "Try again"
   }
 }
