@@ -7,8 +7,11 @@ import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
 import { designCarouselProjects } from '@/lib/designCarouselProjects';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import RelatedWork from '@/components/sections/RelatedWork';
 
 const SITE_URL = getSiteUrl();
+
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -89,6 +92,7 @@ export default async function DesignProjectsPage({
       <ProjectCarousel projects={designCarouselProjects} navigationCategory="design" />
 
       <ClientLogosCarousel />
+      <RelatedWork locale={locale} topic="design" />
     </div>
   );
 }

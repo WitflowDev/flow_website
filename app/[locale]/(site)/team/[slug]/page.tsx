@@ -1,8 +1,13 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { setRequestLocale } from 'next-intl/server';
-import { getPageMetadata, getSiteUrl } from '@/lib/seo';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
+import Breadcrumb from '@/components/ui/Breadcrumb';
+import { articlesByAuthor } from '@/lib/internalLinks';
+import { breadcrumbJsonLd, getPageMetadata, getSiteUrl, jsonLdScript, personJsonLd } from '@/lib/seo';
+
+export const revalidate = 300;
 
 const teamMembers = [
   {
@@ -272,6 +277,75 @@ Avec Isabela, chaque personnage prend une âme, chaque mouvement raconte une his
   },
 ];
 
+type TeamLocale = 'pt' | 'en' | 'fr';
+
+const TEAM_EXPERTISE: Record<string, Record<TeamLocale, string[]>> = {
+  'ricardo-pedro': {
+    pt: ['Animação 2D', 'Motion graphics', 'Direção criativa'],
+    en: ['2D animation', 'Motion graphics', 'Creative direction'],
+    fr: ['Animation 2D', 'Motion design', 'Direction créative'],
+  },
+  'veronica-guerreiro': {
+    pt: ['Design gráfico', 'Gestão de projeto', 'Produção impressa'],
+    en: ['Graphic design', 'Project management', 'Print production'],
+    fr: ['Design graphique', 'Gestion de projet', 'Production imprimée'],
+  },
+  'jose-carvalho': {
+    pt: ['UX/UI', 'Experiência de utilizador', 'Inteligência artificial'],
+    en: ['UX/UI', 'User experience', 'Artificial intelligence'],
+    fr: ['UX/UI', 'Expérience utilisateur', 'Intelligence artificielle'],
+  },
+  'mariana-rocha': {
+    pt: ['Estratégia de conteúdo', 'Redes sociais', 'Copywriting'],
+    en: ['Content strategy', 'Social media', 'Copywriting'],
+    fr: ['Stratégie de contenu', 'Réseaux sociaux', 'Copywriting'],
+  },
+  'antonio-fernandes': {
+    pt: ['Branding', 'Design editorial', 'Tipografia'],
+    en: ['Branding', 'Editorial design', 'Typography'],
+    fr: ['Branding', 'Design éditorial', 'Typographie'],
+  },
+  'maeva-ferrand': {
+    pt: ['Branding', 'Design para redes sociais', 'Identidade visual'],
+    en: ['Branding', 'Social media design', 'Visual identity'],
+    fr: ['Branding', 'Design pour les réseaux sociaux', 'Identité visuelle'],
+  },
+  'guilherme-bordoni': {
+    pt: ['Produção de vídeo', 'Realização', 'Motion design'],
+    en: ['Video production', 'Directing', 'Motion design'],
+    fr: ['Production vidéo', 'Réalisation', 'Motion design'],
+  },
+  'carlos-mar-tech': {
+    pt: ['MarTech', 'Inteligência artificial', 'Automação', 'Agentes de IA'],
+    en: ['MarTech', 'Artificial intelligence', 'Automation', 'AI agents'],
+    fr: ['MarTech', 'Intelligence artificielle', 'Automatisation', 'Agents IA'],
+  },
+  'leandro-justino': {
+    pt: ['Desenvolvimento web', 'Produtos com IA', 'Aplicações'],
+    en: ['Web development', 'AI products', 'Applications'],
+    fr: ['Développement web', 'Produits IA', 'Applications'],
+  },
+  beatriz: {
+    pt: ['Ilustração', 'Animação 2D'],
+    en: ['Illustration', '2D animation'],
+    fr: ['Illustration', 'Animation 2D'],
+  },
+  isabela: {
+    pt: ['Animação 2D', 'Ilustração', 'Storytelling visual'],
+    en: ['2D animation', 'Illustration', 'Visual storytelling'],
+    fr: ['Animation 2D', 'Illustration', 'Storytelling visuel'],
+  },
+};
+
+const TEAM_SAME_AS: Partial<Record<string, readonly string[]>> = {};
+
+function expertiseFor(slug: string, locale: string): string[] {
+  const entry = TEAM_EXPERTISE[slug];
+  if (!entry) return [];
+  if (locale === 'en' || locale === 'fr') return entry[locale];
+  return entry.pt;
+}
+
 export const TEAM_MEMBER_SLUGS = teamMembers.map((member) => member.slug);
 
 function normalizePersonName(value: string): string {
@@ -283,12 +357,16 @@ function normalizePersonName(value: string): string {
     .trim();
 }
 
-export function teamProfileUrlForAuthor(name: string, locale: string): string | null {
+export function teamMemberSlugForAuthor(name: string): string | null {
   const target = normalizePersonName(name);
   if (!target) return null;
-  const member = teamMembers.find((item) => normalizePersonName(item.name) === target);
-  if (!member) return null;
-  return `${getSiteUrl()}/${locale}/team/${member.slug}`;
+  return teamMembers.find((item) => normalizePersonName(item.name) === target)?.slug ?? null;
+}
+
+export function teamProfileUrlForAuthor(name: string, locale: string): string | null {
+  const slug = teamMemberSlugForAuthor(name);
+  if (!slug) return null;
+  return `${getSiteUrl()}/${locale}/team/${slug}`;
 }
 
 export function teamLlmsEntries(locale: string) {
@@ -347,10 +425,41 @@ export default async function TeamMemberPage({
   }
 
   const description = member.description[locale as keyof typeof member.description] || member.description.pt;
+  const t = await getTranslations({ locale, namespace: 'authority' });
+  const tNav = await getTranslations({ locale, namespace: 'nav' });
+  const expertise = expertiseFor(member.slug, locale);
+  const sameAs = TEAM_SAME_AS[member.slug] ?? [];
+  const articles = await articlesByAuthor(member.name, locale);
+  const siteUrl = getSiteUrl();
+  const pageUrl = `${siteUrl}/${locale}/team/${member.slug}`;
+  const profileDescription = (description.split('\n\n').find(Boolean) ?? description).replace(/\s+/g, ' ').trim();
+  const personSchema = personJsonLd({
+    slug: member.slug,
+    name: member.name,
+    jobTitle: member.role,
+    description: profileDescription,
+    image: `${siteUrl}${member.image}`,
+    url: pageUrl,
+    knowsAbout: expertise,
+    sameAs: [...sameAs],
+  });
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Flow Productions', url: `${siteUrl}/${locale}` },
+    { name: t('team'), url: `${siteUrl}/${locale}/sobre-nos` },
+    { name: member.name, url: pageUrl },
+  ]);
 
   return (
     <div className="pt-20 min-h-screen bg-white">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([personSchema, breadcrumbSchema]) }} />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
+        <Breadcrumb
+          items={[
+            { name: tNav('home'), href: '/' },
+            { name: t('team'), href: '/sobre-nos' },
+            { name: member.name, href: `/team/${member.slug}` },
+          ]}
+        />
 
         {/* Title block */}
         <div className="mb-8 lg:mb-10 text-center lg:text-left">
@@ -393,6 +502,44 @@ export default async function TeamMemberPage({
             </div>
           </div>
         </div>
+
+        <section className="mt-10 border-t border-gray-100 pt-8">
+          {expertise.length > 0 ? (
+            <div>
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{t('specialties')}</h2>
+              <ul className="flex flex-wrap gap-2">
+                {expertise.map((item) => (
+                  <li key={item} className="rounded-full border border-gray-200 px-3 py-1 text-sm text-gray-700">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {sameAs.length > 0 ? (
+            <p className="mt-6">
+              {sameAs.map((url) => (
+                <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-[#5b54a0] hover:underline">
+                  {t('linkedin')}
+                </a>
+              ))}
+            </p>
+          ) : null}
+          {articles.length > 0 ? (
+            <div className="mt-8">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-gray-500">{t('articles')}</h2>
+              <ul className="space-y-2">
+                {articles.map((article) => (
+                  <li key={article.href}>
+                    <Link href={article.href} className="font-medium text-black hover:text-[#5b54a0]">
+                      {article.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </section>
       </div>
     </div>
   );

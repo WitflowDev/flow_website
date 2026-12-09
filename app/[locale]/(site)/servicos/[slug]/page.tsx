@@ -13,6 +13,9 @@ import ServiceSlugAiTool from '@/components/services/ServiceSlugAiTool';
 import { isServicePageSlug, SERVICE_PAGE_SLUGS } from '@/lib/serviceItemRoutes';
 import { getServicosAiSectionIdForSlug, servicePagesByLocale } from '@/lib/servicePagesMessages';
 import { getServiceSlugDiagnostic } from '@/lib/serviceSlugDiagnostics/registry';
+import RelatedWork from '@/components/sections/RelatedWork';
+
+export const revalidate = 300;
 
 const LOCALES = ['pt', 'en', 'fr'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -154,6 +157,8 @@ export default async function ServiceDetailPage({
       </MartechSection>
 
       <MartechFaqSection faqs={page.schemaFaqs} sectionTitle={page.faqSectionTitle} />
+
+      <RelatedWork locale={locale} topic={slug} />
 
       <ServiceSlugAiTool
         locale={locale}

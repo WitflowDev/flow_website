@@ -5,12 +5,14 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Link, routing } from '@/i18n/routing';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
-import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates } from '@/lib/seo';
+import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates, personId } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
 import RegisterSlugMap from '@/components/blog/RegisterSlugMap';
-import { teamProfileUrlForAuthor } from '@/app/[locale]/(site)/team/[slug]/page';
+import { teamMemberSlugForAuthor } from '@/app/[locale]/(site)/team/[slug]/page';
+import { relatedServicesForArticle } from '@/lib/internalLinks';
+import { ServiceLinks } from '@/components/sections/RelatedWork';
 import { resolveBlogAuthor } from '@/lib/blogAuthor';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
@@ -167,6 +169,7 @@ export default async function BlogPostPage({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'blog' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
+  const tAuthority = await getTranslations({ locale, namespace: 'authority' });
   const post = requireBlogPost(await getPublishedBlogPost(locale, slug));
   const supabase = requireAnonClient('[blog/slug]');
 
@@ -195,6 +198,9 @@ export default async function BlogPostPage({
   const coverImage = await resolveBlogCoverImage(post);
   const seoImage = coverImage || getDefaultOgImageUrl();
   const author = resolveBlogAuthor(post, locale);
+  const memberSlug = author?.name ? teamMemberSlugForAuthor(author.name) : null;
+  const authorUrl = memberSlug ? `${SITE_URL}/${locale}/team/${memberSlug}` : undefined;
+  const relatedServices = relatedServicesForArticle(locale, `${title}\n${excerpt}\n${contentRaw}`);
 
   const currentIndex = allPosts.findIndex((p) =>
     isUuid(slug) ? p.id === slug : (p.slug?.[locale] === slug || p.slug?.pt === slug)
@@ -212,7 +218,8 @@ export default async function BlogPostPage({
     datePublished: post.published_at || undefined,
     dateModified: post.updated_at || undefined,
     authorName: author?.name || undefined,
-    authorUrl: author?.name ? teamProfileUrlForAuthor(author.name, locale) || undefined : undefined,
+    authorUrl,
+    authorId: memberSlug ? personId(memberSlug) : undefined,
   });
 
   const breadcrumbSchema = breadcrumbJsonLd([
@@ -307,7 +314,13 @@ export default async function BlogPostPage({
                 </div>
               )}
               <div className="min-w-0">
-                <p className="font-semibold text-black">{author.name}</p>
+                {memberSlug ? (
+                  <Link href={`/team/${memberSlug}`} className="font-semibold text-black hover:text-[#5b54a0]">
+                    {author.name}
+                  </Link>
+                ) : (
+                  <p className="font-semibold text-black">{author.name}</p>
+                )}
                 {author.jobTitle && (
                   <p className="text-sm text-gray-500 mt-0.5">{author.jobTitle}</p>
                 )}
@@ -318,6 +331,8 @@ export default async function BlogPostPage({
             </div>
           </div>
         )}
+
+        <ServiceLinks title={tAuthority('servicesTitle')} links={relatedServices} />
       </div>
 
       {/* Post navigation */}

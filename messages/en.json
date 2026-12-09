@@ -15,6 +15,16 @@
     "openSubmenu": "Open submenu",
     "closeSubmenu": "Close submenu"
   },
+  "authority": {
+    "team": "Team",
+    "specialties": "Areas of expertise",
+    "articles": "Articles by this person",
+    "linkedin": "LinkedIn",
+    "projectsTitle": "Related projects",
+    "articlesTitle": "Related articles and guides",
+    "servicesTitle": "Related services",
+    "appliedTitle": "Services used on this project"
+  },
   "footer": {
     "addressLabel": "Address",
     "addressFaroLabel": "Faro",
@@ -364,6 +374,8 @@
     "title": "Flow",
     "titleAccent": "Animation",
     "description": "In Animation, we bring ideas to life that don't fit in reality. We create 2D, 3D and motion graphics animations that explain complex concepts, tell stories and captivate audiences in seconds. Whether in explainer videos, social media pieces or institutional campaigns, we blend creativity and technique so that every frame flows with energy and impact. Here, the impossible becomes visible.",
+    "showreelTitle": "What this showreel shows",
+    "showreel": "The animation showreel at the top of this page summarises the animation work Flow Productions produces for brands in Portugal and the European Union. The films combine 2D character animation, 3D product movies, motion graphics and visual effects. They explain a service, train a team, advertise on social channels and put a brand identity in motion. The carousel covers tourism, health, technology, sport, food and institutional communication. Each film starts with a storyboard, moves through animation and rendering, and is delivered in lengths that fit a website, a presentation and short social formats. Clients publish a clearer message, a product that can be understood in seconds, and files they can reuse across channels.",
     "carouselTitle": "Promotional Animations"
   },
   "audiovisual": {
@@ -373,6 +385,8 @@
     "title": "Flow",
     "titleAccent": "Audiovisual",
     "description": "In Audiovisual, we transform moments into impactful narratives. We produce advertising, institutional, promotional and event videos and photos, always with the goal of bringing brands and people closer. From pre-production to final editing, we take care of every detail so that the message flows with emotion, rhythm and authenticity.",
+    "showreelTitle": "What this showreel shows",
+    "showreel": "The audiovisual showreel at the top of this page presents the video and photography Flow Productions produces for brands in Portugal and the European Union. Capture covers commercials, corporate and institutional films, event coverage, social clips and brand photography. Direction runs from pre-production and the script through the shoot, sound and the final edit. Projects in the carousel span tourism, golf, hospitality, retail, industry, food and social causes. The usual result is a paced story, images a brand can publish immediately, and a faithful record of the event or product for anyone who does not play the film.",
     "carouselTitle": "Promotional Videos",
     "photographyTitle": "Flow",
     "photographyTitleHighlight": "Photography",
