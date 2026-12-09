@@ -33,14 +33,15 @@
     "hero": {
       "label": "Agência de inovação tecnológica criativa",
       "title": "Criatividade e Inovação em Movimento",
-      "description": "Unimos MarTech, Inteligência Artificial, marketing, design e produção criativa para criar sistemas digitais que ajudam marcas a crescer, ser encontradas e construir relações mais fortes com os seus clientes.",
+      "description": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA.",
       "ctaPrimary": "Diagnosticar maturidade digital",
       "ctaSecondary": "Ver casos de inovação"
     },
     "team": {
       "label": "About us",
       "title": "Somos Flow: Criatividade e Inovação em Movimento",
-      "description": "Somos uma agência criativa com equipas em Faro e Lisboa, especializada em MarTech, Inteligência Artificial, marketing, design, produção audiovisual e animação.",
+      "description": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA.",
+      "imageAlt": "Equipa criativa da Flow Productions, agência fundada em 2019 com estúdios em Faro e Lisboa",
       "description2": "Não somos meros executores de projetos; criamos sistemas, conteúdos e experiências que fazem as marcas avançar. Combinamos criatividade, tecnologia e dados para transformar desafios em soluções que geram crescimento, eficiência e impacto real.",
       "description3": "Hoje, comunicar bem já não chega. É preciso ser encontrado, compreendido e lembrado por pessoas e por motores de inteligência artificial.",
       "cta": "Sobre a Flow"
@@ -122,7 +123,7 @@
       "items": [
         {
           "question": "O que faz a Flow Productions?",
-          "answer": "Somos uma agência criativa com equipas em Faro e Lisboa. Combinamos MarTech, Inteligência Artificial, marketing, design, audiovisual e animação para criar sistemas e conteúdos que ajudam marcas a crescer e a ser encontradas."
+          "answer": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA."
         },
         {
           "question": "Que serviços oferecem?",
@@ -152,8 +153,8 @@
     },
     "keyFacts": {
       "title": "Flow em números",
-      "since": "Desde 2018",
-      "sinceValue": "2018",
+      "since": "Desde 2019",
+      "sinceValue": "2019",
       "projects": "Projetos realizados",
       "projectsValue": "50+",
       "languages": "Idiomas",
@@ -176,7 +177,7 @@
   },
   "services": {
     "metaTitle": "Serviços - Flow Productions",
-    "metaDescription": "Descubra os nossos serviços de Design, Marketing, Audiovisual e Animação",
+    "metaDescription": "Serviços da Flow Productions em Faro e Lisboa: Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e soluções de IA para marcas em Portugal e na União Europeia.",
     "pageLabel": "Como fluímos",
     "title": "Os nossos serviços",
     "whatWeOffer": "O que oferece a Flow Productions?",
@@ -246,14 +247,15 @@
   },
   "about": {
     "metaTitle": "Sobre Nós - Flow Productions",
-    "metaDescription": "Conheça a Flow Productions e a nossa equipa criativa",
+    "metaDescription": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Design, Marketing Digital, Audiovisual, Animação, Websites e Inteligência Artificial em Portugal e na UE.",
+    "imageAlt": "Equipa da Flow Productions, agência criativa e de MarTech fundada em 2019 em Faro e Lisboa",
     "history": {
       "label": "A NOSSA HISTÓRIA",
       "title": "Onde o Flow",
       "titleHighlight": "Começou",
-      "paragraph1": "Tudo começou em 2019, com a Flow Productions a emergir como um estúdio apaixonado por animação 2D e motion graphics. Nessa altura, o nosso fluxo corria apenas numa direção: dar vida a imagens.",
-      "paragraph2": "Com produções de vídeo e animação fora da caixa, a Flow rapidamente se destacou pela qualidade e pelo rigor. Mas, como tudo o que flui, também nós evoluímos. Percebemos cedo que os clientes não procuravam apenas um serviço isolado: queriam proximidade, personalização e experiências completas de comunicação.",
-      "paragraph3": "Foi dessa energia que nasceu a transformação. De estúdio de animação, passámos a ser uma agência criativa multidisciplinar no Algarve, onde design, marketing, audiovisual e animação se cruzam num fluxo contínuo.",
+      "paragraph1": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA.",
+      "paragraph2": "A agência nasceu como estúdio de animação 2D e motion graphics. Com produções de vídeo e animação fora da caixa, a Flow rapidamente se destacou pela qualidade e pelo rigor. Mas, como tudo o que flui, também nós evoluímos. Percebemos cedo que os clientes não procuravam apenas um serviço isolado: queriam proximidade, personalização e experiências completas de comunicação.",
+      "paragraph3": "Foi dessa energia que nasceu a transformação. De estúdio de animação, passámos a ser uma agência criativa e de MarTech/IA, com equipas em Faro e Lisboa, onde design, marketing, audiovisual, animação, websites e inteligência artificial se cruzam num fluxo contínuo.",
       "paragraph4": "Em 2022, reforçámos essa identidade com três pilares que nos definem até hoje: rigor, inovação e pessoas.",
       "paragraph5": "Hoje, os nossos projetos têm no seu ADN uma corrente feita de estratégia, personalização, criatividade e know-how. A nossa missão continua clara: unir marcas e pessoas através da energia da comunicação e criar histórias que não param de fluir."
     },
@@ -295,6 +297,7 @@
     "title": "Projetos",
     "titleHighlight": "Flow",
     "description": "Do conceito à execução, fazemos as ideias ganhar forma e movimento. Este é o nosso portfólio de projetos, onde design, marketing, audiovisual e animação ganham vida.",
+    "imageAlt": "Portfólio de projetos de design, marketing, audiovisual, animação e MarTech da Flow Productions",
     "emptyMessage": "Em breve, novos projetos...",
     "videoLabel": "Vídeo"
   },
@@ -429,6 +432,7 @@
   "martech": {
     "metaTitle": "MarTech - Tecnologia ao Serviço do Marketing",
     "metaDescription": "Arrumamos a casa do marketing: dados, automações e relatórios. Do website às campanhas, tudo a falar a mesma língua.",
+    "imageAlt": "Sistemas de MarTech e inteligência artificial da Flow Productions para marcas em Faro e Lisboa",
     "hero": {
       "label": "MARTECH",
       "title": "Tecnologia ao serviço do Marketing da tua Empresa",

@@ -5,6 +5,7 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import MultiSlideCarousel from '@/components/sections/MultiSlideCarousel';
 import YoutubeHero from '@/components/sections/YoutubeHero';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
+import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
 const SITE_URL = getSiteUrl();
@@ -55,33 +56,6 @@ const fotografias = [
   { slug: 'audiovisual', title: 'Fotografia', img: '/images/projects/audiovisual-carousel/foto-6.webp' },
 ];
 
-const serviceSchema = serviceJsonLd({
-  name: 'Produção Audiovisual e Fotografia',
-  description: 'Produção de vídeos publicitários, institucionais, promocionais e de eventos, bem como fotografia profissional de produto e eventos.',
-  url: `${SITE_URL}/pt/audiovisual`,
-  serviceType: 'Audiovisual Production',
-});
-
-const faqSchema = faqJsonLd([
-  {
-    question: 'Que tipos de vídeo a Flow Productions produz?',
-    answer: 'Produzimos vídeos publicitários, institucionais, promocionais, de eventos, entrevistas e conteúdos para redes sociais. Tratamos de toda a produção: pré-produção, filmagem e edição final.',
-  },
-  {
-    question: 'A Flow Productions também faz fotografia profissional?',
-    answer: 'Sim. Realizamos sessões de fotografia de produto, fotografia corporativa, fotografia de eventos e fotografia de arquitetura e espaços.',
-  },
-  {
-    question: 'Trabalham em todo o Portugal ou apenas no Algarve?',
-    answer: 'A nossa base é em Faro, no Algarve, mas realizamos produções em todo o território nacional e no estrangeiro.',
-  },
-]);
-
-const breadcrumbSchema = breadcrumbJsonLd([
-  { name: 'Flow Productions', url: `${SITE_URL}/pt` },
-  { name: 'Audiovisual', url: `${SITE_URL}/pt/audiovisual` },
-]);
-
 export default async function AudiovisualProjectsPage({
   params,
 }: {
@@ -89,12 +63,22 @@ export default async function AudiovisualProjectsPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'audiovisual' });
+  const pageUrl = `${SITE_URL}/${locale}/audiovisual`;
+  const serviceSchema = serviceJsonLd({
+    name: t('metaTitle'),
+    description: t('metaDescription'),
+    url: pageUrl,
+    serviceType: getCategoryServiceType('audiovisual'),
+  });
+  const faqSchema = faqJsonLd(getCategorySchemaFaqs('audiovisual', locale));
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
+    { name: t('metaTitle'), url: pageUrl },
+  ]);
 
   return (
     <div className="overflow-x-clip max-w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
       <YoutubeHero 
         videoId="GBRdrWdv6L8"

@@ -33,14 +33,15 @@
     "hero": {
       "label": "Creative technology innovation agency",
       "title": "Creativity and Innovation in Motion",
-      "description": "We combine MarTech, Artificial Intelligence, marketing, design and creative production to build digital systems that help brands grow, get discovered and build stronger relationships with their customers.",
+      "description": "Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.",
       "ctaPrimary": "Assess digital maturity",
       "ctaSecondary": "See innovation cases"
     },
     "team": {
       "label": "About us",
       "title": "We are Flow: Creativity and Innovation in Motion",
-      "description": "We are a creative agency with teams in Faro and Lisbon, specialised in MarTech, Artificial Intelligence, marketing, design, audiovisual production and animation.",
+      "description": "Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.",
+      "imageAlt": "Flow Productions creative team, the agency founded in 2019 with studios in Faro and Lisbon",
       "description2": "We are not mere project executors; we create systems, content and experiences that move brands forward. We combine creativity, technology and data to turn challenges into solutions that drive growth, efficiency and real impact.",
       "description3": "Today, communicating well is no longer enough. Brands need to be found, understood and remembered by people and by AI engines.",
       "cta": "About Flow"
@@ -122,7 +123,7 @@
       "items": [
         {
           "question": "What does Flow Productions do?",
-          "answer": "We are a creative agency with teams in Faro and Lisbon. We combine MarTech, Artificial Intelligence, marketing, design, audiovisual and animation to create systems and content that help brands grow and get discovered."
+          "answer": "Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions."
         },
         {
           "question": "What services do you offer?",
@@ -153,7 +154,7 @@
     "keyFacts": {
       "title": "Flow by the numbers",
       "since": "Since",
-      "sinceValue": "2018",
+      "sinceValue": "2019",
       "projects": "Projects delivered",
       "projectsValue": "50+",
       "languages": "Languages",
@@ -176,7 +177,7 @@
   },
   "services": {
     "metaTitle": "Services - Flow Productions",
-    "metaDescription": "Discover our Design, Marketing, Audiovisual and Animation services",
+    "metaDescription": "Flow Productions services in Faro and Lisbon: Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI solutions for brands in Portugal and the European Union.",
     "pageLabel": "How we flow",
     "title": "Our services",
     "whatWeOffer": "What does Flow Productions offer?",
@@ -246,14 +247,15 @@
   },
   "about": {
     "metaTitle": "About Us - Flow Productions",
-    "metaDescription": "Meet Flow Productions and our creative team",
+    "metaDescription": "Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. Design, Digital Marketing, Audiovisual, Animation, Websites and Artificial Intelligence in Portugal and the EU.",
+    "imageAlt": "The Flow Productions team, a creative and MarTech agency founded in 2019 in Faro and Lisbon",
     "history": {
       "label": "OUR STORY",
       "title": "Where Flow",
       "titleHighlight": "Began",
-      "paragraph1": "It all started in 2019, with Flow Productions emerging as a studio passionate about 2D animation and motion graphics. At that time, our flow ran in only one direction: bringing images to life.",
-      "paragraph2": "With out-of-the-box video and animation productions, Flow quickly stood out for quality and rigor. But, like everything that flows, we also evolved. We realized early on that clients weren't just looking for an isolated service: they wanted proximity, personalization and complete communication experiences.",
-      "paragraph3": "It was from this energy that the transformation was born. From an animation studio, we became a multidisciplinary creative agency in the Algarve, where design, marketing, audiovisual and animation intersect in a continuous flow.",
+      "paragraph1": "Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.",
+      "paragraph2": "The agency began as a 2D animation and motion graphics studio. With out-of-the-box video and animation productions, Flow quickly stood out for quality and rigor. But, like everything that flows, we also evolved. We realized early on that clients weren't just looking for an isolated service: they wanted proximity, personalization and complete communication experiences.",
+      "paragraph3": "It was from this energy that the transformation was born. From an animation studio, we became a creative and MarTech/AI agency, with teams in Faro and Lisbon, where design, marketing, audiovisual, animation, websites and artificial intelligence meet in one continuous flow.",
       "paragraph4": "In 2022, we reinforced this identity with three pillars that define us to this day: rigor, innovation and people.",
       "paragraph5": "Today, our projects have in their DNA a current made of strategy, personalization, creativity and know-how. Our mission remains clear: to unite brands and people through the energy of communication and create stories that never stop flowing."
     },
@@ -295,6 +297,7 @@
     "title": "Projects",
     "titleHighlight": "Flow",
     "description": "From concept to execution, we make ideas take shape and movement. This is our portfolio of projects, where design, marketing, audiovisual and animation come to life.",
+    "imageAlt": "Flow Productions portfolio of design, marketing, audiovisual, animation and MarTech projects",
     "emptyMessage": "New projects coming soon...",
     "videoLabel": "Video"
   },
@@ -429,6 +432,7 @@
   "martech": {
     "metaTitle": "MarTech - Technology at the Service of Marketing",
     "metaDescription": "We organize your marketing house: data, automations and reports. From website to campaigns, everything speaking the same language.",
+    "imageAlt": "Flow Productions MarTech and artificial intelligence systems for brands in Faro and Lisbon",
     "hero": {
       "label": "MARTECH",
       "title": "Technology at the Service of Your Company's Marketing",

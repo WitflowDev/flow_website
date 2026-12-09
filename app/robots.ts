@@ -4,9 +4,11 @@ import { getSiteUrl } from '@/lib/seo';
 const AI_CRAWLERS = [
   'GPTBot',
   'ChatGPT-User',
+  'OAI-SearchBot',
   'Google-Extended',
   'PerplexityBot',
   'ClaudeBot',
+  'Applebot-Extended',
   'Amazonbot',
   'anthropic-ai',
   'cohere-ai',

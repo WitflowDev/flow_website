@@ -13,6 +13,7 @@ import {
   categoryPageHref,
   categoryPageLabel,
   fetchAdjacentProjectsInCategory,
+  projectAboutEntities,
   projectDetailHref,
   resolveProjectNavigationCategory,
 } from '@/lib/projectCategoryNavigation';
@@ -130,7 +131,8 @@ export default async function ProjectDetailPage({
     url: `${SITE_URL}/${locale}/projetos/${slug}`,
     image: project.featured_image_path || undefined,
     dateCreated: project.published_at || undefined,
-    client: project.client_name || undefined,
+    sponsorName: project.client_name || undefined,
+    about: projectAboutEntities(locale, navigationCategory, tagKeys),
   });
 
   const categoryHref = navigationCategory ? categoryPageHref(navigationCategory) : '/projetos';
@@ -147,8 +149,7 @@ export default async function ProjectDetailPage({
 
   return (
     <div className="bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(creativeWorkSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([creativeWorkSchema, breadcrumbSchema]) }} />
 
       {/* Header: title centered over image area, then two-column — meta left, image right */}
       <section className="pt-24 md:pt-32 pb-0 px-4 bg-white">

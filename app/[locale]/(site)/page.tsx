@@ -7,7 +7,7 @@ import HomeHeroVideo from '@/components/sections/HomeHeroVideo';
 import HomeBelowFoldSections from '@/components/sections/HomeBelowFoldSections';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import ServicesPreview from '@/components/sections/ServicesPreview';
-import { getPageMetadata } from '@/lib/seo';
+import { faqJsonLd, getPageMetadata, jsonLdScript } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -38,9 +38,11 @@ export default async function HomePage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'home' });
+  const faqs = t.raw('faqs.items') as Array<{ question: string; answer: string }>;
 
   return (
     <div>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd(faqs)) }} />
       <HomeHeroVideo />
 
       {/* Team Section - "Somos Flow" */}
@@ -52,7 +54,7 @@ export default async function HomePage({
                 <div className="relative h-full w-full">
                   <Image
                     src="/images/about_us_creativo.png"
-                    alt="Flow Productions Team"
+                    alt={t('team.imageAlt')}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-contain"

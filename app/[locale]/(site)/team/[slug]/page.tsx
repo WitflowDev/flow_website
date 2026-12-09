@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
-import { getPageMetadata } from '@/lib/seo';
+import { getPageMetadata, getSiteUrl } from '@/lib/seo';
 
 const teamMembers = [
   {
@@ -274,6 +274,33 @@ Avec Isabela, chaque personnage prend une âme, chaque mouvement raconte une his
 
 export const TEAM_MEMBER_SLUGS = teamMembers.map((member) => member.slug);
 
+function normalizePersonName(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function teamProfileUrlForAuthor(name: string, locale: string): string | null {
+  const target = normalizePersonName(name);
+  if (!target) return null;
+  const member = teamMembers.find((item) => normalizePersonName(item.name) === target);
+  if (!member) return null;
+  return `${getSiteUrl()}/${locale}/team/${member.slug}`;
+}
+
+export function teamLlmsEntries(locale: string) {
+  const siteUrl = getSiteUrl();
+  return teamMembers.map((member) => ({
+    name: member.name,
+    role: member.role,
+    url: `${siteUrl}/${locale}/team/${member.slug}`,
+    summary: (member.description.en.split('\n\n')[0] ?? '').replace(/\s+/g, ' ').trim(),
+  }));
+}
+
 export function generateStaticParams() {
   const locales = ['pt', 'en', 'fr'];
   return locales.flatMap((locale) =>
@@ -344,7 +371,7 @@ export default async function TeamMemberPage({
             <div className="aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] bg-gray-100 overflow-hidden relative">
               <Image
                 src={member.image}
-                alt={member.name}
+                alt={`${member.name}, ${member.role} at Flow Productions`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover object-top"

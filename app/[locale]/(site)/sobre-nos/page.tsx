@@ -43,7 +43,7 @@ export default async function AboutPage({
       <section className="hidden md:block relative w-full overflow-hidden bg-gray-200">
         <Image
           src="/images/hero/about-us.png"
-          alt="Flow Productions Team"
+          alt={t('imageAlt')}
           width={1920}
           height={600}
           sizes="100vw"
@@ -232,7 +232,7 @@ export default async function AboutPage({
                   <div className="aspect-square overflow-hidden relative">
                     <Image
                       src={'image' in member && member.image ? member.image : `/images/team/member-${index + 1}.jpg`}
-                      alt={member.name}
+                      alt={`${member.name}, ${member.role}, Flow Productions`}
                       fill
                       sizes="(max-width: 768px) 50vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"

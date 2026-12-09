@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 
 export default function NewsletterInline() {
   const t = useTranslations('newsletter');
@@ -20,6 +21,7 @@ export default function NewsletterInline() {
       });
 
       if (response.ok) {
+        trackEvent('newsletter_signup');
         setStatus('success');
         setEmail('');
       } else {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { trackDiagnosticCompleted } from '@/lib/analytics';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 interface Question {
@@ -272,6 +273,7 @@ export default function MartechDiagnostic({ locale }: DiagnosticProps) {
     if (currentQuestion < q.length - 1) {
       setCurrentQuestion(currentQuestion + 1);
     } else {
+      trackDiagnosticCompleted('martech-maturity');
       setStep('result');
     }
   };

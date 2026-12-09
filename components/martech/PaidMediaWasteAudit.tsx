@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { PaidMediaWasteAuditResponse } from '@/app/api/tools/paid-media-waste-audit/route';
 import { isAppLocale, routing } from '@/i18n/routing';
+import { trackDiagnosticCompleted } from '@/lib/analytics';
 import { publicToolJson } from '@/lib/publicToolBody';
 import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 
@@ -268,6 +269,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');
         setResult(data);
+        trackDiagnosticCompleted('paid-media');
         setStep('result');
       } catch {
         setError(t('errorSubmit'));
