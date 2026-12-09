@@ -41,10 +41,20 @@ interface PageMetadataOptions {
   languages?: Record<string, string>;
 }
 
-/** Canonical origin without a trailing slash. */
+function isLoopbackSiteUrl(value: string): boolean {
+  try {
+    const host = new URL(value).hostname.toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1';
+  } catch {
+    return /localhost|127\.0\.0\.1/i.test(value);
+  }
+}
+
+/** Canonical origin without a trailing slash. Production never publishes a loopback URL. */
 export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  const raw = configured && configured.length > 0 ? configured : DEFAULT_SITE_URL;
+  const loopbackInProduction = process.env.VERCEL_ENV === 'production' && !!configured && isLoopbackSiteUrl(configured);
+  const raw = configured && configured.length > 0 && !loopbackInProduction ? configured : DEFAULT_SITE_URL;
   return raw.replace(/\/+$/, '');
 }
 
