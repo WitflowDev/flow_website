@@ -1,7 +1,9 @@
--- Design galleries from the local marcas folders.
+-- Design galleries from the current marcas folders.
 -- Every folder matches a project that is already published, so this file
--- does not insert new rows. It only adds gallery_images and points the
--- design covers at the optimized WebP files.
+-- does not insert new rows. It adds gallery_images and sets a card cover
+-- only when the new file works as a thumbnail.
+-- Vertical boards keep the previous featured_image_path.
+-- Witfy and Dom José keep their video covers.
 -- Safe to run more than once. It does not change gallery.video_url.
 
 ALTER TABLE projects ADD COLUMN IF NOT EXISTS gallery_images jsonb;
@@ -19,7 +21,6 @@ WHERE slug->>'pt' = '100lixo';
 
 UPDATE projects
 SET
-  featured_image_path = '/images/projects/jardim-aurora/prancha.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/jardim-aurora/prancha.webp","width":630,"height":1235,"layout":"frame","alt":{"pt":"Prancha do Coletivo Aurora com cartazes, publicações, cartões, placas das salas e a paleta de cores.","en":"Coletivo Aurora board with posters, social posts, cards, room signs and the colour palette.","fr":"Planche du Coletivo Aurora avec affiches, publications, cartes, panneaux des salles et la palette de couleurs."}}
   ]$gallery$::jsonb,
@@ -30,7 +31,6 @@ UPDATE projects
 SET
   gallery_images = $gallery$[
     {"src":"/images/projects/dom-jose-beach-hotel/sinal-exterior.webp","width":1600,"height":1200,"layout":"photo","alt":{"pt":"Placa exterior do Dom José Beach Hotel com vieira, na fachada do hotel.","en":"Outdoor Dom José Beach Hotel sign with a scallop shell on the hotel facade.","fr":"Enseigne extérieure du Dom José Beach Hotel avec une coquille Saint-Jacques sur la façade."}},
-    {"src":"/images/projects/dom-jose-beach-hotel/logotipo.webp","width":1487,"height":1200,"layout":"photo","alt":{"pt":"Logótipo Dom José Beach Hotel com vieira, ESTD 1966 e o nome em azul.","en":"Dom José Beach Hotel logo with a scallop shell, ESTD 1966 and the name in blue.","fr":"Logotype Dom José Beach Hotel avec une coquille Saint-Jacques, ESTD 1966 et le nom en bleu."}},
     {"src":"/images/projects/dom-jose-beach-hotel/menus.webp","width":1920,"height":1408,"layout":"photo","alt":{"pt":"Menus de snacks e cocktails do Dom José sobre um fundo de fotografias antigas.","en":"Dom José snack and cocktail menus on a background of old photographs.","fr":"Menus snacks et cocktails du Dom José sur un fond de photographies anciennes."}}
   ]$gallery$::jsonb,
   updated_at = now()
@@ -38,7 +38,6 @@ WHERE slug->>'pt' = 'dom-jose-beach-hotel';
 
 UPDATE projects
 SET
-  featured_image_path = '/images/projects/nature-soul-food/prancha.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/nature-soul-food/prancha.webp","width":628,"height":1371,"layout":"frame","alt":{"pt":"Prancha Nature Soul Food com logótipo, publicações, saco, têxteis, t-shirts e caneca.","en":"Nature Soul Food board with the logo, social posts, a bag, textiles, t-shirts and a mug.","fr":"Planche Nature Soul Food avec le logotype, des publications, un sac, des textiles, des t-shirts et un mug."}}
   ]$gallery$::jsonb,
@@ -47,7 +46,6 @@ WHERE slug->>'pt' = 'nature-soul-food';
 
 UPDATE projects
 SET
-  featured_image_path = '/images/projects/pizza-lab/prancha.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/pizza-lab/prancha.webp","width":630,"height":931,"layout":"frame","alt":{"pt":"Prancha Pizza Lab com a fachada, os ecrãs de menus e fotografias de pratos.","en":"Pizza Lab board with the shopfront, menu screens and dish photos.","fr":"Planche Pizza Lab avec la devanture, les écrans de menus et des photos de plats."}}
   ]$gallery$::jsonb,
@@ -56,7 +54,6 @@ WHERE slug->>'pt' = 'pizza-lab';
 
 UPDATE projects
 SET
-  featured_image_path = '/images/projects/rocket-booster/prancha.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/rocket-booster/prancha.webp","width":631,"height":775,"layout":"frame","alt":{"pt":"Prancha Rocket Booster Tourism Edition com o logótipo em R, a paleta azul e aplicações em roll-up e cartaz.","en":"Rocket Booster Tourism Edition board with the R logo, the blue palette, a roll-up and a poster.","fr":"Planche Rocket Booster Tourism Edition avec le logotype en R, la palette bleue, un roll-up et une affiche."}}
   ]$gallery$::jsonb,
@@ -88,13 +85,13 @@ WHERE slug->>'pt' = 'witfy';
 
 UPDATE projects
 SET
-  featured_image_path = '/images/projects/zion-creative-artisans/cartoes.webp',
+  featured_image_path = '/images/projects/zion-creative-artisans/atelier.webp',
   gallery_images = $gallery$[
+    {"src":"/images/projects/zion-creative-artisans/atelier.webp","width":1102,"height":548,"layout":"photo","alt":{"pt":"Logótipo ZION Creative Artisans sobre uma fotografia de oficina de cerâmica.","en":"ZION Creative Artisans logo over a ceramics studio photograph.","fr":"Logotype ZION Creative Artisans sur une photographie d'atelier de céramique."}},
     {"src":"/images/projects/zion-creative-artisans/cartoes.webp","width":1536,"height":1024,"layout":"photo","alt":{"pt":"Cartões de visita ZION Creative Artisans em verde e branco, com contactos e código QR.","en":"Green and white ZION Creative Artisans business cards with contacts and a QR code.","fr":"Cartes de visite ZION Creative Artisans vertes et blanches, avec des contacts et un code QR."}},
     {"src":"/images/projects/zion-creative-artisans/cartao.webp","width":1024,"height":1536,"layout":"photo","alt":{"pt":"Cartão rosa ZION Creative Artisans sobre um envelope verde, numa mesa de madeira.","en":"Pink ZION Creative Artisans card on a green envelope, on a wooden table.","fr":"Carte rose ZION Creative Artisans sur une enveloppe verte, posée sur une table en bois."}},
     {"src":"/images/projects/zion-creative-artisans/carta.webp","width":1086,"height":1448,"layout":"photo","alt":{"pt":"Carta ZION dentro de um envelope verde aberto, com um selo e um código QR.","en":"ZION letter inside an open green envelope, with a stamp and a QR code.","fr":"Lettre ZION dans une enveloppe verte ouverte, avec un timbre et un code QR."}},
-    {"src":"/images/projects/zion-creative-artisans/envelope.webp","width":1024,"height":1536,"layout":"photo","alt":{"pt":"Envelope verde ZION fechado com um selo redondo, numa mesa junto a uma jarra.","en":"Closed green ZION envelope with a round seal, on a table next to a vase.","fr":"Enveloppe verte ZION fermée avec un sceau rond, sur une table à côté d'un vase."}},
-    {"src":"/images/projects/zion-creative-artisans/oficina.webp","width":1085,"height":1450,"layout":"photo","alt":{"pt":"Oficina de cerâmica com uma pessoa a mostrar uma tigela a dois visitantes.","en":"Ceramics studio with a person showing a bowl to two visitors.","fr":"Atelier de céramique avec une personne qui montre un bol à deux visiteurs."}}
+    {"src":"/images/projects/zion-creative-artisans/envelope.webp","width":1024,"height":1536,"layout":"photo","alt":{"pt":"Envelope verde ZION fechado com um selo redondo, numa mesa junto a uma jarra.","en":"Closed green ZION envelope with a round seal, on a table next to a vase.","fr":"Enveloppe verte ZION fermée avec un sceau rond, sur une table à côté d'un vase."}}
   ]$gallery$::jsonb,
   updated_at = now()
 WHERE slug->>'pt' = 'zion-creative-artisans';
