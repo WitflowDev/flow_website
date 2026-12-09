@@ -83,16 +83,22 @@ export default function ProjectVisuals({ images, galleryLabel, closeLabel }: Pro
   switch (mode) {
     case 'empty':
       return null;
-    case 'frame':
+    case 'frame': {
+      const image = images[0];
       return (
         <div className="w-full max-w-full overflow-x-clip">
-          <button type="button" className="block w-full max-w-full text-left" onClick={() => setActiveIndex(0)}>
+          <button
+            type="button"
+            className="mx-auto block w-full max-w-2xl text-left"
+            style={{ maxWidth: `min(${image.width}px, 42rem)` }}
+            onClick={() => setActiveIndex(0)}
+          >
             <Image
-              src={images[0].src}
-              alt={images[0].alt}
-              width={images[0].width}
-              height={images[0].height}
-              sizes="(max-width: 768px) 100vw, 64rem"
+              src={image.src}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              sizes={`(max-width: ${image.width}px) 100vw, ${image.width}px`}
               className="h-auto w-full max-w-full"
               priority
             />
@@ -100,6 +106,7 @@ export default function ProjectVisuals({ images, galleryLabel, closeLabel }: Pro
           {lightbox}
         </div>
       );
+    }
     case 'gallery':
       return (
         <div className="w-full max-w-full overflow-x-clip">

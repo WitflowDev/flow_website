@@ -22,7 +22,7 @@ const SITE_URL = getSiteUrl();
 export const revalidate = 300;
 
 const BLOG_POST_SELECT =
-  'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug' as const;
+  'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug, seo_title, meta_description' as const;
 
 function localeBlogRedirectPath(
   locale: string,
@@ -136,8 +136,8 @@ export async function generateMetadata({
   setRequestLocale(locale);
   const post = requireBlogPost(await getPublishedBlogPost(locale, slug));
 
-  const title = post.title?.[locale] || post.title?.pt || '';
-  const description = post.excerpt?.[locale] || post.excerpt?.pt || '';
+  const title = post.seo_title?.[locale] || post.seo_title?.pt || post.title?.[locale] || post.title?.pt || '';
+  const description = post.meta_description?.[locale] || post.meta_description?.pt || post.excerpt?.[locale] || post.excerpt?.pt || '';
   const canonicalSlug = post.slug?.[locale] || slug;
   const coverImage = await resolveBlogCoverImage(post);
   const languages = localizedContentAlternates('blog', post.slug);

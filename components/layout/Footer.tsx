@@ -14,7 +14,7 @@ export default async function Footer({ locale }: { locale: string }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
 
           {/* Column 1 - Logo */}
-          <div className="flex justify-center md:justify-start">
+          <div className="flex flex-col items-center md:items-start">
             <Link href="/" className="inline-block mb-0">
               <Image
                 src="/Logotipo/Logo Preto-01.png"
@@ -24,6 +24,21 @@ export default async function Footer({ locale }: { locale: string }) {
                 className="h-10 w-auto"
               />
             </Link>
+            <a
+              href="/awards/top5-pme-2026-certificado.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={t('top5AwardLabel')}
+              className="mt-8 inline-block"
+            >
+              <Image
+                src="/awards/top5-pme-2026-selo.webp"
+                alt={t('top5AwardAlt')}
+                width={400}
+                height={400}
+                className="h-auto w-[96px] md:w-[112px]"
+              />
+            </a>
           </div>
 
           {/* Column 2 - Address */}
