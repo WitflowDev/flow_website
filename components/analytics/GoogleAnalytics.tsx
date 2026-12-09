@@ -3,42 +3,25 @@
 import Script from 'next/script';
 import { usePathname } from '@/i18n/routing';
 import { useEffect, useRef } from 'react';
+import { flushAnalyticsQueue, trackAiReferralLanding } from '@/lib/analytics';
 
-declare global {
-  interface Window {
-    gtag?: (...args: unknown[]) => void;
-  }
+const MEASUREMENT_ID_PATTERN = /^G-[A-Z0-9]+$/;
+
+function measurementIdFromEnv(): string | undefined {
+  const raw = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+  if (!raw || !MEASUREMENT_ID_PATTERN.test(raw)) return undefined;
+  return raw;
 }
 
-const DEFAULT_GA4_MEASUREMENT_ID = 'G-1051059133566371';
-
-function resolveMeasurementId(rawId: string | undefined): string | undefined {
-  if (!rawId) {
-    return DEFAULT_GA4_MEASUREMENT_ID;
-  }
-
-  const trimmed = rawId.trim();
-  if (!trimmed) {
-    return DEFAULT_GA4_MEASUREMENT_ID;
-  }
-
-  if (/^(G|GT|AW|DC)-/.test(trimmed)) {
-    return trimmed;
-  }
-
-  return `G-${trimmed}`;
-}
-
-/**
- * GA4 / Google tag ID (format `G-XXXXXXXXXX`), from:
- * Admin → Property → Data streams → Web → Measurement ID.
- *
- * Override in hosting env via `NEXT_PUBLIC_GA4_MEASUREMENT_ID` if needed.
- */
 export default function GoogleAnalytics() {
-  const measurementId = resolveMeasurementId(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID);
+  const measurementId = measurementIdFromEnv();
   const pathname = usePathname();
   const isFirstPathEffect = useRef(true);
+
+  useEffect(() => {
+    trackAiReferralLanding();
+    flushAnalyticsQueue();
+  }, []);
 
   useEffect(() => {
     if (!measurementId || typeof window === 'undefined') return;
@@ -49,21 +32,24 @@ export default function GoogleAnalytics() {
       return;
     }
 
-    const gtag = window.gtag;
-    if (typeof gtag !== 'function') return;
-    gtag('config', measurementId, { page_path: path });
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('config', measurementId, { page_path: path });
   }, [pathname, measurementId]);
+
+  if (!measurementId) return null;
 
   return (
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
         strategy="afterInteractive"
+        onLoad={flushAnalyticsQueue}
       />
-      <Script id="google-analytics" strategy="afterInteractive">
+      <Script id="google-analytics" strategy="afterInteractive" onReady={flushAnalyticsQueue}>
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
           gtag('js', new Date());
           gtag('config', '${measurementId}', {
             page_path: window.location.pathname + window.location.search,

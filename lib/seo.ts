@@ -11,10 +11,20 @@ const OPEN_GRAPH_LOCALES: Record<string, string> = {
 };
 
 const descriptions: Record<string, string> = {
-  pt: 'Flow Productions — agência criativa em Faro, Portugal. Especializados em Design, Marketing Digital, Audiovisual e Animação 2D/3D.',
-  en: 'Flow Productions — creative agency based in Faro, Portugal. Specialists in Design, Digital Marketing, Audiovisual Production and 2D/3D Animation.',
-  fr: 'Flow Productions — agence créative basée à Faro, Portugal. Spécialisés en Design, Marketing Digital, Audiovisuel et Animation 2D/3D.',
+  pt: 'A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA.',
+  en: 'Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.',
+  fr: 'Flow Productions est une agence créative et MarTech/IA fondée en 2019, avec des équipes à Faro et à Lisbonne. Elle travaille au Portugal et dans l\'Union européenne dans le Design, le Marketing Digital, l\'Audiovisuel, l\'Animation 2D/3D, les Sites web, le MarTech et les Solutions d\'IA.',
 };
+
+const disambiguatingDescriptions: Record<string, string> = {
+  pt: 'Flow Productions é a agência criativa e de MarTech/IA em Portugal, fundada em 2019, com escritórios em Faro e Lisboa. Distingue-se de produtoras homónimas noutros países pela sede no Algarve e pela equipa que também trabalha a partir de Lisboa.',
+  en: 'Flow Productions is the creative and MarTech/AI agency in Portugal, founded in 2019, with offices in Faro and Lisbon. It is distinct from similarly named production companies in other countries.',
+  fr: 'Flow Productions est l\'agence créative et MarTech/IA au Portugal, fondée en 2019, avec des bureaux à Faro et à Lisbonne. Elle se distingue des sociétés de production homonymes dans d\'autres pays.',
+};
+
+export function getCanonicalDescription(locale: string): string {
+  return descriptions[locale] ?? descriptions.pt;
+}
 
 interface PageMetadataOptions {
   title?: string;
@@ -187,17 +197,109 @@ export function getSEOConfig(locale: string): Metadata {
 /**
  * JSON-LD for a script tag. Escapes `<` so the payload cannot close the script element.
  */
-export function jsonLdScript(data: unknown): string {
-  return JSON.stringify(data).replace(/</g, '\\u003c');
+export function jsonLdGraph(nodes: readonly object[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [...nodes],
+  };
 }
+
+function toJsonLdDocument(data: unknown): unknown {
+  if (Array.isArray(data)) {
+    const nodes = data.filter((node): node is object => typeof node === 'object' && node !== null);
+    return jsonLdGraph(nodes);
+  }
+
+  if (data && typeof data === 'object') {
+    const record = data as Record<string, unknown>;
+    if (Array.isArray(record['@graph'])) {
+      if (typeof record['@context'] === 'string') return record;
+      return { '@context': 'https://schema.org', ...record };
+    }
+    if (!('@context' in record)) {
+      return jsonLdGraph([record]);
+    }
+  }
+
+  return data;
+}
+
+export function jsonLdScript(data: unknown): string {
+  return JSON.stringify(toJsonLdDocument(data)).replace(/</g, '\\u003c');
+}
+
+function seoLocale(locale: string): 'pt' | 'en' | 'fr' {
+  if (locale === 'en' || locale === 'fr') return locale;
+  return 'pt';
+}
+
+function googleBusinessProfileUrls(): string[] {
+  const raw = process.env.NEXT_PUBLIC_GBP_URLS?.trim();
+  if (!raw) return [];
+  const urls = raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter((item) => item.startsWith('https://') || item.startsWith('http://'));
+  return [...new Set(urls)];
+}
+
+const FARO_ADDRESS = {
+  '@type': 'PostalAddress' as const,
+  streetAddress: 'Edifício UAlg Tec Campus, Campus da Penha',
+  addressLocality: 'Faro',
+  addressRegion: 'Algarve',
+  postalCode: '8005-139',
+  addressCountry: 'PT',
+};
+
+const LISBON_ADDRESS = {
+  '@type': 'PostalAddress' as const,
+  streetAddress: 'Unicorn Factory, Av. Infante Dom Henrique 143',
+  addressLocality: 'Lisboa',
+  addressRegion: 'Lisboa',
+  postalCode: '1950-406',
+  addressCountry: 'PT',
+};
+
+const AREA_SERVED = [
+  { '@type': 'Country' as const, name: 'Portugal' },
+  { '@type': 'AdministrativeArea' as const, name: 'European Union' },
+  { '@type': 'AdministrativeArea' as const, name: 'Algarve' },
+  { '@type': 'City' as const, name: 'Lisboa' },
+];
+
+const KNOWS_ABOUT = [
+  'Design',
+  'Branding',
+  'Digital Marketing',
+  'Audiovisual Production',
+  '2D & 3D Animation',
+  'Motion Graphics',
+  'Web Design & Development',
+  'MarTech',
+  'Artificial Intelligence Solutions',
+  'AI Agents',
+  'SEO',
+  'AEO',
+  'GEO',
+];
 
 // ─── JSON-LD Structured Data Helpers ─────────────────────────────────────────
 
-export function organizationJsonLd() {
+export function organizationJsonLd(locale = 'pt') {
   const siteUrl = getSiteUrl();
+  const lang = seoLocale(locale);
+  const founderUrl = `${siteUrl}/${lang}/team/ricardo-pedro`;
+  const sameAs = [
+    'https://www.instagram.com/flowproductions.pt',
+    'https://www.linkedin.com/company/productions-flow/',
+    'https://www.facebook.com/flowproductions.pt',
+    'https://www.youtube.com/@flowproductions1370',
+    ...googleBusinessProfileUrls(),
+  ];
+
   return {
-    '@context': 'https://schema.org',
-    '@type': ['Organization', 'LocalBusiness'],
+    '@type': ['Organization', 'ProfessionalService'],
     '@id': `${siteUrl}/#organization`,
     name: SITE_NAME,
     url: siteUrl,
@@ -206,42 +308,64 @@ export function organizationJsonLd() {
       url: `${siteUrl}/images/logo.png`,
     },
     image: getDefaultOgImageUrl(),
-    description: descriptions.pt,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Edifício UAlg Tec Campus, Campus da Penha',
-      addressLocality: 'Faro',
-      addressRegion: 'Algarve',
-      postalCode: '8005-139',
-      addressCountry: 'PT',
+    description: descriptions[lang],
+    disambiguatingDescription: disambiguatingDescriptions[lang],
+    foundingDate: '2019',
+    founder: {
+      '@type': 'Person',
+      '@id': `${founderUrl}#person`,
+      name: 'Ricardo Pedro',
+      jobTitle: 'CEO | 2D Animator',
+      url: founderUrl,
     },
+    address: [FARO_ADDRESS, LISBON_ADDRESS],
+    location: [
+      {
+        '@type': 'Place',
+        name: 'Flow Productions Faro',
+        address: FARO_ADDRESS,
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: 37.0428,
+          longitude: -7.9736,
+        },
+      },
+      {
+        '@type': 'Place',
+        name: 'Flow Productions Lisboa',
+        address: LISBON_ADDRESS,
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: 38.7327,
+          longitude: -9.1046,
+        },
+      },
+    ],
+    telephone: '+351 910 814 616',
+    email: 'info@flowproductions.pt',
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',
+      telephone: '+351 910 814 616',
       email: 'info@flowproductions.pt',
       availableLanguage: ['Portuguese', 'English', 'French'],
+      areaServed: AREA_SERVED,
     },
-    sameAs: [
-      'https://www.instagram.com/flowproductions.pt',
-      'https://www.linkedin.com/company/productions-flow/posts/?feedView=all',
-      'https://www.facebook.com/flowproductions.pt',
-      'https://www.youtube.com/@flowproductions1370',
-    ],
-    foundingDate: '2018',
-    areaServed: ['PT', 'EU'],
-    knowsAbout: ['Design', 'Marketing Digital', 'Audiovisual', 'Animação 2D', 'Motion Graphics', 'Branding'],
+    sameAs: [...new Set(sameAs)],
+    areaServed: AREA_SERVED,
+    knowsAbout: KNOWS_ABOUT,
   };
 }
 
-export function websiteJsonLd() {
+export function websiteJsonLd(locale = 'pt') {
   const siteUrl = getSiteUrl();
+  const lang = seoLocale(locale);
   return {
-    '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${siteUrl}/#website`,
     name: SITE_NAME,
     url: siteUrl,
-    description: descriptions.pt,
+    description: descriptions[lang],
     publisher: { '@id': `${siteUrl}/#organization` },
     inLanguage: ['pt-PT', 'en', 'fr'],
   };
@@ -249,7 +373,6 @@ export function websiteJsonLd() {
 
 export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   return {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
@@ -260,35 +383,44 @@ export function breadcrumbJsonLd(items: { name: string; url: string }[]) {
   };
 }
 
+function presentDate(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
 export function articleJsonLd(opts: {
   title: string;
   description: string;
   url: string;
-  image: string;
-  datePublished: string;
+  image?: string;
+  datePublished?: string;
   dateModified?: string;
   authorName?: string;
+  authorUrl?: string;
 }) {
   const siteUrl = getSiteUrl();
+  const datePublished = presentDate(opts.datePublished);
+  const dateModified = presentDate(opts.dateModified);
   const author = opts.authorName
-    ? { '@type': 'Person' as const, name: opts.authorName }
-    : { '@type': 'Organization' as const, name: SITE_NAME, url: siteUrl };
+    ? {
+        '@type': 'Person' as const,
+        name: opts.authorName,
+        ...(opts.authorUrl
+          ? { '@id': `${opts.authorUrl}#person`, url: opts.authorUrl }
+          : {}),
+      }
+    : { '@id': `${siteUrl}/#organization` };
   return {
-    '@context': 'https://schema.org',
     '@type': 'Article',
     headline: opts.title,
     description: opts.description,
     url: opts.url,
-    image: opts.image,
-    datePublished: opts.datePublished,
-    dateModified: opts.dateModified || opts.datePublished,
+    mainEntityOfPage: opts.url,
+    ...(opts.image ? { image: opts.image } : {}),
+    ...(datePublished ? { datePublished } : {}),
+    ...(dateModified ? { dateModified } : {}),
     author,
-    publisher: {
-      '@type': 'Organization',
-      name: SITE_NAME,
-      url: siteUrl,
-      logo: { '@type': 'ImageObject', url: `${siteUrl}/images/logo.png` },
-    },
+    publisher: { '@id': `${siteUrl}/#organization` },
     isPartOf: { '@id': `${siteUrl}/#website` },
   };
 }
@@ -301,20 +433,19 @@ export function serviceJsonLd(opts: {
 }) {
   const siteUrl = getSiteUrl();
   return {
-    '@context': 'https://schema.org',
     '@type': 'Service',
+    '@id': `${opts.url}#service`,
     name: opts.name,
     description: opts.description,
     url: opts.url,
     serviceType: opts.serviceType,
     provider: { '@id': `${siteUrl}/#organization` },
-    areaServed: { '@type': 'Country', name: 'Portugal' },
+    areaServed: AREA_SERVED,
   };
 }
 
 export function faqJsonLd(faqs: { question: string; answer: string }[]) {
   return {
-    '@context': 'https://schema.org',
     '@type': 'FAQPage',
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
@@ -333,11 +464,12 @@ export function creativeWorkJsonLd(opts: {
   url: string;
   image?: string;
   dateCreated?: string;
-  client?: string;
+  sponsorName?: string;
+  about?: Array<{ name: string; url: string }>;
 }) {
   const siteUrl = getSiteUrl();
+  const about = (opts.about ?? []).filter((item) => item.name && item.url);
   return {
-    '@context': 'https://schema.org',
     '@type': 'CreativeWork',
     name: opts.name,
     description: opts.description,
@@ -345,6 +477,18 @@ export function creativeWorkJsonLd(opts: {
     ...(opts.image ? { image: opts.image } : {}),
     ...(opts.dateCreated ? { dateCreated: opts.dateCreated } : {}),
     creator: { '@id': `${siteUrl}/#organization` },
-    ...(opts.client ? { funder: { '@type': 'Organization', name: opts.client } } : {}),
+    ...(opts.sponsorName
+      ? { sponsor: { '@type': 'Organization', name: opts.sponsorName } }
+      : {}),
+    ...(about.length > 0
+      ? {
+          about: about.map((item) => ({
+            '@type': 'Service',
+            '@id': `${item.url}#service`,
+            name: item.name,
+            url: item.url,
+          })),
+        }
+      : {}),
   };
 }

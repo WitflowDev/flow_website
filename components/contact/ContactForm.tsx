@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import { useTranslations } from 'next-intl';
 
 type FieldKey = 'name' | 'email' | 'message' | 'consent';
@@ -104,6 +105,7 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
       const data = await response.json().catch(() => ({}));
 
       if (response.ok) {
+        trackEvent('generate_lead', { method: 'contact_form' });
         setStatus('success');
         setFormData(emptyForm);
         setHoneypot('');

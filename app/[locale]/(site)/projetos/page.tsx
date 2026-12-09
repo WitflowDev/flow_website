@@ -72,7 +72,7 @@ export default async function ProjectsPage({
       <section className="hidden md:block relative w-full overflow-hidden bg-gray-100">
         <Image
           src="/images/hero/project.png"
-          alt="Projetos Flow Productions"
+          alt={t('imageAlt')}
           width={1920}
           height={600}
           sizes="100vw"

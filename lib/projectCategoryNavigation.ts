@@ -1,4 +1,5 @@
 import { designCarouselProjects } from '@/lib/designCarouselProjects';
+import { getSiteUrl } from '@/lib/seo';
 import type { createClient } from '@/lib/supabase/server';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 
@@ -125,6 +126,34 @@ export function categoryPageHref(
       return _exhaustive;
     }
   }
+}
+
+export function projectAboutEntities(
+  locale: string,
+  category: ProjectNavigationCategory | null,
+  tagKeys: string[],
+): Array<{ name: string; url: string }> {
+  const siteUrl = getSiteUrl();
+  const seen = new Set<string>();
+  const items: Array<{ name: string; url: string }> = [];
+
+  const push = (value: ProjectNavigationCategory) => {
+    const href = categoryPageHref(value);
+    if (seen.has(href)) return;
+    seen.add(href);
+    items.push({
+      name: categoryPageLabel(value, locale),
+      url: `${siteUrl}/${locale}${href}`,
+    });
+  };
+
+  if (category) push(category);
+  for (const key of tagKeys) {
+    const mapped = TAG_TO_CATEGORY[key];
+    if (mapped) push(mapped);
+  }
+
+  return items;
 }
 
 export function categoryPageLabel(

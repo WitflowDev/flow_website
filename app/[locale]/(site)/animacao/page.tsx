@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import MultiSlideCarousel from '@/components/sections/MultiSlideCarousel';
 import YoutubeHero from '@/components/sections/YoutubeHero';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
+import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
 const SITE_URL = getSiteUrl();
@@ -37,33 +38,6 @@ const animacoesPromocionais = [
   { slug: 'toma-la-da-ca',         title: 'Toma lá, dá cá',      img: '/images/projects/animacao-carousel/toma-la-da-ca.webp' },
 ];
 
-const serviceSchema = serviceJsonLd({
-  name: 'Animação 2D e Motion Graphics',
-  description: 'Criação de animações 2D, 3D e motion graphics para marcas, campanhas institucionais e redes sociais.',
-  url: `${SITE_URL}/pt/animacao`,
-  serviceType: 'Animation Production',
-});
-
-const faqSchema = faqJsonLd([
-  {
-    question: 'O que é animação 2D e motion graphics?',
-    answer: 'Animação 2D é a criação de personagens e cenários em duas dimensões. Motion graphics é a animação de elementos gráficos como texto, logótipos e formas para comunicar mensagens de forma dinâmica e apelativa.',
-  },
-  {
-    question: 'Quanto tempo demora a produção de uma animação?',
-    answer: 'O tempo de produção varia consoante a complexidade do projeto. Um vídeo animado de 60 segundos pode demorar entre 2 a 4 semanas, incluindo conceito, storyboard, animação e revisões.',
-  },
-  {
-    question: 'A Flow Productions faz animações para redes sociais?',
-    answer: 'Sim. Criamos animações otimizadas para Instagram, TikTok, YouTube e outras plataformas digitais, com formatos adaptados a cada canal.',
-  },
-]);
-
-const breadcrumbSchema = breadcrumbJsonLd([
-  { name: 'Flow Productions', url: `${SITE_URL}/pt` },
-  { name: 'Animação', url: `${SITE_URL}/pt/animacao` },
-]);
-
 export default async function AnimacaoProjectsPage({
   params,
 }: {
@@ -71,12 +45,22 @@ export default async function AnimacaoProjectsPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'animacao' });
+  const pageUrl = `${SITE_URL}/${locale}/animacao`;
+  const serviceSchema = serviceJsonLd({
+    name: t('metaTitle'),
+    description: t('metaDescription'),
+    url: pageUrl,
+    serviceType: getCategoryServiceType('animacao'),
+  });
+  const faqSchema = faqJsonLd(getCategorySchemaFaqs('animacao', locale));
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
+    { name: t('metaTitle'), url: pageUrl },
+  ]);
 
   return (
     <div className="overflow-x-clip max-w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
       <YoutubeHero 
         videoId="QEThcEBF8kY"

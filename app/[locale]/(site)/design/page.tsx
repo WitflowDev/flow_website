@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
+import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
 import { designCarouselProjects } from '@/lib/designCarouselProjects';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
@@ -24,33 +25,6 @@ export async function generateMetadata({
   });
 }
 
-const serviceSchema = serviceJsonLd({
-  name: 'Design Gráfico e Identidade Visual',
-  description: 'Criação de identidades visuais, logótipos, materiais gráficos e websites para marcas com consistência e impacto.',
-  url: `${SITE_URL}/pt/design`,
-  serviceType: 'Graphic Design',
-});
-
-const faqSchema = faqJsonLd([
-  {
-    question: 'O que inclui um projeto de identidade visual?',
-    answer: 'Um projeto de identidade visual inclui a criação do logótipo, definição da paleta de cores, tipografia, padrões gráficos e manual de marca. O objetivo é garantir consistência em todos os pontos de contacto da marca.',
-  },
-  {
-    question: 'A Flow Productions cria websites?',
-    answer: 'Sim. Desenvolvemos websites modernos e responsivos para empresas e marcas, com foco em experiência do utilizador, performance e identidade visual.',
-  },
-  {
-    question: 'Quanto custa criar um logótipo com a Flow Productions?',
-    answer: 'O custo varia consoante o âmbito do projeto. Contacte-nos para um orçamento personalizado em info@flowproductions.pt.',
-  },
-]);
-
-const breadcrumbSchema = breadcrumbJsonLd([
-  { name: 'Flow Productions', url: `${SITE_URL}/pt` },
-  { name: 'Design', url: `${SITE_URL}/pt/design` },
-]);
-
 export default async function DesignProjectsPage({
   params,
 }: {
@@ -58,12 +32,22 @@ export default async function DesignProjectsPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'design' });
+  const pageUrl = `${SITE_URL}/${locale}/design`;
+  const serviceSchema = serviceJsonLd({
+    name: t('metaTitle'),
+    description: t('metaDescription'),
+    url: pageUrl,
+    serviceType: getCategoryServiceType('design'),
+  });
+  const faqSchema = faqJsonLd(getCategorySchemaFaqs('design', locale));
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
+    { name: t('metaTitle'), url: pageUrl },
+  ]);
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
       {/* Hero - Hidden on mobile */}
       <section className="hidden md:block relative w-full overflow-hidden bg-gray-100">

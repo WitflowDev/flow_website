@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { DiagnosticResponse } from '@/app/api/tools/non-gated-demand-gen-diagnostic/route';
 import { isAppLocale, routing } from '@/i18n/routing';
+import { trackDiagnosticCompleted } from '@/lib/analytics';
 import { publicToolJson } from '@/lib/publicToolBody';
 import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 
@@ -201,6 +202,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Request failed');
         setResult(data);
+        trackDiagnosticCompleted('non-gated-demand-gen');
         setStep('result');
       } catch {
         setError(t('errorSubmit'));

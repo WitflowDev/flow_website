@@ -10,6 +10,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
 import RegisterSlugMap from '@/components/blog/RegisterSlugMap';
+import { teamProfileUrlForAuthor } from '@/app/[locale]/(site)/team/[slug]/page';
 import { resolveBlogAuthor } from '@/lib/blogAuthor';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
@@ -208,9 +209,10 @@ export default async function BlogPostPage({
     description: excerpt,
     url: `${SITE_URL}/${locale}/blog/${canonicalSlug}`,
     image: seoImage,
-    datePublished: post.published_at || new Date().toISOString(),
-    dateModified: post.updated_at || post.published_at || new Date().toISOString(),
+    datePublished: post.published_at || undefined,
+    dateModified: post.updated_at || undefined,
     authorName: author?.name || undefined,
+    authorUrl: author?.name ? teamProfileUrlForAuthor(author.name, locale) || undefined : undefined,
   });
 
   const breadcrumbSchema = breadcrumbJsonLd([
@@ -222,8 +224,7 @@ export default async function BlogPostPage({
   return (
     <div className="bg-white min-h-screen">
       <RegisterSlugMap slugMap={post.slug ?? {}} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(articleSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([articleSchema, breadcrumbSchema]) }} />
 
       {coverImage && (
         <div className="hidden md:block relative w-full aspect-[2/1] overflow-hidden bg-gray-200">
@@ -292,7 +293,7 @@ export default async function BlogPostPage({
               {author.avatarUrl ? (
                 <Image
                   src={author.avatarUrl}
-                  alt=""
+                  alt={author.name}
                   width={64}
                   height={64}
                   className="w-16 h-16 rounded-full object-cover flex-shrink-0"

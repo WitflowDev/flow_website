@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { trackDiagnosticCompleted } from '@/lib/analytics';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { ServiceSlugAssessmentResponse } from '@/app/api/tools/service-slug-assessment/route';
 import { publicToolJson } from '@/lib/publicToolBody';
@@ -207,6 +208,7 @@ export default function ServiceSlugAiTool({
         if (!res.ok) throw new Error(data.error || 'Request failed');
         setResult(data);
         setStep('result');
+        trackDiagnosticCompleted('service-slug');
       } catch {
         setError(chrome.errorSubmit);
         setStep('quiz');

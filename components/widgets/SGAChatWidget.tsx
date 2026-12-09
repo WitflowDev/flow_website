@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { trackEvent } from '@/lib/analytics';
 import Image from 'next/image';
 import { registerSgaChatConsumer } from '@/lib/openSgaChat';
 import { useMobileMenu } from '@/components/context/MobileMenuContext';
@@ -10,11 +11,19 @@ const SGA_URL = 'https://sga.flowproductions.pt/';
 
 export default function SGAChatWidget() {
   const [isOpen, setIsOpen] = useState(false);
+  const isOpenRef = useRef(false);
   const [diagnosticContext, setDiagnosticContext] = useState<Record<string, unknown> | null>(null);
   const { isOpen: mobileMenuOpen } = useMobileMenu();
 
-  const open = useCallback(() => setIsOpen(true), []);
+  const open = useCallback(() => {
+    if (!isOpenRef.current) {
+      trackEvent('open_ai_chat');
+    }
+    isOpenRef.current = true;
+    setIsOpen(true);
+  }, []);
   const close = useCallback(() => {
+    isOpenRef.current = false;
     setIsOpen(false);
     setDiagnosticContext(null);
   }, []);

@@ -1,8 +1,10 @@
 # Flow Productions
 
-> Portuguese creative agency in Faro, Algarve — design, digital marketing, audiovisual production, animation, and MarTech for brands in Portugal and internationally.
+> Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.
 
-Flow Productions was founded in 2018. The team works in Portuguese, English, and French.
+The team works in Portuguese, English and French. Offices: Edifício UAlg Tec Campus, Campus da Penha, 8005-139 Faro, and Unicorn Factory, Av. Infante Dom Henrique 143, 1950-406 Lisboa. Contact: info@flowproductions.pt, +351 910 814 616.
+
+Full reference for language models: https://flowproductions.pt/llms-full.txt
 
 ## Services
 
@@ -11,11 +13,12 @@ Flow Productions was founded in 2018. The team works in Portuguese, English, and
 - [Audiovisual](https://flowproductions.pt/en/audiovisual): Corporate video, advertising, events, and photography
 - [Animation](https://flowproductions.pt/en/animacao): 2D/3D animation and motion graphics
 - [MarTech & AI](https://flowproductions.pt/en/martech): Marketing technology, diagnostics, and AI agents
+- [Websites, SEO, AEO and GEO](https://flowproductions.pt/en/martech/aeo-seo-geo): Websites prepared for search and AI answer engines
 - [All services](https://flowproductions.pt/en/servicos): Full service catalogue
 
 ## Company
 
-- [About us](https://flowproductions.pt/en/sobre-nos): Team, mission, and studio in Faro
+- [About us](https://flowproductions.pt/en/sobre-nos): Team, mission, and studios in Faro and Lisbon
 - [Projects](https://flowproductions.pt/en/projetos): Published client work and case studies
 - [Social projects](https://flowproductions.pt/en/projetos-sociais): Creative support for NGOs and causes
 - [Contact](https://flowproductions.pt/en/contactos): Get in touch with the team
@@ -24,13 +27,14 @@ Flow Productions was founded in 2018. The team works in Portuguese, English, and
 
 - [Blog](https://flowproductions.pt/en/blog): Articles on design, marketing, audiovisual, and animation
 - [Sitemap](https://flowproductions.pt/sitemap.xml): All indexable pages on the website
+- [Full LLM reference](https://flowproductions.pt/llms-full.txt): Canonical definition, services, MarTech FAQs, team, projects and articles
 
 ## Optional
 
 - [Homepage (Portuguese)](https://flowproductions.pt/pt): Main site entry in Portuguese
 - [Homepage (French)](https://flowproductions.pt/fr): Main site entry in French
 - [Instagram](https://www.instagram.com/flowproductions.pt): Social updates and behind-the-scenes
-- [LinkedIn](https://www.linkedin.com/company/productions-flow/posts/?feedView=all): Company profile
+- [LinkedIn](https://www.linkedin.com/company/productions-flow/): Company profile
 - [YouTube](https://www.youtube.com/@flowproductions1370): Video portfolio and showreels
 
 Contact: info@flowproductions.pt

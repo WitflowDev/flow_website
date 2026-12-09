@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
+import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
 const SITE_URL = getSiteUrl();
@@ -41,33 +42,6 @@ const contentWriting = [
   { slug: 'ria-shopping',                   title: 'Ria Shopping',                    img: '/images/projects/marketing-carousel/content-ria-shopping.jpg' },
 ];
 
-const serviceSchema = serviceJsonLd({
-  name: 'Marketing Digital e Gestão de Redes Sociais',
-  description: 'Planeamento e desenvolvimento de estratégias de marketing digital, gestão de redes sociais, campanhas e content writing para marcas.',
-  url: `${SITE_URL}/pt/marketing`,
-  serviceType: 'Digital Marketing',
-});
-
-const faqSchema = faqJsonLd([
-  {
-    question: 'O que inclui a gestão de redes sociais?',
-    answer: 'Inclui a criação de conteúdos (textos, imagens e vídeos), planeamento editorial, publicação e monitorização de resultados nas principais plataformas como Instagram, Facebook e LinkedIn.',
-  },
-  {
-    question: 'A Flow Productions faz campanhas de publicidade paga?',
-    answer: 'Sim. Gerimos campanhas de Meta Ads (Facebook e Instagram) e Google Ads, com segmentação de audiências e otimização contínua para maximizar o retorno do investimento.',
-  },
-  {
-    question: 'O que é content writing e como ajuda a minha marca?',
-    answer: 'Content writing é a criação de textos estratégicos para o seu website, blog, redes sociais ou newsletters. Conteúdo bem escrito melhora o SEO, aumenta a credibilidade da marca e aproxima clientes.',
-  },
-]);
-
-const breadcrumbSchema = breadcrumbJsonLd([
-  { name: 'Flow Productions', url: `${SITE_URL}/pt` },
-  { name: 'Marketing', url: `${SITE_URL}/pt/marketing` },
-]);
-
 export default async function MarketingProjectsPage({
   params,
 }: {
@@ -75,12 +49,22 @@ export default async function MarketingProjectsPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'marketing' });
+  const pageUrl = `${SITE_URL}/${locale}/marketing`;
+  const serviceSchema = serviceJsonLd({
+    name: t('metaTitle'),
+    description: t('metaDescription'),
+    url: pageUrl,
+    serviceType: getCategoryServiceType('marketing'),
+  });
+  const faqSchema = faqJsonLd(getCategorySchemaFaqs('marketing', locale));
+  const breadcrumbSchema = breadcrumbJsonLd([
+    { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
+    { name: t('metaTitle'), url: pageUrl },
+  ]);
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
       {/* Hero - Hidden on mobile */}
       <section className="hidden md:block relative w-full overflow-hidden bg-gray-100">

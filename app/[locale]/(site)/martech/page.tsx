@@ -65,7 +65,7 @@ export default async function MartechPage({
       <section className="hidden md:block relative w-full overflow-hidden bg-[#5b54a0]">
         <Image
           src="/images/hero/martech banner.jpg"
-          alt="MarTech"
+          alt={t('imageAlt')}
           width={1920}
           height={600}
           priority

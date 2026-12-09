@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
-import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdScript } from '@/lib/seo';
+import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdGraph, jsonLdScript } from '@/lib/seo';
 import { Analytics } from '@vercel/analytics/next';
 import MotionProvider from '@/components/ui/MotionProvider';
 import '../globals.css';
@@ -60,8 +60,7 @@ export default async function LocaleLayout({
 
   setRequestLocale(locale);
   const messages = messagesForBrowser(await getMessages({ locale }));
-  const orgSchema = organizationJsonLd();
-  const webSchema = websiteJsonLd();
+  const siteGraph = jsonLdGraph([organizationJsonLd(locale), websiteJsonLd(locale)]);
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseOrigin = supabaseUrl ? new URL(supabaseUrl).origin : null;
@@ -76,11 +75,7 @@ export default async function LocaleLayout({
         <link rel="preconnect" href="https://flagcdn.com" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(orgSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(webSchema) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(siteGraph) }}
         />
       </head>
       <body className={`${poppins.className} antialiased`}>
