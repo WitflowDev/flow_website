@@ -5,9 +5,9 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { designCarouselProjects } from '@/lib/designCarouselProjects';
-import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,

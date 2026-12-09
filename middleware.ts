@@ -7,6 +7,6 @@ export const config = {
   matcher: [
     '/',
     '/(pt|en|fr)/:path*',
-    '/((?!_next|_vercel|api|.*\\..*).*)',
+    '/((?!_next|_vercel|api|opengraph-image|.*\\..*).*)',
   ],
 };

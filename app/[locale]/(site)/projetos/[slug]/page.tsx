@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server';
 import { createClient } from '@/lib/supabase/server';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, localizedContentAlternates } from '@/lib/seo';
 import { formatBoldHtml } from '@/lib/formatBoldHtml';
 import { normalizeProjectYear, yearFromPublishedAt } from '@/lib/projectYear';
 import {
@@ -17,7 +17,7 @@ import {
 } from '@/lib/projectCategoryNavigation';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,
@@ -33,7 +33,7 @@ export async function generateMetadata({
 
   const { data: project, error } = await supabase
     .from('projects')
-    .select('title, summary, featured_image_path')
+    .select('title, summary, featured_image_path, slug')
     .eq(`slug->>${locale}`, slug)
     .eq('status', 'published')
     .limit(1)
@@ -44,12 +44,14 @@ export async function generateMetadata({
 
   const title       = project.title[locale]   || project.title['pt']   || 'Projeto';
   const description = project.summary?.[locale] || project.summary?.['pt'] || '';
+  const canonicalSlug = project.slug?.[locale] || slug;
 
   return getPageMetadata(locale, {
     title,
     description,
-    path: `projetos/${slug}`,
+    path: `projetos/${canonicalSlug}`,
     image: project.featured_image_path || undefined,
+    languages: localizedContentAlternates('projetos', project.slug),
   });
 }
 

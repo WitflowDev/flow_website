@@ -272,10 +272,12 @@ Avec Isabela, chaque personnage prend une âme, chaque mouvement raconte une his
   },
 ];
 
+export const TEAM_MEMBER_SLUGS = teamMembers.map((member) => member.slug);
+
 export function generateStaticParams() {
   const locales = ['pt', 'en', 'fr'];
   return locales.flatMap((locale) =>
-    teamMembers.map((m) => ({ locale, slug: m.slug }))
+    TEAM_MEMBER_SLUGS.map((slug) => ({ locale, slug }))
   );
 }
 

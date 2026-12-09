@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
-import { Link } from '@/i18n/routing';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { Link, routing } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
 import { throwSupabaseError } from '@/lib/supabase/errors';
-import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates } from '@/lib/seo';
 import { getTranslations } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
@@ -13,7 +13,17 @@ import { resolveBlogAuthor } from '@/lib/blogAuthor';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
+
+function redirectToLocaleBlogSlug(
+  locale: string,
+  requestedSlug: string,
+  slugMap: { [key: string]: string } | null | undefined,
+) {
+  const canonical = slugMap?.[locale];
+  if (!canonical || canonical === requestedSlug) return;
+  permanentRedirect(`/${locale}/blog/${encodeURIComponent(canonical)}`);
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isUuid(s: string): boolean {
@@ -43,6 +53,24 @@ export async function generateMetadata({
 
   let post = bySlug.data;
 
+  if (!post) {
+    for (const candidate of routing.locales) {
+      if (candidate === locale) continue;
+      const byOtherSlug = await supabase
+        .from('blog_posts')
+        .select(metadataSelect)
+        .eq(`slug->>${candidate}`, slug)
+        .eq('status', 'published')
+        .maybeSingle();
+      if (byOtherSlug.error) throwSupabaseError('[blog/slug] metadata query failed', byOtherSlug.error);
+      if (byOtherSlug.data) {
+        redirectToLocaleBlogSlug(locale, slug, byOtherSlug.data.slug);
+        post = byOtherSlug.data;
+        break;
+      }
+    }
+  }
+
   if (!post && isUuid(slug)) {
     const byId = await supabase
       .from('blog_posts')
@@ -54,23 +82,23 @@ export async function generateMetadata({
     post = byId.data;
   }
 
-  if (post) {
-      const title = post.title?.[locale] || post.title?.pt || '';
-      const description = post.excerpt?.[locale] || post.excerpt?.pt || '';
-      const canonicalSlug = post.slug?.[locale] || post.slug?.pt || post.slug?.en || post.slug?.fr || slug;
-      const coverImage = await resolveBlogCoverImage(post);
-      return getPageMetadata(locale, {
-        title,
-        description,
-        path: `blog/${canonicalSlug}`,
-        image: coverImage || undefined,
-        type: 'article',
-        publishedTime: post.published_at || undefined,
-        modifiedTime: post.updated_at || undefined,
-      });
-  }
+  if (!post) notFound();
 
-  return { title: 'Blog Flow' };
+  const title = post.title?.[locale] || post.title?.pt || '';
+  const description = post.excerpt?.[locale] || post.excerpt?.pt || '';
+  const canonicalSlug = post.slug?.[locale] || slug;
+  const coverImage = await resolveBlogCoverImage(post);
+  const languages = localizedContentAlternates('blog', post.slug);
+  return getPageMetadata(locale, {
+    title,
+    description,
+    path: `blog/${canonicalSlug}`,
+    image: coverImage || undefined,
+    type: 'article',
+    publishedTime: post.published_at || undefined,
+    modifiedTime: post.updated_at || undefined,
+    languages,
+  });
 }
 
 function formatDate(dateStr: string, locale: string): string {
@@ -108,8 +136,8 @@ export default async function BlogPostPage({
   let post = byLocaleSlug.data;
 
   if (!post) {
-    const otherLocales = ['pt', 'en', 'fr'].filter((candidate) => candidate !== locale);
-    for (const candidate of otherLocales) {
+    for (const candidate of routing.locales) {
+      if (candidate === locale) continue;
       const byOtherSlug = await supabase
         .from('blog_posts')
         .select(selectFields)
@@ -118,6 +146,7 @@ export default async function BlogPostPage({
         .maybeSingle();
       if (byOtherSlug.error) throwSupabaseError('[blog/slug] failed to load post', byOtherSlug.error);
       if (byOtherSlug.data) {
+        redirectToLocaleBlogSlug(locale, slug, byOtherSlug.data.slug);
         post = byOtherSlug.data;
         break;
       }
@@ -160,7 +189,7 @@ export default async function BlogPostPage({
     : contentRaw;
   const content = sanitizeBlogHtml(rendered);
   const coverImage = await resolveBlogCoverImage(post);
-  const seoImage = coverImage || '/images/og-default.jpg';
+  const seoImage = coverImage || getDefaultOgImageUrl();
   const author = resolveBlogAuthor(post, locale);
 
   const currentIndex = allPosts.findIndex((p) =>

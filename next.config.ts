@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: '/favicon.ico', destination: '/Logotipo/L_02.png' },
+      { source: '/images/og-default.jpg', destination: '/opengraph-image' },
     ];
   },
   async headers() {

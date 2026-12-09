@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
-import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import { createClient } from '@/lib/supabase/server';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { getTranslations } from 'next-intl/server';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,
