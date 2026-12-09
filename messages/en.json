@@ -368,7 +368,9 @@
     "backToProjects": "Projects",
     "noImage": "No image",
     "previousProject": "Previous",
-    "nextProject": "Next"
+    "nextProject": "Next",
+    "gallery": "Gallery",
+    "closeGallery": "Close"
   },
   "animacao": {
     "metaTitle": "2D Animation and Motion Graphics",
