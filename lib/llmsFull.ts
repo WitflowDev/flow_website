@@ -170,6 +170,8 @@ export async function buildLlmsFullDocument(): Promise<string> {
       '',
       'Flow Productions was founded in 2019. Teams work from Faro (Algarve) and Lisbon, in Portuguese, English and French, for clients in Portugal and the European Union.',
       '',
+      'Legal entity: Flow With Us, Unipessoal, Lda (NIF 515 328 901). Award: SCORING TOP 5% Melhores PME de Portugal 2026, second consecutive year, Financial Sustainability. Certificate: https://flowproductions.pt/awards/top5-pme-2026-certificado.pdf',
+      '',
       'Verticals: Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.',
       '',
       `Founder: [Ricardo Pedro](${siteUrl}/en/team/ricardo-pedro), CEO and 2D animator.`,

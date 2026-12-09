@@ -312,6 +312,7 @@ export function organizationJsonLd(locale = 'pt') {
     '@type': ['Organization', 'ProfessionalService'],
     '@id': `${siteUrl}/#organization`,
     name: SITE_NAME,
+    legalName: 'Flow With Us, Unipessoal, Lda',
     url: siteUrl,
     logo: {
       '@type': 'ImageObject',
@@ -321,6 +322,7 @@ export function organizationJsonLd(locale = 'pt') {
     description: descriptions[lang],
     disambiguatingDescription: disambiguatingDescriptions[lang],
     foundingDate: '2019',
+    award: 'SCORING TOP 5% Melhores PME de Portugal 2026 (2.º ano consecutivo - Sustentabilidade Financeira)',
     founder: {
       '@type': 'Person',
       '@id': `${siteUrl}/#person-ricardo-pedro`,
