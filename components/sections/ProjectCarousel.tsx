@@ -178,7 +178,7 @@ export default function ProjectCarousel({ projects, navigationCategory }: Props)
                       {p.title}
                     </h3>
                     <span
-                      className={`text-gray-400 text-sm font-light ml-4 flex-shrink-0 transition-opacity duration-300 ${
+                      className={`text-gray-400 text-sm font-normal ml-4 flex-shrink-0 transition-opacity duration-300 ${
                         isActive ? 'opacity-100' : 'opacity-0'
                       }`}
                     >

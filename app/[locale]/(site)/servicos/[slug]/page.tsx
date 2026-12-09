@@ -12,6 +12,7 @@ import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
 import ServiceSlugAiTool from '@/components/services/ServiceSlugAiTool';
 import { isServicePageSlug, SERVICE_PAGE_SLUGS } from '@/lib/serviceItemRoutes';
 import { getServicosAiSectionIdForSlug, servicePagesByLocale } from '@/lib/servicePagesMessages';
+import { getServiceSlugDiagnostic } from '@/lib/serviceSlugDiagnostics/registry';
 
 const LOCALES = ['pt', 'en', 'fr'] as const;
 type AppLocale = (typeof LOCALES)[number];
@@ -154,7 +155,13 @@ export default async function ServiceDetailPage({
 
       <MartechFaqSection faqs={page.schemaFaqs} sectionTitle={page.faqSectionTitle} />
 
-      <ServiceSlugAiTool locale={locale} serviceSlug={slug} serviceTitle={page.hero.title} />
+      <ServiceSlugAiTool
+        locale={locale}
+        serviceSlug={slug}
+        serviceTitle={page.hero.title}
+        diagnostic={getServiceSlugDiagnostic(slug)}
+        sectionId={aiSectionId}
+      />
     </div>
   );
 }

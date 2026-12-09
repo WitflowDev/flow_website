@@ -1,14 +1,12 @@
-'use client';
-
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 
 const ALGARVE2030_LOGO_SRC =
   '/images/logos/Barras%20de%20Assinaturas%20Algarve2030_Positivo.svg';
 
-export default function Footer({ locale }: { locale: string }) {
-  const t = useTranslations('footer');
+export default async function Footer({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale, namespace: 'footer' });
 
   return (
     <footer className="bg-white border-t border-gray-200">

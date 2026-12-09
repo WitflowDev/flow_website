@@ -3,7 +3,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import type { LandingPageAuditResponse, LandingPagePlanResponse, LandingPagePlannerResponse } from '@/app/api/tools/landing-page-and-ai-offer-planner/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
@@ -308,8 +307,9 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
   }, [result, auditForm.landingPageUrl, planForm.websiteUrl]);
 
-  const downloadPdf = useCallback(() => {
+  const downloadPdf = useCallback(async () => {
     if (!result) return;
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const isAudit = result.mode === 'audit';
     const filename = lang === 'pt' ? (isAudit ? 'relatorio-diagnostico-landing-page.pdf' : 'plano-acao-landing-page.pdf') : lang === 'fr' ? (isAudit ? 'rapport-diagnostic-landing-page.pdf' : 'plan-action-landing-page.pdf') : isAudit ? 'landing-page-diagnostic-report.pdf' : 'landing-page-action-plan.pdf';

@@ -2,13 +2,10 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import type { ServiceSlugAssessmentResponse } from '@/app/api/tools/service-slug-assessment/route';
 import { publicToolJson } from '@/lib/publicToolBody';
 import type { ServicePageSlug } from '@/lib/serviceItemRoutes';
-import { getServicosAiSectionIdForSlug } from '@/lib/servicePagesMessages';
-import { getServiceSlugDiagnostic } from '@/lib/serviceSlugDiagnostics/registry';
-import type { SlugSelectBlock } from '@/lib/serviceSlugDiagnostics/types';
+import type { SlugDiagnosticDefinition, SlugSelectBlock } from '@/lib/serviceSlugDiagnostics/types';
 import {
   getServiceAiChrome,
   normalizeServiceAiLocale,
@@ -21,6 +18,8 @@ interface Props {
   locale: string;
   serviceSlug: ServicePageSlug;
   serviceTitle: string;
+  diagnostic: SlugDiagnosticDefinition;
+  sectionId: string;
 }
 
 type FormState = {
@@ -45,11 +44,15 @@ const initialForm: FormState = {
   q4: null,
 };
 
-export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }: Props) {
+export default function ServiceSlugAiTool({
+  locale,
+  serviceSlug,
+  serviceTitle,
+  diagnostic,
+  sectionId,
+}: Props) {
   const lang = normalizeServiceAiLocale(locale) as ServiceAiLocale;
   const chrome = getServiceAiChrome(locale);
-  const def = getServiceSlugDiagnostic(serviceSlug);
-  const sectionId = getServicosAiSectionIdForSlug(serviceSlug);
 
   const [form, setForm] = useState<FormState>(initialForm);
   const [step, setStep] = useState<'start' | 'quiz' | 'loading' | 'result'>('start');
@@ -59,7 +62,7 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
 
-  const useWebsiteSuggest = def.useWebsiteSuggest;
+  const useWebsiteSuggest = diagnostic.useWebsiteSuggest;
 
   const update = useCallback(<K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -220,7 +223,7 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
     const diagnosticContext = {
       serviceName: serviceTitle,
       serviceSlug,
-      category: def.category,
+      category: diagnostic.category,
       language: result.language,
       score: result.overallScore,
       maturityLevel: result.maturityLevel,
@@ -233,10 +236,11 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
       sessionStorage.setItem('sga-diagnostic-context', JSON.stringify(diagnosticContext));
     } catch (_) {}
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
-  }, [result, serviceTitle, serviceSlug, def.category, form.websiteUrl]);
+  }, [result, serviceTitle, serviceSlug, diagnostic.category, form.websiteUrl]);
 
-  const downloadPdf = useCallback(() => {
+  const downloadPdf = useCallback(async () => {
     if (!result) return;
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = chrome.pdfFilename;
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -630,13 +634,13 @@ export default function ServiceSlugAiTool({ locale, serviceSlug, serviceTitle }:
           </div>
         );
       case 4:
-        return renderSelectBlock('q1', def.selects[0]);
+        return renderSelectBlock('q1', diagnostic.selects[0]);
       case 5:
-        return renderSelectBlock('q2', def.selects[1]);
+        return renderSelectBlock('q2', diagnostic.selects[1]);
       case 6:
-        return renderSelectBlock('q3', def.selects[2]);
+        return renderSelectBlock('q3', diagnostic.selects[2]);
       case 7:
-        return renderSelectBlock('q4', def.selects[3]);
+        return renderSelectBlock('q4', diagnostic.selects[3]);
       default:
         return null;
     }

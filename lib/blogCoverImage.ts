@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { createAnonClient } from '@/lib/supabase/anon';
 
 const COVERS_BUCKET = 'covers';
@@ -9,22 +10,20 @@ type PostCoverFields = {
 
 /**
  * Resolves the hero/cover image for a blog post.
- * 1. DB field from webhook sync
- * 2. Latest file in Supabase Storage `covers/{cms_id}/` (Witflow upload path)
+ * Published rows use featured_image_path directly.
+ * Storage listing is only a fallback and is cached for an hour.
  */
 export async function resolveBlogCoverImage(post: PostCoverFields): Promise<string | null> {
-  if (post.featured_image_path?.trim()) {
-    return post.featured_image_path.trim();
-  }
+  const directPath = post.featured_image_path?.trim();
+  if (directPath) return directPath;
 
-  if (!post.cms_id?.trim()) {
-    return null;
-  }
+  const cmsId = post.cms_id?.trim();
+  if (!cmsId) return null;
 
-  return lookupCoverInStorage(post.cms_id.trim());
+  return getCachedCoverByCmsId(cmsId);
 }
 
-async function lookupCoverInStorage(cmsId: string): Promise<string | null> {
+async function fetchCoverFromStorage(cmsId: string): Promise<string | null> {
   const supabase = createAnonClient();
   if (!supabase) return null;
 
@@ -40,7 +39,7 @@ async function lookupCoverInStorage(cmsId: string): Promise<string | null> {
   }
 
   const coverFile = files.find(
-    (f) => f.name && (f.name.startsWith('cover-') || f.name.startsWith('cover.')),
+    (file) => file.name && (file.name.startsWith('cover-') || file.name.startsWith('cover.')),
   );
   if (!coverFile?.name) {
     return null;
@@ -49,3 +48,7 @@ async function lookupCoverInStorage(cmsId: string): Promise<string | null> {
   const { data } = supabase.storage.from(COVERS_BUCKET).getPublicUrl(`${cmsId}/${coverFile.name}`);
   return data.publicUrl || null;
 }
+
+const getCachedCoverByCmsId = unstable_cache(fetchCoverFromStorage, ['blog-cover-storage'], {
+  revalidate: 3600,
+});

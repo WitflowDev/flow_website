@@ -1,11 +1,12 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { Link, routing } from '@/i18n/routing';
-import { createClient } from '@/lib/supabase/server';
+import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates } from '@/lib/seo';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
 import RegisterSlugMap from '@/components/blog/RegisterSlugMap';
@@ -15,19 +16,112 @@ import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
 const SITE_URL = getSiteUrl();
 
-function redirectToLocaleBlogSlug(
+export const revalidate = 300;
+
+const BLOG_POST_SELECT =
+  'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug' as const;
+
+function localeBlogRedirectPath(
   locale: string,
   requestedSlug: string,
   slugMap: { [key: string]: string } | null | undefined,
-) {
+): string | null {
   const canonical = slugMap?.[locale];
-  if (!canonical || canonical === requestedSlug) return;
-  permanentRedirect(`/${locale}/blog/${encodeURIComponent(canonical)}`);
+  if (!canonical || canonical === requestedSlug) return null;
+  return `/${locale}/blog/${encodeURIComponent(canonical)}`;
+}
+
+function requireAnonClient(source: string) {
+  const supabase = createAnonClient();
+  if (!supabase) {
+    console.error(`${source} supabase client unavailable`);
+    throw new Error('Supabase client is not configured');
+  }
+  return supabase;
+}
+
+export async function generateStaticParams() {
+  const supabase = requireAnonClient('[blog/slug] generateStaticParams');
+  const { data, error } = await supabase
+    .from('blog_posts')
+    .select('slug')
+    .eq('status', 'published');
+  if (error) throwSupabaseError('[blog/slug] failed to list slugs for static params', error);
+
+  const params: { locale: string; slug: string }[] = [];
+  const seen = new Set<string>();
+
+  for (const post of data ?? []) {
+    for (const locale of routing.locales) {
+      const slug = post.slug?.[locale];
+      if (!slug) continue;
+      const key = `${locale}/${slug}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      params.push({ locale, slug });
+    }
+  }
+
+  return params;
 }
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isUuid(s: string): boolean {
   return UUID_REGEX.test(s);
+}
+
+const getPublishedBlogPost = cache(async (locale: string, slug: string) => {
+  const supabase = requireAnonClient('[blog/slug]');
+
+  const byLocaleSlug = await supabase
+    .from('blog_posts')
+    .select(BLOG_POST_SELECT)
+    .eq(`slug->>${locale}`, slug)
+    .eq('status', 'published')
+    .maybeSingle();
+  if (byLocaleSlug.error) throwSupabaseError('[blog/slug] failed to load post', byLocaleSlug.error);
+
+  if (byLocaleSlug.data) {
+    return { redirectPath: null, post: byLocaleSlug.data };
+  }
+
+  for (const candidate of routing.locales) {
+    if (candidate === locale) continue;
+    const byOtherSlug = await supabase
+      .from('blog_posts')
+      .select(BLOG_POST_SELECT)
+      .eq(`slug->>${candidate}`, slug)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (byOtherSlug.error) throwSupabaseError('[blog/slug] failed to load post', byOtherSlug.error);
+    if (byOtherSlug.data) {
+      return {
+        redirectPath: localeBlogRedirectPath(locale, slug, byOtherSlug.data.slug),
+        post: byOtherSlug.data,
+      };
+    }
+  }
+
+  if (isUuid(slug)) {
+    const byId = await supabase
+      .from('blog_posts')
+      .select(BLOG_POST_SELECT)
+      .eq('id', slug)
+      .eq('status', 'published')
+      .maybeSingle();
+    if (byId.error) throwSupabaseError('[blog/slug] failed to load post by id', byId.error);
+    if (byId.data) {
+      return { redirectPath: null, post: byId.data };
+    }
+  }
+
+  return { redirectPath: null, post: null };
+});
+
+function requireBlogPost(lookup: Awaited<ReturnType<typeof getPublishedBlogPost>>) {
+  if (lookup.redirectPath) permanentRedirect(lookup.redirectPath);
+  if (!lookup.post) notFound();
+  return lookup.post;
 }
 
 export async function generateMetadata({
@@ -36,53 +130,8 @@ export async function generateMetadata({
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const supabase = await createClient();
-  if (!supabase) {
-    console.error('[blog/slug] supabase client unavailable');
-    throw new Error('Supabase client is not configured');
-  }
-
-  const metadataSelect = 'title, excerpt, slug, featured_image_path, cms_id, published_at, updated_at';
-  const bySlug = await supabase
-    .from('blog_posts')
-    .select(metadataSelect)
-    .eq(`slug->>${locale}`, slug)
-    .eq('status', 'published')
-    .maybeSingle();
-  if (bySlug.error) throwSupabaseError('[blog/slug] metadata query failed', bySlug.error);
-
-  let post = bySlug.data;
-
-  if (!post) {
-    for (const candidate of routing.locales) {
-      if (candidate === locale) continue;
-      const byOtherSlug = await supabase
-        .from('blog_posts')
-        .select(metadataSelect)
-        .eq(`slug->>${candidate}`, slug)
-        .eq('status', 'published')
-        .maybeSingle();
-      if (byOtherSlug.error) throwSupabaseError('[blog/slug] metadata query failed', byOtherSlug.error);
-      if (byOtherSlug.data) {
-        redirectToLocaleBlogSlug(locale, slug, byOtherSlug.data.slug);
-        post = byOtherSlug.data;
-        break;
-      }
-    }
-  }
-
-  if (!post && isUuid(slug)) {
-    const byId = await supabase
-      .from('blog_posts')
-      .select(metadataSelect)
-      .eq('id', slug)
-      .eq('status', 'published')
-      .maybeSingle();
-    if (byId.error) throwSupabaseError('[blog/slug] metadata id query failed', byId.error);
-    post = byId.data;
-  }
-
-  if (!post) notFound();
+  setRequestLocale(locale);
+  const post = requireBlogPost(await getPublishedBlogPost(locale, slug));
 
   const title = post.title?.[locale] || post.title?.pt || '';
   const description = post.excerpt?.[locale] || post.excerpt?.pt || '';
@@ -114,57 +163,11 @@ export default async function BlogPostPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'blog' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
-  const supabase = await createClient();
-  if (!supabase) {
-    console.error('[blog/slug] supabase client unavailable');
-    throw new Error('Supabase client is not configured');
-  }
-
-  const selectFields =
-    'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug';
-
-  const byLocaleSlug = await supabase
-    .from('blog_posts')
-    .select(selectFields)
-    .eq(`slug->>${locale}`, slug)
-    .eq('status', 'published')
-    .maybeSingle();
-  if (byLocaleSlug.error) throwSupabaseError('[blog/slug] failed to load post', byLocaleSlug.error);
-
-  let post = byLocaleSlug.data;
-
-  if (!post) {
-    for (const candidate of routing.locales) {
-      if (candidate === locale) continue;
-      const byOtherSlug = await supabase
-        .from('blog_posts')
-        .select(selectFields)
-        .eq(`slug->>${candidate}`, slug)
-        .eq('status', 'published')
-        .maybeSingle();
-      if (byOtherSlug.error) throwSupabaseError('[blog/slug] failed to load post', byOtherSlug.error);
-      if (byOtherSlug.data) {
-        redirectToLocaleBlogSlug(locale, slug, byOtherSlug.data.slug);
-        post = byOtherSlug.data;
-        break;
-      }
-    }
-  }
-
-  if (!post && isUuid(slug)) {
-    const byId = await supabase
-      .from('blog_posts')
-      .select(selectFields)
-      .eq('id', slug)
-      .eq('status', 'published')
-      .maybeSingle();
-    if (byId.error) throwSupabaseError('[blog/slug] failed to load post by id', byId.error);
-    post = byId.data;
-  }
-
-  if (!post) notFound();
+  const post = requireBlogPost(await getPublishedBlogPost(locale, slug));
+  const supabase = requireAnonClient('[blog/slug]');
 
   const { data: relatedRows, error: relatedError } = await supabase
     .from('blog_posts')
@@ -230,7 +233,6 @@ export default async function BlogPostPage({
             fill
             sizes="100vw"
             className="object-cover"
-            priority
           />
         </div>
       )}
@@ -288,9 +290,11 @@ export default async function BlogPostPage({
             <h2 className="text-lg font-bold text-black mb-4">{t('aboutAuthor')}</h2>
             <div className="flex gap-4 items-start">
               {author.avatarUrl ? (
-                <img
+                <Image
                   src={author.avatarUrl}
                   alt=""
+                  width={64}
+                  height={64}
                   className="w-16 h-16 rounded-full object-cover flex-shrink-0"
                 />
               ) : (

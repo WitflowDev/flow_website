@@ -3,7 +3,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import type { PaidMediaWasteAuditResponse } from '@/app/api/tools/paid-media-waste-audit/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
@@ -300,8 +299,9 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
   }, [result, form.websiteUrl, form.biggestChallenge]);
 
-  const downloadPdf = useCallback(() => {
+  const downloadPdf = useCallback(async () => {
     if (!result) return;
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = lang === 'pt' ? 'relatorio-auditoria-desperdicio-paid-media.pdf' : lang === 'fr' ? 'rapport-audit-gaspillage-paid-media.pdf' : 'paid-media-waste-audit-report.pdf';
     const pageWidth = doc.internal.pageSize.getWidth();

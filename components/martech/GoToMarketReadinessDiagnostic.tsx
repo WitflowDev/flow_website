@@ -3,7 +3,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import { motion, AnimatePresence } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import type { GtmReadinessResponse } from '@/app/api/tools/go-to-market-readiness-diagnostic/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
@@ -226,8 +225,9 @@ export default function GoToMarketReadinessDiagnostic({ locale }: Props) {
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
   }, [result, form.websiteUrl, form.biggestChallenge]);
 
-  const downloadPdf = useCallback(() => {
+  const downloadPdf = useCallback(async () => {
     if (!result) return;
+    const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = lang === 'pt' ? 'relatorio-diagnostico-prontidao-go-to-market.pdf' : lang === 'fr' ? 'rapport-diagnostic-preparation-go-to-market.pdf' : 'go-to-market-readiness-diagnostic-report.pdf';
     const pageWidth = doc.internal.pageSize.getWidth();

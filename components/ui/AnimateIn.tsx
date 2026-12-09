@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { m, useInView, useReducedMotion } from 'framer-motion';
 import { ReactNode, useRef } from 'react';
 
 interface AnimateInProps {
@@ -23,7 +23,7 @@ export function AnimateIn({ children, delay = 0, className = '', priority = fals
   }
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0, y: 20 }}
       animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -31,7 +31,7 @@ export function AnimateIn({ children, delay = 0, className = '', priority = fals
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -41,7 +41,7 @@ export function FadeIn({ children, delay = 0, className = '' }: AnimateInProps) 
   const isInView = useInView(ref, inViewOptions);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0 }}
       animate={isInView ? { opacity: 1 } : { opacity: 0 }}
@@ -49,7 +49,7 @@ export function FadeIn({ children, delay = 0, className = '' }: AnimateInProps) 
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -71,7 +71,7 @@ export function SlideIn({
   };
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{
         opacity: 0,
@@ -86,7 +86,7 @@ export function SlideIn({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -104,7 +104,7 @@ export function StaggerContainer({
   const isInView = useInView(ref, inViewOptions);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial="hidden"
       animate={isInView ? 'visible' : 'hidden'}
@@ -118,7 +118,7 @@ export function StaggerContainer({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -132,7 +132,7 @@ export function StaggerItem({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.div
+    <m.div
       variants={{
         hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 20 },
         visible: { opacity: 1, y: 0 },
@@ -141,7 +141,7 @@ export function StaggerItem({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -151,7 +151,7 @@ export function ScaleIn({ children, delay = 0, className = '' }: AnimateInProps)
   const isInView = useInView(ref, inViewOptions);
 
   return (
-    <motion.div
+    <m.div
       ref={ref}
       initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}
       animate={isInView ? { opacity: 1, scale: 1 } : { opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}
@@ -159,7 +159,7 @@ export function ScaleIn({ children, delay = 0, className = '' }: AnimateInProps)
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -173,7 +173,7 @@ export function HoverLift({
   const shouldReduceMotion = useReducedMotion();
 
   return (
-    <motion.div
+    <m.div
       whileHover={
         shouldReduceMotion
           ? {}
@@ -182,6 +182,6 @@ export function HoverLift({
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

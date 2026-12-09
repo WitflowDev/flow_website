@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import ServicesGrid from '@/components/sections/ServicesGrid';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
+import DesktopHeroVideo from '@/components/sections/DesktopHeroVideo';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
@@ -75,20 +76,7 @@ export default async function ServicesPage({
   return (
     <div className="bg-white">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
-      {/* Hero Video Section - Hidden on mobile */}
-      <section className="hidden md:block relative w-full overflow-hidden bg-gray-900">
-        <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="absolute inset-0 w-full h-full object-cover"
-          >
-            <source src="/videos/hero/services.mp4" type="video/mp4" />
-          </video>
-        </div>
-      </section>
+      <DesktopHeroVideo src="/videos/hero/services.mp4" poster="/images/hero/services-poster.png" />
 
       {/* Content Section */}
       <section className="py-16 px-4 bg-white">
