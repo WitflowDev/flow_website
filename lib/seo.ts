@@ -313,7 +313,7 @@ export function organizationJsonLd(locale = 'pt') {
     foundingDate: '2019',
     founder: {
       '@type': 'Person',
-      '@id': `${founderUrl}#person`,
+      '@id': `${siteUrl}/#person-ricardo-pedro`,
       name: 'Ricardo Pedro',
       jobTitle: 'CEO | 2D Animator',
       url: founderUrl,
@@ -388,6 +388,64 @@ function presentDate(value: string | undefined): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
+export function personId(slug: string): string {
+  return `${getSiteUrl()}/#person-${slug}`;
+}
+
+export function personJsonLd(opts: {
+  slug: string;
+  name: string;
+  jobTitle: string;
+  description: string;
+  image?: string;
+  url: string;
+  knowsAbout: string[];
+  sameAs?: string[];
+}) {
+  const siteUrl = getSiteUrl();
+  const sameAs = (opts.sameAs ?? []).map((url) => url.trim()).filter(Boolean);
+  return {
+    '@type': 'Person',
+    '@id': personId(opts.slug),
+    name: opts.name,
+    jobTitle: opts.jobTitle,
+    description: opts.description,
+    ...(opts.image ? { image: opts.image } : {}),
+    url: opts.url,
+    worksFor: { '@id': `${siteUrl}/#organization` },
+    ...(opts.knowsAbout.length > 0 ? { knowsAbout: opts.knowsAbout } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+export function youtubeVideoId(url: string): string | null {
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/,
+  );
+  return match?.[1] ?? null;
+}
+
+export function videoObjectJsonLd(opts: {
+  name: string;
+  description: string;
+  videoId: string;
+  uploadDate: string;
+  pageUrl?: string;
+}) {
+  const siteUrl = getSiteUrl();
+  return {
+    '@type': 'VideoObject',
+    name: opts.name,
+    description: opts.description,
+    thumbnailUrl: `https://i.ytimg.com/vi/${opts.videoId}/hqdefault.jpg`,
+    embedUrl: `https://www.youtube.com/embed/${opts.videoId}`,
+    contentUrl: `https://www.youtube.com/watch?v=${opts.videoId}`,
+    uploadDate: opts.uploadDate,
+    ...(opts.pageUrl ? { url: opts.pageUrl } : {}),
+    publisher: { '@id': `${siteUrl}/#organization` },
+  };
+}
+
 export function articleJsonLd(opts: {
   title: string;
   description: string;
@@ -397,17 +455,21 @@ export function articleJsonLd(opts: {
   dateModified?: string;
   authorName?: string;
   authorUrl?: string;
+  authorId?: string;
 }) {
   const siteUrl = getSiteUrl();
   const datePublished = presentDate(opts.datePublished);
   const dateModified = presentDate(opts.dateModified);
+  const authorRef = opts.authorId
+    ? { '@id': opts.authorId, ...(opts.authorUrl ? { url: opts.authorUrl } : {}) }
+    : opts.authorUrl
+      ? { '@id': `${opts.authorUrl}#person`, url: opts.authorUrl }
+      : {};
   const author = opts.authorName
     ? {
         '@type': 'Person' as const,
         name: opts.authorName,
-        ...(opts.authorUrl
-          ? { '@id': `${opts.authorUrl}#person`, url: opts.authorUrl }
-          : {}),
+        ...authorRef,
       }
     : { '@id': `${siteUrl}/#organization` };
   return {

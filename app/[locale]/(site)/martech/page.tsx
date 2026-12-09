@@ -4,10 +4,13 @@ import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
 import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import RelatedWork from '@/components/sections/RelatedWork';
 import MartechDiagnostic from '@/components/martech/MartechDiagnostic';
 import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
 
 const SITE_URL = getSiteUrl();
+
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -323,6 +326,8 @@ export default async function MartechPage({
           </div>
         </div>
       </section>
+
+      <RelatedWork locale={locale} topic="martech" />
 
       {/* Final CTA Section */}
       <section className="py-20 px-4 bg-[#5b54a0] text-white">

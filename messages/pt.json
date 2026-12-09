@@ -15,6 +15,16 @@
     "openSubmenu": "Abrir submenu",
     "closeSubmenu": "Fechar submenu"
   },
+  "authority": {
+    "team": "Equipa",
+    "specialties": "Áreas de atuação",
+    "articles": "Artigos desta pessoa",
+    "linkedin": "LinkedIn",
+    "projectsTitle": "Projetos relacionados",
+    "articlesTitle": "Artigos e guias relacionados",
+    "servicesTitle": "Serviços relacionados",
+    "appliedTitle": "Serviços aplicados neste projeto"
+  },
   "footer": {
     "addressLabel": "Endereço",
     "addressFaroLabel": "Faro",
@@ -364,6 +374,8 @@
     "title": "Flow",
     "titleAccent": "Animação",
     "description": "Na Animação, damos vida a ideias que não cabem na realidade. Criamos animações 2D, 3D e motion graphics que explicam conceitos complexos, contam histórias e conquistam públicos em segundos. Seja em vídeos animados explicativos, peças para redes sociais ou campanhas institucionais, misturamos criatividade e técnica para que cada frame flua com energia e impacto. Aqui, o impossível torna-se visível.",
+    "showreelTitle": "O que este showreel mostra",
+    "showreel": "O showreel de animação no topo desta página resume o portefólio de animação da Flow Productions para marcas em Portugal e na União Europeia. As peças combinam animação 2D de personagens, filmes 3D de produto, motion graphics e efeitos visuais. Servem para explicar um serviço, formar equipas, anunciar nas redes sociais e dar movimento a uma identidade de marca. O carrossel cobre turismo, saúde, tecnologia, desporto, alimentação e comunicação institucional. Cada filme parte de um storyboard, passa por animação e render e é entregue em durações para site, apresentação e formatos curtos. O resultado que os clientes publicam é uma mensagem mais clara, um produto que se entende em segundos e ficheiros reutilizáveis em vários canais.",
     "carouselTitle": "Animações Promocionais"
   },
   "audiovisual": {
@@ -373,6 +385,8 @@
     "title": "Flow",
     "titleAccent": "Audiovisual",
     "description": "No Audiovisual, transformamos momentos em narrativas com impacto. Produzimos vídeos e fotografias publicitários, institucionais, promocionais e de eventos, sempre com o objetivo de aproximar marcas de pessoas. Da pré-produção à edição final, cuidamos de cada detalhe para que a mensagem flua com emoção, ritmo e autenticidade.",
+    "showreelTitle": "O que este showreel mostra",
+    "showreel": "O showreel audiovisual no topo desta página apresenta a produção de vídeo e fotografia da Flow Productions para marcas em Portugal e na União Europeia. A captação inclui anúncios, filmes institucionais e corporativos, cobertura de eventos, peças para redes sociais e fotografia de marca. A realização percorre a pré-produção, o guião, a rodagem, o som e a edição final. Os projetos do carrossel passam por turismo, golfe, hotelaria, retalho, indústria, gastronomia e causas sociais. O resultado habitual é uma narrativa com ritmo, imagens prontas a publicar e um registo fiel do evento ou do produto, mesmo para quem não reproduz o filme.",
     "carouselTitle": "Vídeos Promocionais",
     "photographyTitle": "Flow",
     "photographyTitleHighlight": "Fotografias",

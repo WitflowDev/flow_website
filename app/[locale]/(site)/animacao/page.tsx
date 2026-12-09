@@ -4,9 +4,14 @@ import MultiSlideCarousel from '@/components/sections/MultiSlideCarousel';
 import YoutubeHero from '@/components/sections/YoutubeHero';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
-import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, videoObjectJsonLd } from '@/lib/seo';
+import RelatedWork from '@/components/sections/RelatedWork';
 
 const SITE_URL = getSiteUrl();
+const SHOWREEL_PUBLISHED_ON = '2026-02-24';
+const SHOWREEL_VIDEO_ID = 'QEThcEBF8kY';
+
+export const revalidate = 300;
 
 export async function generateMetadata({
   params,
@@ -57,18 +62,33 @@ export default async function AnimacaoProjectsPage({
     { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
     { name: t('metaTitle'), url: pageUrl },
   ]);
+  const showreel = t('showreel');
+  const videoSchema = videoObjectJsonLd({
+    name: t('metaTitle'),
+    description: showreel,
+    videoId: SHOWREEL_VIDEO_ID,
+    uploadDate: SHOWREEL_PUBLISHED_ON,
+    pageUrl,
+  });
 
   return (
     <div className="overflow-x-clip max-w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema, videoSchema]) }} />
 
       <YoutubeHero 
-        videoId="QEThcEBF8kY"
+        videoId={SHOWREEL_VIDEO_ID}
         label={t('label')}
         title={t('title')}
         titleAccent={t('titleAccent')}
         description={t('description')}
       />
+
+      <section className="bg-white px-4 py-12 md:py-16">
+        <div className="mx-auto max-w-3xl">
+          <h2 className="mb-4 text-2xl font-bold text-black md:text-3xl">{t('showreelTitle')}</h2>
+          <p className="text-base leading-relaxed text-gray-700 md:text-lg">{showreel}</p>
+        </div>
+      </section>
 
       <MultiSlideCarousel
         projects={animacoesPromocionais}
@@ -78,6 +98,7 @@ export default async function AnimacaoProjectsPage({
       />
 
       <ClientLogosCarousel />
+      <RelatedWork locale={locale} topic="animacao" />
     </div>
   );
 }

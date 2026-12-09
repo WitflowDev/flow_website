@@ -6,7 +6,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, localizedContentAlternates } from '@/lib/seo';
+import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, localizedContentAlternates, videoObjectJsonLd, youtubeVideoId } from '@/lib/seo';
+import { appliedServicesForProject } from '@/lib/internalLinks';
+import { ServiceLinks } from '@/components/sections/RelatedWork';
 import { formatBoldHtml } from '@/lib/formatBoldHtml';
 import { normalizeProjectYear, yearFromPublishedAt } from '@/lib/projectYear';
 import {
@@ -76,6 +78,17 @@ export async function generateMetadata({
   });
 }
 
+function schemaDate(value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return undefined;
+  return date.toISOString().slice(0, 10);
+}
+
+function plainText(value: string): string {
+  return value.replace(/<[^>]+>/g, ' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+}
+
 function getYouTubeEmbedUrl(url: string): string | null {
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([^&?/]+)/
@@ -95,6 +108,7 @@ export default async function ProjectDetailPage({
   const { categoria } = await searchParams;
   const t = await getTranslations({ locale, namespace: 'projectDetail' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
+  const tAuthority = await getTranslations({ locale, namespace: 'authority' });
   const project = await getPublishedProject(locale, slug);
   if (!project) notFound();
   const supabase = requireAnonClient('[projetos/slug]');
@@ -146,10 +160,23 @@ export default async function ProjectDetailPage({
     { name: categoryLabel, url: `${SITE_URL}/${locale}${categoryHref}` },
     { name: title, url: `${SITE_URL}/${locale}${projectHref}` },
   ]);
+  const youtubeId = videoUrl ? youtubeVideoId(videoUrl) : null;
+  const uploadDate = schemaDate(project.published_at) ?? (/^\d{4}$/.test(yearLabel) ? `${yearLabel}-01-01` : undefined);
+  const videoDescription = plainText(summary) || plainText(content) || title;
+  const videoSchema = youtubeId && uploadDate
+    ? videoObjectJsonLd({
+        name: title,
+        description: videoDescription,
+        videoId: youtubeId,
+        uploadDate,
+        pageUrl: `${SITE_URL}/${locale}/projetos/${slug}`,
+      })
+    : null;
+  const appliedServices = appliedServicesForProject(locale, navigationCategory, tagKeys);
 
   return (
     <div className="bg-white min-h-screen">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([creativeWorkSchema, breadcrumbSchema]) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([creativeWorkSchema, breadcrumbSchema, ...(videoSchema ? [videoSchema] : [])]) }} />
 
       {/* Header: title centered over image area, then two-column — meta left, image right */}
       <section className="pt-24 md:pt-32 pb-0 px-4 bg-white">
@@ -214,6 +241,25 @@ export default async function ProjectDetailPage({
                 </div>
               )}
 
+              {(summary || content) && (
+                <div className="space-y-4">
+                  {summary ? (
+                    <p className="text-base leading-relaxed text-gray-700">{summary}</p>
+                  ) : null}
+                  {content && content.trim() !== summary.trim() ? (
+                    <div className="space-y-4">
+                      {content.split('\n\n').map((paragraph: string, index: number) => (
+                        <p
+                          key={index}
+                          className="text-sm leading-relaxed text-gray-600"
+                          dangerouslySetInnerHTML={{ __html: formatBoldHtml(paragraph) }}
+                        />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
               {embedUrl && (
                 <div className="relative w-full aspect-video overflow-hidden">
                   <iframe
@@ -225,22 +271,14 @@ export default async function ProjectDetailPage({
                   />
                 </div>
               )}
-
-              {content && (
-                <div className="space-y-4 pt-2">
-                  {content.split('\n\n').map((paragraph: string, index: number) => (
-                    <p
-                      key={index}
-                      className="text-sm text-gray-600 leading-relaxed"
-                      dangerouslySetInnerHTML={{ __html: formatBoldHtml(paragraph) }}
-                    />
-                  ))}
-                </div>
-              )}
             </div>
           </div>
         </div>
       </section>
+
+      <div className="max-w-5xl mx-auto px-4 pb-4">
+        <ServiceLinks title={tAuthority('appliedTitle')} links={appliedServices} />
+      </div>
 
       {/* Prev / Next navigation within same category */}
       {(prevProject || nextProject) && (

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import MartechFaqSection from '@/components/martech/MartechFaqSection';
+import RelatedWork from '@/components/sections/RelatedWork';
 import MartechServiceHero from '@/components/martech/MartechServiceHero';
 import MartechSection from '@/components/martech/MartechSection';
 import MartechContentList from '@/components/martech/MartechContentList';
@@ -95,6 +96,8 @@ export default async function NonGatedDemandGenPage({
       </MartechSection>
 
       <MartechFaqSection faqs={schemaFaqs} sectionTitle={t('faqSectionTitle')} />
+
+      <RelatedWork locale={locale} topic="non-gated-demand-gen" />
 
       <NonGatedDemandGenDiagnostic locale={locale} />
     </div>

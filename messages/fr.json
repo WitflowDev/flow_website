@@ -15,6 +15,16 @@
     "openSubmenu": "Ouvrir le sous-menu",
     "closeSubmenu": "Fermer le sous-menu"
   },
+  "authority": {
+    "team": "Équipe",
+    "specialties": "Domaines d'expertise",
+    "articles": "Articles de cette personne",
+    "linkedin": "LinkedIn",
+    "projectsTitle": "Projets associés",
+    "articlesTitle": "Articles et guides associés",
+    "servicesTitle": "Services associés",
+    "appliedTitle": "Services appliqués à ce projet"
+  },
   "footer": {
     "addressLabel": "Adresse",
     "addressFaroLabel": "Faro",
@@ -364,6 +374,8 @@
     "title": "Flow",
     "titleAccent": "Animation",
     "description": "En Animation, nous donnons vie à des idées qui ne tiennent pas dans la réalité. Nous créons des animations 2D, 3D et motion graphics qui expliquent des concepts complexes, racontent des histoires et captivent les audiences en quelques secondes. Que ce soit dans des vidéos explicatives, des pièces pour les réseaux sociaux ou des campagnes institutionnelles, nous mêlons créativité et technique pour que chaque image coule avec énergie et impact. Ici, l'impossible devient visible.",
+    "showreelTitle": "Ce que ce showreel présente",
+    "showreel": "Le showreel d'animation en haut de cette page résume le travail d'animation que Flow Productions produit pour des marques au Portugal et dans l'Union européenne. Les films combinent l'animation 2D de personnages, des films produit en 3D, le motion design et les effets visuels. Ils servent à expliquer un service, former une équipe, annoncer sur les réseaux sociaux et donner du mouvement à une identité de marque. Le carrousel couvre le tourisme, la santé, la technologie, le sport, l'alimentation et la communication institutionnelle. Chaque film part d'un storyboard, passe par l'animation et le rendu, puis est livré dans des durées adaptées au site, à une présentation et aux formats courts. Les clients publient un message plus clair, un produit compris en quelques secondes et des fichiers réutilisables sur plusieurs canaux.",
     "carouselTitle": "Animations Promotionnelles"
   },
   "audiovisual": {
@@ -373,6 +385,8 @@
     "title": "Flow",
     "titleAccent": "Audiovisuel",
     "description": "En Audiovisuel, nous transformons les moments en récits percutants. Nous produisons des vidéos et photographies publicitaires, institutionnelles, promotionnelles et événementielles, toujours dans l'objectif de rapprocher les marques des personnes. De la pré-production à la post-production finale, nous soignons chaque détail pour que le message coule avec émotion, rythme et authenticité.",
+    "showreelTitle": "Ce que ce showreel présente",
+    "showreel": "Le showreel audiovisuel en haut de cette page présente la vidéo et la photographie que Flow Productions produit pour des marques au Portugal et dans l'Union européenne. La captation couvre des publicités, des films institutionnels et corporate, la couverture d'événements, des formats pour les réseaux sociaux et la photographie de marque. La réalisation va de la pré-production et du scénario au tournage, au son et au montage final. Les projets du carrousel traversent le tourisme, le golf, l'hôtellerie, le commerce, l'industrie, la gastronomie et les causes sociales. Le résultat habituel est un récit rythmé, des images prêtes à publier et une trace fidèle de l'événement ou du produit, même pour qui ne lance pas la vidéo.",
     "carouselTitle": "Vidéos Promotionnelles",
     "photographyTitle": "Flow",
     "photographyTitleHighlight": "Photographies",
