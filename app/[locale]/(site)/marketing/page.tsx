@@ -102,7 +102,7 @@ export default async function MarketingProjectsPage({
               {t('pageLabel')}
             </p>
             <h1 className="text-4xl md:text-6xl font-bold mb-12 text-center">
-              {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+              {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
             </h1>
           </AnimateIn>
           <AnimateIn delay={0.2}>
@@ -123,7 +123,7 @@ export default async function MarketingProjectsPage({
         <div className="px-4 pb-2 text-center">
           <AnimateIn>
             <h2 className="text-2xl md:text-3xl font-bold">
-              {t('socialMediaTitle')} <span className="text-gray-300">{t('socialMediaTitleHighlight')}</span>
+              {t('socialMediaTitle')} <span className="text-gray-500">{t('socialMediaTitleHighlight')}</span>
             </h2>
           </AnimateIn>
         </div>
@@ -134,7 +134,7 @@ export default async function MarketingProjectsPage({
         <div className="px-4 pt-12 pb-2 text-center">
           <AnimateIn>
             <h2 className="text-2xl md:text-3xl font-bold">
-              {t('contentWritingTitle')} <span className="text-gray-300">{t('contentWritingTitleHighlight')}</span>
+              {t('contentWritingTitle')} <span className="text-gray-500">{t('contentWritingTitleHighlight')}</span>
             </h2>
           </AnimateIn>
         </div>

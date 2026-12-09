@@ -131,7 +131,7 @@ export default function MultiSlideCarousel({
 
   return (
     <div
-      className={`overflow-x-hidden max-w-full ${dark ? '' : 'bg-gray-50 py-10'}`}
+      className={`overflow-x-clip max-w-full ${dark ? '' : 'bg-gray-50 py-10'}`}
       onMouseEnter={() => {
         hoveringRef.current = true;
         clearAutoplay();
@@ -173,7 +173,7 @@ export default function MultiSlideCarousel({
       </div>
 
       <div className={dark ? `pb-10 ${imageGradients[fadeTo]}` : undefined}>
-        <div className="overflow-hidden px-4 sm:px-8 md:px-12 max-w-full">
+        <div className="overflow-x-clip px-4 sm:px-8 md:px-12 max-w-full min-w-0">
           <div
             className="flex w-full transition-transform duration-500 ease-in-out"
           style={{

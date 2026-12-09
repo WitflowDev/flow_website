@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import ScrollNavButton from '@/components/ui/ScrollNavButton';
+import DesktopHeroVideo from '@/components/sections/DesktopHeroVideo';
 
 const primaryBtnClass =
   'inline-flex items-center justify-center px-8 py-3 bg-[#5b54a0] text-white rounded-full hover:bg-[#4a4480] transition-colors font-medium';
@@ -11,47 +11,10 @@ const secondaryBtnClass =
 
 export default function HomeHeroVideo() {
   const t = useTranslations('home.hero');
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
-
-  useEffect(() => {
-    const node = containerRef.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '200px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   return (
     <>
-      <section className="hidden md:block relative w-full overflow-hidden bg-gray-900">
-        <div ref={containerRef} className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-          {shouldLoad ? (
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 w-full h-full object-cover"
-            >
-              <source src="/videos/hero/home.mp4" type="video/mp4" />
-            </video>
-          ) : (
-            <div className="absolute inset-0 bg-gray-900" aria-hidden />
-          )}
-        </div>
-      </section>
+      <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.png" />
 
       <section className="py-16 md:py-20 px-4 bg-white">
         <div className="max-w-4xl mx-auto text-center">

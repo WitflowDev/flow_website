@@ -8,7 +8,12 @@
     "blog": "Blog Flow",
     "ecoris": "Ecoris",
     "contact": "Contact",
-    "close": "Close"
+    "close": "Close",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "openSubmenu": "Open submenu",
+    "closeSubmenu": "Close submenu"
   },
   "footer": {
     "addressLabel": "Address",
@@ -328,6 +333,10 @@
       "message": "Have a project in mind?",
       "messageHint": "Minimum 10 characters",
       "messageTooShort": "Message must be at least 10 characters.",
+      "messageTooLong": "The message is too long.",
+      "nameTooShort": "Name must be at least 2 characters.",
+      "nameTooLong": "Name is too long.",
+      "emailInvalid": "Enter a valid email address.",
       "consent": "I agree that my submitted data will be collected and stored.",
       "consentRequired": "You must accept data collection to submit.",
       "submit": "Get in Touch",
@@ -413,6 +422,7 @@
     "title": "Subscribe to our newsletter!",
     "placeholder": "Your email",
     "submit": "Subscribe",
+    "loading": "Subscribing...",
     "success": "Thank you for subscribing!",
     "error": "Error subscribing. Please try again."
   },

@@ -40,7 +40,7 @@ export default function ServicesPreview() {
               <StaggerItem key={service.key}>
                 <Link href={href} className="group block">
                   <div className="space-y-4 text-center sm:text-left">
-                    <div className="text-6xl font-bold text-gray-200 group-hover:text-gray-300 transition-colors">
+                    <div className="text-6xl font-bold text-gray-500 group-hover:text-gray-600 transition-colors">
                       {number}
                     </div>
                     <h3 className="text-xl font-bold no-underline group-hover:underline group-hover:underline-offset-4 group-hover:decoration-current group-hover:text-gray-700 transition-colors">

@@ -5,6 +5,7 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
 import HomeHeroVideo from '@/components/sections/HomeHeroVideo';
 import HomeBelowFoldSections from '@/components/sections/HomeBelowFoldSections';
+import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import ServicesPreview from '@/components/sections/ServicesPreview';
 import { getPageMetadata } from '@/lib/seo';
 
@@ -55,7 +56,6 @@ export default async function HomePage({
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-contain"
-                    priority
                   />
                 </div>
               </div>
@@ -142,7 +142,7 @@ export default async function HomePage({
 
       <ServicesPreview />
 
-      <HomeBelowFoldSections locale={locale} />
+      <HomeBelowFoldSections locale={locale} logos={<ClientLogosCarousel />} />
     </div>
   );
 }

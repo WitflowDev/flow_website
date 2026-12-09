@@ -85,7 +85,7 @@ export default async function DesignProjectsPage({
               {t('label')}
             </p>
             <h1 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-8 md:mb-12 text-center">
-              {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+              {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
             </h1>
           </AnimateIn>
           <AnimateIn delay={0.2}>

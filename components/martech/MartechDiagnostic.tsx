@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 interface Question {
   id: string;
@@ -254,6 +254,7 @@ export default function MartechDiagnostic({ locale }: DiagnosticProps) {
   const [step, setStep] = useState<'start' | 'quiz' | 'result'>('start');
   const [currentQuestion, setCurrentQuestion] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
+  const reduceMotion = useReducedMotion();
 
   const t = texts[locale] || texts.pt;
   const q = questions[locale] || questions.pt;
@@ -335,20 +336,20 @@ export default function MartechDiagnostic({ locale }: DiagnosticProps) {
           {step === 'quiz' && (
             <motion.div
               key={`question-${currentQuestion}`}
-              initial={{ opacity: 0, x: 50 }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              className="bg-white rounded-2xl p-8 shadow-2xl"
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50 }}
+              className="bg-white rounded-2xl p-4 sm:p-8 shadow-2xl"
             >
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3 mb-6">
                 <span className="text-sm text-gray-500">
                   {t.questionOf} {currentQuestion + 1} {t.of} {q.length}
                 </span>
-                <div className="flex gap-1">
+                <div className="flex flex-1 min-w-0 gap-1">
                   {q.map((_, i) => (
                     <div
                       key={i}
-                      className={`w-8 h-1 rounded-full ${
+                      className={`flex-1 min-w-0 h-1 rounded-full ${
                         i < currentQuestion ? 'bg-[#5b54a0]' : i === currentQuestion ? 'bg-[#5b54a0]/50' : 'bg-gray-200'
                       }`}
                     />

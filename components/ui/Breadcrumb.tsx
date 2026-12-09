@@ -15,7 +15,7 @@ export default function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
             itemScope
             itemType="https://schema.org/ListItem"
           >
-            {index > 0 && <span aria-hidden className="text-gray-300">/</span>}
+            {index > 0 && <span aria-hidden className="text-gray-500">/</span>}
             {index < items.length - 1 ? (
               <Link href={item.href} className="hover:text-black transition-colors" itemProp="item">
                 <span itemProp="name">{item.name}</span>

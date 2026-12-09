@@ -73,7 +73,7 @@ export default async function AnimacaoProjectsPage({
   const t = await getTranslations({ locale, namespace: 'animacao' });
 
   return (
-    <div className="overflow-x-hidden max-w-full">
+    <div className="overflow-x-clip max-w-full">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />

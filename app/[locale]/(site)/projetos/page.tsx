@@ -1,7 +1,7 @@
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { createClient } from '@/lib/supabase/server';
+import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
@@ -10,12 +10,15 @@ import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/l
 
 const SITE_URL = getSiteUrl();
 
+export const revalidate = 300;
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'projects' });
 
   return getPageMetadata(locale, {
@@ -32,8 +35,9 @@ export default async function ProjectsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'projects' });
-  const supabase = await createClient();
+  const supabase = createAnonClient();
 
   if (!supabase) {
     console.error('[projetos] supabase client unavailable');
@@ -85,7 +89,7 @@ export default async function ProjectsPage({
               {t('pageLabel')}
             </p>
             <h1 className="text-4xl md:text-6xl font-bold mb-8">
-              {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+              {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
             </h1>
             <p className="text-lg text-gray-700 leading-relaxed">
               {t('description')}

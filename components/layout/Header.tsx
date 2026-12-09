@@ -6,25 +6,26 @@ import MainNav from './MainNav';
 import MobileMenu from './MobileMenu';
 import LocaleSwitcher from './LocaleSwitcher';
 import { useMobileMenu } from '@/components/context/MobileMenuContext';
+import { useTranslations } from 'next-intl';
 
 export default function Header({ locale }: { locale: string }) {
   const { isOpen: mobileMenuOpen, setOpen: setMobileMenuOpen } = useMobileMenu();
+  const t = useTranslations('nav');
 
   return (
     <>
       <header className={`fixed top-0 left-0 right-0 backdrop-blur-sm bg-[#EDEDED] ${mobileMenuOpen ? 'z-[10000]' : 'z-50'}`}>
         <div className="px-4 sm:px-6 lg:px-8">
           <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between h-20">
+            <div className="flex items-center justify-between h-20 min-w-0 gap-3">
             {/* Logo */}
-            <Link href="/" className="flex-shrink-0">
+            <Link href="/" className="min-w-0 shrink">
               <Image
                 src="/Logotipo/Logo Preto-01.png"
                 alt="Flow Productions"
                 width={160}
                 height={40}
-                priority
-                className="h-10 w-auto"
+                className="h-10 w-auto max-w-[42vw] sm:max-w-none"
               />
             </Link>
 
@@ -47,7 +48,7 @@ export default function Header({ locale }: { locale: string }) {
                 type="button"
                 className="p-2"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                aria-label="Toggle menu"
+                aria-label={mobileMenuOpen ? t('closeMenu') : t('openMenu')}
                 aria-expanded={mobileMenuOpen}
               >
                 <svg

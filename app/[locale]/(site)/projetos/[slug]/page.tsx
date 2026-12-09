@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import { createClient } from '@/lib/supabase/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { Link } from '@/i18n/routing';
 import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, localizedContentAlternates } from '@/lib/seo';
@@ -19,27 +20,46 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 
 const SITE_URL = getSiteUrl();
 
+export const revalidate = 300;
+
+const PROJECT_SELECT = `
+  *,
+  project_project_tags (
+    project_tags ( id, key, label )
+  )
+` as const;
+
+function requireAnonClient(source: string) {
+  const supabase = createAnonClient();
+  if (!supabase) {
+    console.error(`${source} supabase client unavailable`);
+    throw new Error('Supabase client is not configured');
+  }
+  return supabase;
+}
+
+const getPublishedProject = cache(async (locale: string, slug: string) => {
+  const supabase = requireAnonClient('[projetos/slug]');
+  const { data: project, error } = await supabase
+    .from('projects')
+    .select(PROJECT_SELECT)
+    .eq(`slug->>${locale}`, slug)
+    .eq('status', 'published')
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throwSupabaseError('[projetos/slug] failed to load project', error);
+  return project;
+});
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const supabase = await createClient();
-  if (!supabase) {
-    console.error('[projetos/slug] supabase client unavailable');
-    throw new Error('Supabase client is not configured');
-  }
-
-  const { data: project, error } = await supabase
-    .from('projects')
-    .select('title, summary, featured_image_path, slug')
-    .eq(`slug->>${locale}`, slug)
-    .eq('status', 'published')
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throwSupabaseError('[projetos/slug] metadata query failed', error);
+  setRequestLocale(locale);
+  const project = await getPublishedProject(locale, slug);
   if (!project) notFound();
 
   const title       = project.title[locale]   || project.title['pt']   || 'Projeto';
@@ -70,30 +90,13 @@ export default async function ProjectDetailPage({
   searchParams: Promise<{ categoria?: string }>;
 }) {
   const { locale, slug } = await params;
+  setRequestLocale(locale);
   const { categoria } = await searchParams;
   const t = await getTranslations({ locale, namespace: 'projectDetail' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
-  const supabase = await createClient();
-  if (!supabase) {
-    console.error('[projetos/slug] supabase client unavailable');
-    throw new Error('Supabase client is not configured');
-  }
-
-  const { data: project, error } = await supabase
-    .from('projects')
-    .select(`
-      *,
-      project_project_tags (
-        project_tags ( id, key, label )
-      )
-    `)
-    .eq(`slug->>${locale}`, slug)
-    .eq('status', 'published')
-    .limit(1)
-    .maybeSingle();
-
-  if (error) throwSupabaseError('[projetos/slug] failed to load project', error);
+  const project = await getPublishedProject(locale, slug);
   if (!project) notFound();
+  const supabase = requireAnonClient('[projetos/slug]');
 
   const title     = project.title?.[locale]   || project.title?.['pt']   || 'Projeto';
   const summary   = project.summary?.[locale] || project.summary?.['pt'] || '';
@@ -250,9 +253,9 @@ export default async function ProjectDetailPage({
                 )}
                 className="group flex items-center gap-3 text-left max-w-[45%]"
               >
-                <span className="shrink-0 text-gray-400 group-hover:text-black transition-colors text-xl leading-none">←</span>
+                <span className="shrink-0 text-gray-600 group-hover:text-black transition-colors text-xl leading-none">←</span>
                 <span className="flex flex-col">
-                  <span className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('previousProject')}</span>
+                  <span className="text-xs text-gray-600 uppercase tracking-wider mb-1">{t('previousProject')}</span>
                   <span className="text-sm font-semibold text-black group-hover:text-gray-500 transition-colors leading-snug line-clamp-2">
                     {prevProject.title?.[locale] || prevProject.title?.['pt'] || ''}
                   </span>
@@ -271,12 +274,12 @@ export default async function ProjectDetailPage({
                 className="group flex items-center gap-3 text-right max-w-[45%] ml-auto"
               >
                 <span className="flex flex-col items-end">
-                  <span className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('nextProject')}</span>
+                  <span className="text-xs text-gray-600 uppercase tracking-wider mb-1">{t('nextProject')}</span>
                   <span className="text-sm font-semibold text-black group-hover:text-gray-500 transition-colors leading-snug line-clamp-2">
                     {nextProject.title?.[locale] || nextProject.title?.['pt'] || ''}
                   </span>
                 </span>
-                <span className="shrink-0 text-gray-400 group-hover:text-black transition-colors text-xl leading-none">→</span>
+                <span className="shrink-0 text-gray-600 group-hover:text-black transition-colors text-xl leading-none">→</span>
               </Link>
             ) : (
               <div />

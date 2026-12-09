@@ -2,11 +2,11 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion } from 'framer-motion';
-import { jsPDF } from 'jspdf';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { LandingPageAuditResponse, LandingPagePlanResponse, LandingPagePlannerResponse } from '@/app/api/tools/landing-page-and-ai-offer-planner/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
+import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 
 const AUDIT_PAGE_GOAL = { leads: 'lead generation', meeting: 'booked meeting', demo: 'demo request', purchase: 'purchase', download: 'download', contact: 'contact request' } as const;
 const AUDIT_TRAFFIC = { googleAds: 'Google Ads', linkedInAds: 'LinkedIn Ads', metaAds: 'Meta Ads', organic: 'organic search', email: 'email', social: 'social media', direct: 'direct', partner: 'partner traffic' } as const;
@@ -85,6 +85,9 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
   const [result, setResult] = useState<LandingPagePlannerResponse | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
@@ -308,8 +311,12 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
   }, [result, auditForm.landingPageUrl, planForm.websiteUrl]);
 
-  const downloadPdf = useCallback(() => {
-    if (!result) return;
+  const downloadPdf = useCallback(async () => {
+    if (!result || pdfBusy) return;
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const isAudit = result.mode === 'audit';
     const filename = lang === 'pt' ? (isAudit ? 'relatorio-diagnostico-landing-page.pdf' : 'plano-acao-landing-page.pdf') : lang === 'fr' ? (isAudit ? 'rapport-diagnostic-landing-page.pdf' : 'plan-action-landing-page.pdf') : isAudit ? 'landing-page-diagnostic-report.pdf' : 'landing-page-action-plan.pdf';
@@ -472,7 +479,12 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     doc.setTextColor(0, 0, 0);
     doc.setFont('helvetica', 'normal');
     doc.save(filename);
-  }, [result, lang, t]);
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  }, [pdfBusy, result, lang, t]);
 
   if (step === 'result' && result) {
     const levelKey = result.resultLevel;
@@ -493,7 +505,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
                     <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="10" fill="none" className="text-gray-100" />
                     <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference - strokeDash} className="text-[#5b54a0] transition-all duration-700" />
                   </svg>
-                  <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">{result.overallScore}<span className="text-lg font-medium text-gray-400">/100</span></span>
+                  <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">{result.overallScore}<span className="text-lg font-medium text-gray-600">/100</span></span>
                 </div>
                 <div className="text-center sm:text-left flex-1">
                   <p className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">{t('result.scoreLabel')}</p>
@@ -596,9 +608,10 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
 
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.24 }} className="bg-[#5b54a0] rounded-2xl p-6 md:p-8 text-white shadow-xl shadow-[#5b54a0]/20">
               <p className="text-white/90 text-center mb-6 text-lg font-medium">{result.ctaText ?? t('result.ctaButton')}</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center items-center">
                 <button type="button" onClick={openChat} className="w-full sm:w-auto px-8 py-3.5 bg-white text-[#5b54a0] rounded-full font-semibold hover:bg-gray-100 transition-colors shadow-lg">{t('result.ctaButton')}</button>
-                <button type="button" onClick={downloadPdf} className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors">{t('result.downloadPdf')}</button>
+                <button type="button" onClick={downloadPdf} disabled={pdfBusy} aria-busy={pdfBusy} className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors disabled:opacity-60">{pdfBusy ? pdfDownloadCopy(lang).loading : t('result.downloadPdf')}</button>
+                {pdfFailed && <p role="alert" className="basis-full text-center text-sm text-white">{pdfDownloadCopy(lang).error}</p>}
               </div>
             </motion.div>
           </div>
@@ -627,7 +640,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('audit.fields.pageGoal')}</p>
               <div className="space-y-3">
                 {(['leads', 'meeting', 'demo', 'purchase', 'download', 'contact'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updateAudit('pageGoal', opt)} className={`${optionButton} ${auditForm.pageGoal === opt ? optionButtonActive : ''}`}>{t(`audit.options.pageGoal.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updateAudit('pageGoal', opt)} aria-pressed={auditForm.pageGoal === opt} className={`${optionButton} ${auditForm.pageGoal === opt ? optionButtonActive : ''}`}>{t(`audit.options.pageGoal.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -639,7 +652,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
               <div className="space-y-3">
                 {(['googleAds', 'linkedInAds', 'metaAds', 'organic', 'email', 'social', 'direct', 'partner'] as const).map((k) => (
-                  <button key={k} type="button" onClick={() => toggleAuditTraffic(k)} className={`${optionButton} ${auditForm.trafficSources.includes(k) ? optionButtonActive : ''}`}>{t(`audit.options.traffic.${k}`)}</button>
+                  <button key={k} type="button" onClick={() => toggleAuditTraffic(k)} aria-pressed={auditForm.trafficSources.includes(k)} className={`${optionButton} ${auditForm.trafficSources.includes(k) ? optionButtonActive : ''}`}>{t(`audit.options.traffic.${k}`)}</button>
                 ))}
               </div>
             </div>
@@ -650,7 +663,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('audit.fields.biggestIssue')}</p>
               <div className="space-y-3">
                 {(['lowConversion', 'dropoffs', 'unclearMessage', 'weakOffer', 'generic', 'trafficMismatch', 'notSure'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updateAudit('biggestIssue', opt)} className={`${optionButton} ${auditForm.biggestIssue === opt ? optionButtonActive : ''}`}>{t(`audit.options.biggestIssue.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updateAudit('biggestIssue', opt)} aria-pressed={auditForm.biggestIssue === opt} className={`${optionButton} ${auditForm.biggestIssue === opt ? optionButtonActive : ''}`}>{t(`audit.options.biggestIssue.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -661,7 +674,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('audit.fields.multipleCampaignsToSamePage')}</p>
               <div className="space-y-3">
                 {(['yes', 'sometimes', 'no'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updateAudit('multipleCampaignsToSamePage', opt)} className={`${optionButton} ${auditForm.multipleCampaignsToSamePage === opt ? optionButtonActive : ''}`}>{t(`audit.options.multiple.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updateAudit('multipleCampaignsToSamePage', opt)} aria-pressed={auditForm.multipleCampaignsToSamePage === opt} className={`${optionButton} ${auditForm.multipleCampaignsToSamePage === opt ? optionButtonActive : ''}`}>{t(`audit.options.multiple.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -672,7 +685,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('audit.fields.testingDiscipline')}</p>
               <div className="space-y-3">
                 {(['regularly', 'occasionally', 'rarely', 'no'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updateAudit('testingDiscipline', opt)} className={`${optionButton} ${auditForm.testingDiscipline === opt ? optionButtonActive : ''}`}>{t(`audit.options.testing.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updateAudit('testingDiscipline', opt)} aria-pressed={auditForm.testingDiscipline === opt} className={`${optionButton} ${auditForm.testingDiscipline === opt ? optionButtonActive : ''}`}>{t(`audit.options.testing.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -683,7 +696,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('audit.fields.actionClarity')}</p>
               <div className="space-y-3">
                 {(['very', 'somewhat', 'unclear', 'notSure'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updateAudit('actionClarity', opt)} className={`${optionButton} ${auditForm.actionClarity === opt ? optionButtonActive : ''}`}>{t(`audit.options.actionClarity.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updateAudit('actionClarity', opt)} aria-pressed={auditForm.actionClarity === opt} className={`${optionButton} ${auditForm.actionClarity === opt ? optionButtonActive : ''}`}>{t(`audit.options.actionClarity.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -701,8 +714,8 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <label htmlFor="lp-plan-website" className="block text-lg font-medium text-gray-900 mb-3">{t('plan.fields.websiteUrl')}</label>
               <input id="lp-plan-website" type="url" value={planForm.websiteUrl} onChange={(e) => updatePlan('websiteUrl', e.target.value)} className={commonInput} placeholder="https://" />
               <p className="text-sm text-gray-500 mt-1">{t('plan.fields.websiteUrlHint')}</p>
-              {suggestLoading && <p className="text-sm text-gray-500 mt-2">{t('suggestFromWebsiteLoading')}</p>}
-              {suggestError && <p className="text-sm text-amber-600 mt-2">{suggestError}</p>}
+              {suggestLoading && <p className="text-sm text-gray-500 mt-2" role="status" aria-live="polite">{t('suggestFromWebsiteLoading')}</p>}
+              {suggestError && <p className="text-sm text-amber-600 mt-2" role="alert">{suggestError}</p>}
             </div>
           );
         case 2:
@@ -711,7 +724,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('plan.fields.pageGoal')}</p>
               <div className="space-y-3">
                 {(['leads', 'meetings', 'sell', 'demo', 'validate', 'launch'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updatePlan('pageGoal', opt)} className={`${optionButton} ${planForm.pageGoal === opt ? optionButtonActive : ''}`}>{t(`plan.options.pageGoal.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updatePlan('pageGoal', opt)} aria-pressed={planForm.pageGoal === opt} className={`${optionButton} ${planForm.pageGoal === opt ? optionButtonActive : ''}`}>{t(`plan.options.pageGoal.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -737,7 +750,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
               <div className="space-y-3">
                 {(['paid', 'organic', 'social', 'email', 'outbound', 'referrals', 'notSure'] as const).map((k) => (
-                  <button key={k} type="button" onClick={() => togglePlanTraffic(k)} className={`${optionButton} ${planForm.trafficSources.includes(k) ? optionButtonActive : ''}`}>{t(`plan.options.traffic.${k}`)}</button>
+                  <button key={k} type="button" onClick={() => togglePlanTraffic(k)} aria-pressed={planForm.trafficSources.includes(k)} className={`${optionButton} ${planForm.trafficSources.includes(k) ? optionButtonActive : ''}`}>{t(`plan.options.traffic.${k}`)}</button>
                 ))}
               </div>
             </div>
@@ -748,7 +761,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('plan.fields.desiredNextAction')}</p>
               <div className="space-y-3">
                 {(['quote', 'call', 'demo', 'buy', 'guide', 'diagnostic', 'notSure'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updatePlan('desiredNextAction', opt)} className={`${optionButton} ${planForm.desiredNextAction === opt ? optionButtonActive : ''}`}>{t(`plan.options.nextAction.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updatePlan('desiredNextAction', opt)} aria-pressed={planForm.desiredNextAction === opt} className={`${optionButton} ${planForm.desiredNextAction === opt ? optionButtonActive : ''}`}>{t(`plan.options.nextAction.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -759,7 +772,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('plan.fields.offerClarity')}</p>
               <div className="space-y-3">
                 {(['very', 'somewhat', 'unclear', 'exploring'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updatePlan('offerClarity', opt)} className={`${optionButton} ${planForm.offerClarity === opt ? optionButtonActive : ''}`}>{t(`plan.options.offerClarity.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updatePlan('offerClarity', opt)} aria-pressed={planForm.offerClarity === opt} className={`${optionButton} ${planForm.offerClarity === opt ? optionButtonActive : ''}`}>{t(`plan.options.offerClarity.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -770,7 +783,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
               <p className="text-lg font-medium text-gray-900 mb-4">{t('plan.fields.aiOfferInterest')}</p>
               <div className="space-y-3">
                 {(['yes', 'maybe', 'no', 'notSure'] as const).map((opt) => (
-                  <button key={opt} type="button" onClick={() => updatePlan('aiOfferInterest', opt)} className={`${optionButton} ${planForm.aiOfferInterest === opt ? optionButtonActive : ''}`}>{t(`plan.options.aiInterest.${opt}`)}</button>
+                  <button key={opt} type="button" onClick={() => updatePlan('aiOfferInterest', opt)} aria-pressed={planForm.aiOfferInterest === opt} className={`${optionButton} ${planForm.aiOfferInterest === opt ? optionButtonActive : ''}`}>{t(`plan.options.aiInterest.${opt}`)}</button>
                 ))}
               </div>
             </div>
@@ -810,13 +823,14 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
     const isLastStep = path === 'audit' ? quizStep === AUDIT_STEPS : quizStep === PLAN_STEPS;
     return (
       <section id="landing-page-ai-offer-planner" className="py-20 px-4 bg-gray-50" aria-labelledby="lp-quiz-heading">
+        <h2 id="lp-quiz-heading" className="sr-only">{t('title')}</h2>
         <div className="max-w-3xl mx-auto">
-          <motion.div key={`quiz-${path}-${quizStep}`} initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-2xl p-8 shadow-2xl">
-            <div className="flex justify-between items-center mb-6">
+          <motion.div key={`quiz-${path}-${quizStep}`} initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} className="bg-white rounded-2xl p-4 sm:p-8 shadow-2xl">
+            <div className="flex items-center gap-3 mb-6">
               <span className="text-sm text-gray-500">{t('stepOf')} {quizStep} {t('of')} {totalSteps}</span>
-              <div className="flex gap-1">
+              <div className="flex flex-1 min-w-0 gap-1">
                 {Array.from({ length: totalSteps }, (_, i) => (
-                  <div key={i} className={`w-6 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
+                  <div key={i} className={`flex-1 min-w-0 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
                 ))}
               </div>
             </div>
@@ -846,7 +860,7 @@ export default function LandingPageAndAiOfferPlanner({ locale }: Props) {
         <div className="max-w-3xl mx-auto">
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white rounded-2xl p-12 shadow-2xl text-center">
             <div className="inline-block w-10 h-10 border-2 border-[#5b54a0] border-t-transparent rounded-full animate-spin mb-4" aria-hidden />
-            <p className="text-lg text-gray-700">{t('loading')}</p>
+            <p className="text-lg text-gray-700" role="status" aria-live="polite">{t('loading')}</p>
           </motion.div>
         </div>
       </section>

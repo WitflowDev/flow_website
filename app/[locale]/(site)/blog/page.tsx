@@ -2,10 +2,12 @@ import type { Metadata } from 'next';
 import { Link } from '@/i18n/routing';
 import Image from 'next/image';
 import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
-import { createClient } from '@/lib/supabase/server';
+import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
-import { getTranslations } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+
+export const revalidate = 300;
 
 const SITE_URL = getSiteUrl();
 
@@ -15,6 +17,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  setRequestLocale(locale);
   const titles: Record<string, string> = {
     pt: 'Blog — Artigos sobre Design, Marketing e Criatividade',
     en: 'Blog — Articles on Design, Marketing & Creativity',
@@ -46,8 +49,9 @@ export default async function BlogPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: 'blog' });
-  const supabase = await createClient();
+  const supabase = createAnonClient();
 
   if (!supabase) {
     console.error('[blog] supabase client unavailable');
@@ -122,7 +126,7 @@ export default async function BlogPage({
 
                 <div className="flex items-center gap-3 mb-2 justify-center md:justify-start">
                   {post.published_at && (
-                    <p className="text-xs text-gray-400">{formatDate(post.published_at, locale)}</p>
+                    <p className="text-xs text-gray-600">{formatDate(post.published_at, locale)}</p>
                   )}
                 </div>
 

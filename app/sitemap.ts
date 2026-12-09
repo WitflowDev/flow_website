@@ -3,12 +3,12 @@ import { unstable_rethrow } from 'next/navigation';
 import { routing } from '@/i18n/routing';
 import { SERVICE_ITEM_HREF, SERVICE_PAGE_SLUGS } from '@/lib/serviceItemRoutes';
 import { localizedContentAlternates, staticLanguageAlternates } from '@/lib/seo';
-import { createClient } from '@/lib/supabase/server';
+import { createAnonClient } from '@/lib/supabase/anon';
 import { TEAM_MEMBER_SLUGS } from '@/app/[locale]/(site)/team/[slug]/page';
 
 type ChangeFreq = 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 300;
 
 const MARTECH_PATHS = [
   'martech',
@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let projectUrls: MetadataRoute.Sitemap = [];
 
   try {
-    const supabase = await createClient();
+    const supabase = createAnonClient();
     if (!supabase) {
       console.error('[sitemap] supabase client unavailable', { source: 'createClient' });
     } else {

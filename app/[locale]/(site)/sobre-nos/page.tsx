@@ -61,7 +61,7 @@ export default async function AboutPage({
                 {t('history.label')}
               </p>
               <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 md:mb-12">
-                {t('history.title')} <span className="text-gray-300">{t('history.titleHighlight')}</span>
+                {t('history.title')} <span className="text-gray-500">{t('history.titleHighlight')}</span>
               </h1>
             </div>
           </AnimateIn>
@@ -97,7 +97,7 @@ export default async function AboutPage({
                 {t('mission.label')}
               </p>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 md:mb-12">
-                {t('mission.title')} <span className="text-gray-300">{t('mission.titleHighlight')}</span>
+                {t('mission.title')} <span className="text-gray-500">{t('mission.titleHighlight')}</span>
               </h2>
             </div>
           </AnimateIn>
@@ -172,7 +172,7 @@ export default async function AboutPage({
         <div className="max-w-6xl mx-auto">
           <AnimateIn>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-12 text-center">
-              {t('team.title')} <span className="text-gray-300">{t('team.titleHighlight')}</span>
+              {t('team.title')} <span className="text-gray-500">{t('team.titleHighlight')}</span>
             </h2>
           </AnimateIn>
 

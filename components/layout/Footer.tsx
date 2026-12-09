@@ -1,14 +1,12 @@
-'use client';
-
 import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 
 const ALGARVE2030_LOGO_SRC =
   '/images/logos/Barras%20de%20Assinaturas%20Algarve2030_Positivo.svg';
 
-export default function Footer({ locale }: { locale: string }) {
-  const t = useTranslations('footer');
+export default async function Footer({ locale }: { locale: string }) {
+  const t = await getTranslations({ locale, namespace: 'footer' });
 
   return (
     <footer className="bg-white border-t border-gray-200">
@@ -49,7 +47,7 @@ export default function Footer({ locale }: { locale: string }) {
               href="/13587_Ficha Webiste.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-gray-400 hover:text-gray-600 transition-colors inline-block w-fit mx-auto md:mx-0"
+              className="text-xs text-gray-600 hover:text-gray-900 transition-colors inline-block w-fit mx-auto md:mx-0"
             >
               {t('fichaDoProjeto')}
             </a>
@@ -141,7 +139,7 @@ export default function Footer({ locale }: { locale: string }) {
             {t('startupNotice')}
           </p>
           <div className="flex justify-end">
-            <p className="text-xs text-gray-400">{t('rights')}</p>
+            <p className="text-xs text-gray-600">{t('rights')}</p>
           </div>
         </div>
       </div>

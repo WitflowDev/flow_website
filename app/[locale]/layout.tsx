@@ -1,20 +1,31 @@
 import { NextIntlClientProvider } from 'next-intl';
 import type { AbstractIntlMessages } from 'next-intl';
-import { getMessages } from 'next-intl/server';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
 import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdScript } from '@/lib/seo';
 import { Analytics } from '@vercel/analytics/next';
+import MotionProvider from '@/components/ui/MotionProvider';
 import '../globals.css';
 
 const poppins = Poppins({
-  weight: ['300', '400', '500', '600', '700'],
+  weight: ['400', '500', '600', '700'],
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-poppins',
 });
+
+function messagesForBrowser(messages: AbstractIntlMessages): AbstractIntlMessages {
+  if (!Object.prototype.hasOwnProperty.call(messages, 'servicePages')) {
+    return messages;
+  }
+
+  const clientMessages: AbstractIntlMessages = { ...messages };
+  delete clientMessages.servicePages;
+  return clientMessages;
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -47,7 +58,8 @@ export default async function LocaleLayout({
     notFound();
   }
 
-  const messages: AbstractIntlMessages = await getMessages();
+  setRequestLocale(locale);
+  const messages = messagesForBrowser(await getMessages({ locale }));
   const orgSchema = organizationJsonLd();
   const webSchema = websiteJsonLd();
 
@@ -72,9 +84,11 @@ export default async function LocaleLayout({
         />
       </head>
       <body className={`${poppins.className} antialiased`}>
-        <NextIntlClientProvider messages={messages}>
-          {children}
-        </NextIntlClientProvider>
+        <MotionProvider>
+          <NextIntlClientProvider messages={messages}>
+            {children}
+          </NextIntlClientProvider>
+        </MotionProvider>
         <Analytics />
       </body>
     </html>

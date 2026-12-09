@@ -2,11 +2,11 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
-import { jsPDF } from 'jspdf';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { DiagnosticResponse } from '@/app/api/tools/non-gated-demand-gen-diagnostic/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
+import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 
 const API_VALUES = {
   salesCycle: { under1: 'less than 1 month', '1to3': '1 to 3 months', '3to6': '3 to 6 months', over6: 'more than 6 months' },
@@ -59,6 +59,9 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
   const [result, setResult] = useState<DiagnosticResponse | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
@@ -233,8 +236,12 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
     window.dispatchEvent(new CustomEvent('open-sga-chat', { detail: { diagnosticContext } }));
   }, [result, form.websiteUrl, form.biggestChallenge]);
 
-  const downloadPdf = useCallback(() => {
-    if (!result) return;
+  const downloadPdf = useCallback(async () => {
+    if (!result || pdfBusy) return;
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = lang === 'pt' ? 'relatorio-diagnostico-procura-non-gated.pdf' : lang === 'fr' ? 'rapport-diagnostic-demande-non-gated.pdf' : 'non-gated-demand-diagnostic-report.pdf';
 
@@ -345,7 +352,12 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
     doc.setFont('helvetica', 'normal');
 
     doc.save(filename);
-  }, [result, lang, t]);
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  }, [pdfBusy, result, lang, t]);
 
   // —— Result view ——
   if (step === 'result' && result) {
@@ -397,7 +409,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
                     />
                   </svg>
                   <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">
-                    {result.overallScore}<span className="text-lg font-medium text-gray-400">/100</span>
+                    {result.overallScore}<span className="text-lg font-medium text-gray-600">/100</span>
                   </span>
                 </div>
                 <div className="text-center sm:text-left flex-1">
@@ -507,7 +519,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-white/90 text-center mb-6 text-lg font-medium">
               {result.ctaText || t('result.ctaButton')}
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center items-center">
               <button
                 type="button"
                 onClick={openChat}
@@ -518,10 +530,15 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
               <button
                 type="button"
                 onClick={downloadPdf}
-                className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors"
+                disabled={pdfBusy}
+                aria-busy={pdfBusy}
+                className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors disabled:opacity-60"
               >
-                {t('result.downloadPdf')}
+                {pdfBusy ? pdfDownloadCopy(lang).loading : t('result.downloadPdf')}
               </button>
+              {pdfFailed && (
+                <p role="alert" className="basis-full text-center text-sm text-white">{pdfDownloadCopy(lang).error}</p>
+              )}
             </div>
           </motion.div>
           </div>
@@ -549,8 +566,8 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
           <div>
             <label htmlFor="dg-website" className="block text-lg font-medium text-gray-900 mb-3">{t('fields.websiteUrl')}</label>
             <input id="dg-website" type="url" value={form.websiteUrl} onChange={(e) => update('websiteUrl', e.target.value)} className={commonInput} placeholder="https://" />
-            {suggestLoading && <p className="text-sm text-gray-500 mt-2 flex items-center gap-2">{t('suggestFromWebsiteLoading')}</p>}
-            {suggestError && <p className="text-sm text-amber-600 mt-2">{suggestError}</p>}
+            {suggestLoading && <p className="text-sm text-gray-500 mt-2 flex items-center gap-2" role="status" aria-live="polite">{t('suggestFromWebsiteLoading')}</p>}
+            {suggestError && <p className="text-sm text-amber-600 mt-2" role="alert">{suggestError}</p>}
           </div>
         );
       case 2:
@@ -573,7 +590,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.salesCycle')}</p>
             <div className="space-y-3">
               {salesCycleOptions.map((opt) => (
-                <button key={opt} type="button" onClick={() => update('salesCycle', opt)} className={`${optionButton} ${form.salesCycle === opt ? optionButtonActive : ''}`}>
+                <button key={opt} type="button" onClick={() => update('salesCycle', opt)} aria-pressed={form.salesCycle === opt} className={`${optionButton} ${form.salesCycle === opt ? optionButtonActive : ''}`}>
                   {t(`options.salesCycle.${opt}`)}
                 </button>
               ))}
@@ -587,7 +604,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
             <div className="space-y-3">
               {leadSourceKeys.map((k) => (
-                <button key={k} type="button" onClick={() => toggleMulti('leadSources', k)} className={`${optionButton} ${form.leadSources.includes(k) ? optionButtonActive : ''}`}>
+                <button key={k} type="button" onClick={() => toggleMulti('leadSources', k)} aria-pressed={form.leadSources.includes(k)} className={`${optionButton} ${form.leadSources.includes(k) ? optionButtonActive : ''}`}>
                   {t(`options.leadSources.${k}`)}
                 </button>
               ))}
@@ -600,7 +617,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.publishingConsistency')}</p>
             <div className="space-y-3">
               {publishingOptions.map((opt) => (
-                <button key={opt} type="button" onClick={() => update('publishingConsistency', opt)} className={`${optionButton} ${form.publishingConsistency === opt ? optionButtonActive : ''}`}>
+                <button key={opt} type="button" onClick={() => update('publishingConsistency', opt)} aria-pressed={form.publishingConsistency === opt} className={`${optionButton} ${form.publishingConsistency === opt ? optionButtonActive : ''}`}>
                   {t(`options.publishingConsistency.${opt}`)}
                 </button>
               ))}
@@ -614,7 +631,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
             <div className="space-y-3">
               {distributionKeys.map((k) => (
-                <button key={k} type="button" onClick={() => toggleMulti('distributionChannels', k)} className={`${optionButton} ${form.distributionChannels.includes(k) ? optionButtonActive : ''}`}>
+                <button key={k} type="button" onClick={() => toggleMulti('distributionChannels', k)} aria-pressed={form.distributionChannels.includes(k)} className={`${optionButton} ${form.distributionChannels.includes(k) ? optionButtonActive : ''}`}>
                   {t(`options.distributionChannels.${k}`)}
                 </button>
               ))}
@@ -627,7 +644,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.preSalesContentAccess')}</p>
             <div className="space-y-3">
               {preSalesOptions.map((opt) => (
-                <button key={opt} type="button" onClick={() => update('preSalesContentAccess', opt)} className={`${optionButton} ${form.preSalesContentAccess === opt ? optionButtonActive : ''}`}>
+                <button key={opt} type="button" onClick={() => update('preSalesContentAccess', opt)} aria-pressed={form.preSalesContentAccess === opt} className={`${optionButton} ${form.preSalesContentAccess === opt ? optionButtonActive : ''}`}>
                   {t(`options.preSalesContentAccess.${opt}`)}
                 </button>
               ))}
@@ -641,7 +658,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
             <div className="space-y-3">
               {measurementKeys.map((k) => (
-                <button key={k} type="button" onClick={() => toggleMulti('measurementMethods', k)} className={`${optionButton} ${form.measurementMethods.includes(k) ? optionButtonActive : ''}`}>
+                <button key={k} type="button" onClick={() => toggleMulti('measurementMethods', k)} aria-pressed={form.measurementMethods.includes(k)} className={`${optionButton} ${form.measurementMethods.includes(k) ? optionButtonActive : ''}`}>
                   {t(`options.measurementMethods.${k}`)}
                 </button>
               ))}
@@ -654,7 +671,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.biggestChallenge')}</p>
             <div className="space-y-3">
               {challengeOptions.map((opt) => (
-                <button key={opt} type="button" onClick={() => update('biggestChallenge', opt)} className={`${optionButton} ${form.biggestChallenge === opt ? optionButtonActive : ''}`}>
+                <button key={opt} type="button" onClick={() => update('biggestChallenge', opt)} aria-pressed={form.biggestChallenge === opt} className={`${optionButton} ${form.biggestChallenge === opt ? optionButtonActive : ''}`}>
                   {t(`options.biggestChallenge.${opt}`)}
                 </button>
               ))}
@@ -694,16 +711,16 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
           {step === 'quiz' && (
             <motion.div
               key={`quiz-${quizStep}`}
-              initial={{ opacity: 0, x: 50 }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              className="bg-white rounded-2xl p-8 shadow-2xl"
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50 }}
+              className="bg-white rounded-2xl p-4 sm:p-8 shadow-2xl"
             >
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3 mb-6">
                 <span className="text-sm text-gray-500">{t('stepOf')} {quizStep} {t('of')} {TOTAL_STEPS}</span>
-                <div className="flex gap-1">
+                <div className="flex flex-1 min-w-0 gap-1">
                   {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-                    <div key={i} className={`w-6 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
+                    <div key={i} className={`flex-1 min-w-0 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
                   ))}
                 </div>
               </div>
@@ -730,7 +747,7 @@ export default function NonGatedDemandGenDiagnostic({ locale }: Props) {
           {step === 'loading' && (
             <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white rounded-2xl p-12 shadow-2xl text-center">
               <div className="inline-block w-10 h-10 border-2 border-[#5b54a0] border-t-transparent rounded-full animate-spin mb-4" aria-hidden />
-              <p className="text-lg text-gray-700">{t('loading')}</p>
+              <p className="text-lg text-gray-700" role="status" aria-live="polite">{t('loading')}</p>
             </motion.div>
           )}
         </AnimatePresence>
