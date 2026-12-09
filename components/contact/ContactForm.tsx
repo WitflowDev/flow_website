@@ -77,6 +77,7 @@ export function ContactDetails() {
 export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submitLabel?: string }) {
   const formT = useTranslations('contact.form');
   const [formData, setFormData] = useState<FormData>(emptyForm);
+  const [honeypot, setHoneypot] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState(false);
@@ -97,7 +98,7 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, honeypot }),
       });
 
       const data = await response.json().catch(() => ({}));
@@ -105,6 +106,7 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
       if (response.ok) {
         setStatus('success');
         setFormData(emptyForm);
+        setHoneypot('');
         return;
       }
 
@@ -135,6 +137,18 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      <div aria-hidden="true" className="absolute -left-[10000px] h-px w-px overflow-hidden">
+        <label htmlFor={`${idPrefix}-honeypot`}>Company</label>
+        <input
+          id={`${idPrefix}-honeypot`}
+          type="text"
+          name="honeypot"
+          tabIndex={-1}
+          autoComplete="off"
+          value={honeypot}
+          onChange={(e) => setHoneypot(e.target.value)}
+        />
+      </div>
       <div>
         <label htmlFor={nameId} className="sr-only">
           {formT('name')}
@@ -153,6 +167,7 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             required
             minLength={2}
+            maxLength={200}
             aria-invalid={Boolean(fieldErrors.name)}
             aria-describedby={fieldErrors.name ? `${nameId}-error` : undefined}
             className={inputClass(Boolean(fieldErrors.name))}
@@ -212,6 +227,7 @@ export function ContactForm({ idPrefix, submitLabel }: { idPrefix: string; submi
             rows={4}
             required
             minLength={10}
+            maxLength={10000}
             aria-invalid={Boolean(fieldErrors.message)}
             aria-describedby={[hintId, fieldErrors.message ? `${messageId}-error` : null].filter(Boolean).join(' ')}
             className={`${inputClass(Boolean(fieldErrors.message))} resize-none`}

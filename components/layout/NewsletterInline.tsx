@@ -47,6 +47,7 @@ export default function NewsletterInline() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t('placeholder')}
             required
+            maxLength={320}
             className="min-w-0 flex-1 px-4 py-2 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-black"
           />
           <button
