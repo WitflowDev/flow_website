@@ -131,12 +131,12 @@ export default function YoutubeHero({
   return (
     <>
       {hasOverlayText && (
-        <section className="md:hidden py-16 px-4 bg-white">
+        <section className="lg:hidden py-16 px-4 bg-white">
           <div className="max-w-4xl mx-auto text-center">
             {label && <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">{label}</p>}
             {title && (
               <h1 className="text-3xl sm:text-4xl font-bold text-black leading-tight mb-6">
-                {title} {titleAccent && <span className="text-gray-300">{titleAccent}</span>}
+                {title} {titleAccent && <span className="text-gray-500">{titleAccent}</span>}
               </h1>
             )}
             {description && <p className="text-gray-700 text-base leading-relaxed max-w-xl mx-auto">{description}</p>}

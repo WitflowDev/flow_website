@@ -89,7 +89,7 @@ export default async function ProjectsPage({
               {t('pageLabel')}
             </p>
             <h1 className="text-4xl md:text-6xl font-bold mb-8">
-              {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+              {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
             </h1>
             <p className="text-lg text-gray-700 leading-relaxed">
               {t('description')}

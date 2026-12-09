@@ -126,7 +126,7 @@ export default async function BlogPage({
 
                 <div className="flex items-center gap-3 mb-2 justify-center md:justify-start">
                   {post.published_at && (
-                    <p className="text-xs text-gray-400">{formatDate(post.published_at, locale)}</p>
+                    <p className="text-xs text-gray-600">{formatDate(post.published_at, locale)}</p>
                   )}
                 </div>
 

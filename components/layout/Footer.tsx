@@ -47,7 +47,7 @@ export default async function Footer({ locale }: { locale: string }) {
               href="/13587_Ficha Webiste.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs text-gray-400 hover:text-gray-600 transition-colors inline-block w-fit mx-auto md:mx-0"
+              className="text-xs text-gray-600 hover:text-gray-900 transition-colors inline-block w-fit mx-auto md:mx-0"
             >
               {t('fichaDoProjeto')}
             </a>
@@ -139,7 +139,7 @@ export default async function Footer({ locale }: { locale: string }) {
             {t('startupNotice')}
           </p>
           <div className="flex justify-end">
-            <p className="text-xs text-gray-400">{t('rights')}</p>
+            <p className="text-xs text-gray-600">{t('rights')}</p>
           </div>
         </div>
       </div>

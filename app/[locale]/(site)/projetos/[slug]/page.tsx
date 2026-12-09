@@ -253,9 +253,9 @@ export default async function ProjectDetailPage({
                 )}
                 className="group flex items-center gap-3 text-left max-w-[45%]"
               >
-                <span className="shrink-0 text-gray-400 group-hover:text-black transition-colors text-xl leading-none">←</span>
+                <span className="shrink-0 text-gray-600 group-hover:text-black transition-colors text-xl leading-none">←</span>
                 <span className="flex flex-col">
-                  <span className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('previousProject')}</span>
+                  <span className="text-xs text-gray-600 uppercase tracking-wider mb-1">{t('previousProject')}</span>
                   <span className="text-sm font-semibold text-black group-hover:text-gray-500 transition-colors leading-snug line-clamp-2">
                     {prevProject.title?.[locale] || prevProject.title?.['pt'] || ''}
                   </span>
@@ -274,12 +274,12 @@ export default async function ProjectDetailPage({
                 className="group flex items-center gap-3 text-right max-w-[45%] ml-auto"
               >
                 <span className="flex flex-col items-end">
-                  <span className="text-xs text-gray-400 uppercase tracking-wider mb-1">{t('nextProject')}</span>
+                  <span className="text-xs text-gray-600 uppercase tracking-wider mb-1">{t('nextProject')}</span>
                   <span className="text-sm font-semibold text-black group-hover:text-gray-500 transition-colors leading-snug line-clamp-2">
                     {nextProject.title?.[locale] || nextProject.title?.['pt'] || ''}
                   </span>
                 </span>
-                <span className="shrink-0 text-gray-400 group-hover:text-black transition-colors text-xl leading-none">→</span>
+                <span className="shrink-0 text-gray-600 group-hover:text-black transition-colors text-xl leading-none">→</span>
               </Link>
             ) : (
               <div />

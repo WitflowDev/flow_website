@@ -1,16 +1,8 @@
 'use client';
 
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { useState } from 'react';
+import { ContactDetails, ContactForm } from '@/components/contact/ContactForm';
 import { useTranslations } from 'next-intl';
-
-function getMessage(t: (key: string) => string, key: string, fallback: string): string {
-  try {
-    return t(key);
-  } catch {
-    return fallback;
-  }
-}
 
 interface ContactCTAProps {
   submitLabel?: string;
@@ -18,53 +10,6 @@ interface ContactCTAProps {
 
 export default function ContactCTA({ submitLabel }: ContactCTAProps) {
   const t = useTranslations('contact');
-  const formT = useTranslations('contact.form');
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-    consent: false,
-  });
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [validationError, setValidationError] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus('loading');
-    setValidationError(null);
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (response.ok) {
-        setStatus('success');
-        setFormData({ name: '', email: '', message: '', consent: false });
-      } else {
-          if (response.status === 400 && Array.isArray(data.details) && data.details.length > 0) {
-          const first = data.details[0];
-          if (first.path?.[0] === 'message' && first.code === 'too_small') {
-            setValidationError(getMessage(formT, 'messageTooShort', 'Message must be at least 10 characters.'));
-          } else if (first.path?.[0] === 'consent') {
-            setValidationError(getMessage(formT, 'consentRequired', 'You must accept data collection to submit.'));
-          } else {
-            setValidationError(first.message || formT('error'));
-          }
-        } else {
-          setValidationError(null);
-        }
-        setStatus('error');
-      }
-    } catch (error) {
-      setValidationError(null);
-      setStatus('error');
-    }
-  };
 
   return (
     <section id="home-contact-form" className="py-20 px-4 bg-white scroll-mt-24">
@@ -76,125 +21,14 @@ export default function ContactCTA({ submitLabel }: ContactCTAProps) {
                 {t('label')}
               </p>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-8 md:mb-12">
-                {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+                {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
               </h2>
-
-              <div className="space-y-6 text-gray-700">
-                <div className="flex items-start gap-3 justify-center md:justify-start">
-                  <svg className="w-5 h-5 mt-1 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                  <p>Edifício Ualg Tec Campus, 8005-139 Faro</p>
-                </div>
-
-                <div className="flex items-start gap-3 justify-center md:justify-start">
-                  <svg className="w-5 h-5 mt-1 text-gray-500 flex-shrink-0 rotate-90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                  <a href="tel:+351910814616" className="hover:text-black transition-colors font-semibold">
-                    +351 910 814 616
-                  </a>
-                </div>
-
-                <div className="flex items-start gap-3 justify-center md:justify-start">
-                  <svg className="w-5 h-5 mt-1 text-gray-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                  <a href="mailto:info@flowproductions.pt" className="hover:text-black transition-colors">
-                    info@flowproductions.pt
-                  </a>
-                </div>
-              </div>
+              <ContactDetails />
             </div>
           </AnimateIn>
 
           <AnimateIn delay={0.2}>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="relative">
-                <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <input
-                  type="text"
-                  placeholder={formT('name')}
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                  className="w-full pl-12 pr-4 py-3 border-b border-gray-300 focus:border-black outline-none transition-colors bg-transparent"
-                />
-              </div>
-
-              <div className="relative">
-                <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-                <input
-                  type="email"
-                  placeholder="Email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
-                  className="w-full pl-12 pr-4 py-3 border-b border-gray-300 focus:border-black outline-none transition-colors bg-transparent"
-                />
-              </div>
-
-              <div>
-                <div className="relative">
-                  <svg className="absolute left-4 top-4 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  <textarea
-                    placeholder={formT('message')}
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    rows={4}
-                    required
-                    minLength={10}
-                    className="w-full pl-12 pr-4 py-3 border-b border-gray-300 focus:border-black outline-none transition-colors resize-none bg-transparent"
-                    aria-describedby="cta-message-hint"
-                  />
-                </div>
-                <p id="cta-message-hint" className="mt-1 text-xs text-gray-500">
-                  {getMessage(formT, 'messageHint', 'Minimum 10 characters')}
-                </p>
-              </div>
-
-              <div className="flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  id="cta-consent"
-                  checked={formData.consent}
-                  onChange={(e) => setFormData({ ...formData, consent: e.target.checked })}
-                  required
-                  className="mt-1 w-4 h-4 cursor-pointer"
-                />
-                <label htmlFor="cta-consent" className="text-sm text-gray-700 cursor-pointer">
-                  {formT('consent')}
-                </label>
-              </div>
-
-              <button
-                type="submit"
-                disabled={status === 'loading'}
-                className="w-full md:w-auto px-8 py-3 bg-[#5b54a0] hover:bg-[#4a4480] text-white rounded-full font-medium transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 2L11 13" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 2L15 22 11 13 2 9l20-7z" />
-                </svg>
-                {status === 'loading' ? formT('loading') : submitLabel ?? formT('submit')}
-              </button>
-
-              {status === 'success' && (
-                <p className="text-green-600 text-sm">{formT('success')}</p>
-              )}
-              {status === 'error' && (
-                <p className="text-red-600 text-sm">
-                  {validationError ?? formT('error')}
-                </p>
-              )}
-            </form>
+            <ContactForm idPrefix="cta" submitLabel={submitLabel} />
           </AnimateIn>
         </div>
       </div>

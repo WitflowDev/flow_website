@@ -108,7 +108,7 @@ export default function ProjectCarousel({ projects, navigationCategory }: Props)
         startAutoplay();
       }}
     >
-      <div className="flex items-center gap-3 md:gap-4 max-w-7xl mx-auto">
+      <div className="flex items-center gap-3 md:gap-4 max-w-7xl mx-auto min-w-0">
         <button
           type="button"
           onClick={() => handleNav('prev')}
@@ -178,7 +178,7 @@ export default function ProjectCarousel({ projects, navigationCategory }: Props)
                       {p.title}
                     </h3>
                     <span
-                      className={`text-gray-400 text-sm font-normal ml-4 flex-shrink-0 transition-opacity duration-300 ${
+                      className={`text-gray-600 text-sm font-normal ml-4 flex-shrink-0 transition-opacity duration-300 ${
                         isActive ? 'opacity-100' : 'opacity-0'
                       }`}
                     >

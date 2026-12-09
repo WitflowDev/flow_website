@@ -261,14 +261,14 @@ export default async function BlogPostPage({
         )}
 
         {post.published_at && (
-          <p className="text-sm text-gray-400 mb-4">{formatDate(post.published_at, locale)}</p>
+          <p className="text-sm text-gray-600 mb-4">{formatDate(post.published_at, locale)}</p>
         )}
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black leading-tight mb-8 md:mb-10 break-words">
           {title}
         </h1>
 
         {locale !== 'pt' && !post.content?.[locale] && post.content?.pt && (
-          <p className="text-sm text-gray-400 italic mb-6 border-l-2 border-gray-200 pl-3">
+          <p className="text-sm text-gray-600 italic mb-6 border-l-2 border-gray-200 pl-3">
             {t('contentLanguageNotice')}
           </p>
         )}
@@ -282,7 +282,7 @@ export default async function BlogPostPage({
         ) : excerpt ? (
           <p className="text-gray-600 text-lg leading-relaxed">{excerpt}</p>
         ) : (
-          <p className="text-gray-400">{t('contentComingSoon')}</p>
+          <p className="text-gray-600">{t('contentComingSoon')}</p>
         )}
 
         {author?.name && (
@@ -299,7 +299,7 @@ export default async function BlogPostPage({
                 />
               ) : (
                 <div
-                  className="w-16 h-16 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-semibold bg-gray-100 text-gray-400"
+                  className="w-16 h-16 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-semibold bg-gray-100 text-gray-600"
                   aria-hidden
                 >
                   {author.name.charAt(0).toUpperCase()}
@@ -329,8 +329,8 @@ export default async function BlogPostPage({
                 href={`/blog/${nextSlug}`}
                 className="group flex flex-col items-end gap-1"
               >
-              <span className="text-xs uppercase tracking-widest text-gray-400 flex items-center gap-1">
-                {t('next')} <span className="text-gray-400">›</span>
+              <span className="text-xs uppercase tracking-widest text-gray-600 flex items-center gap-1">
+                {t('next')} <span className="text-gray-600">›</span>
               </span>
               <span className="text-sm font-bold text-black group-hover:text-gray-500 transition-colors text-right max-w-xs leading-snug">
                 {nextPost.title?.[locale] || nextPost.title?.pt}

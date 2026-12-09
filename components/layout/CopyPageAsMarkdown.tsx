@@ -92,7 +92,7 @@ function DownloadButton() {
       onClick={downloadMarkdown}
       aria-label="Download page as Markdown"
       title="Download as Markdown"
-      className="inline-flex items-center justify-center ml-3 text-gray-400 opacity-40 transition-opacity hover:opacity-90 focus:outline-none align-middle"
+      className="inline-flex items-center justify-center ml-3 text-gray-600 transition-colors hover:text-gray-900 focus:outline-none align-middle"
       style={{ verticalAlign: 'middle', background: 'none', border: 'none', padding: 0 }}
     >
       <FileText className="h-4 w-4" aria-hidden />

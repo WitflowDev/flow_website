@@ -91,7 +91,7 @@ export default async function AudiovisualProjectsPage({
   const t = await getTranslations({ locale, namespace: 'audiovisual' });
 
   return (
-    <div className="overflow-x-hidden max-w-full">
+    <div className="overflow-x-clip max-w-full">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(serviceSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
@@ -115,7 +115,7 @@ export default async function AudiovisualProjectsPage({
       <section className="bg-gray-50 py-16 px-4 md:px-12">
         <AnimateIn>
           <h2 className="text-2xl md:text-3xl font-bold text-center mb-10">
-            {t('photographyTitle')} <span className="text-gray-300">{t('photographyTitleHighlight')}</span>
+            {t('photographyTitle')} <span className="text-gray-500">{t('photographyTitleHighlight')}</span>
           </h2>
         </AnimateIn>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-6xl mx-auto">

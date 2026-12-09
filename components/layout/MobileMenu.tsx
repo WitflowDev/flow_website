@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/routing';
 import LocaleSwitcher from './LocaleSwitcher';
+import { useDialogA11y } from '@/components/a11y/useDialogA11y';
 
 export default function MobileMenu({
   isOpen,
@@ -19,6 +20,7 @@ export default function MobileMenu({
   const tCat = useTranslations('categories');
   const tMartech = useTranslations('martechNav');
   const pathname = usePathname();
+  const dialogRef = useDialogA11y(isOpen, onClose);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [martechOpen, setMartechOpen] = useState(false);
 
@@ -70,10 +72,12 @@ export default function MobileMenu({
     <>
       {/* Full-screen dark panel from left */}
       <div
-        className="nav:hidden fixed inset-0 z-[9999] bg-gray-900 flex flex-col overflow-y-auto"
+        ref={dialogRef}
+        tabIndex={-1}
+        className="nav:hidden fixed inset-0 z-[9999] bg-gray-900 flex flex-col overflow-y-auto focus:outline-none"
         role="dialog"
         aria-modal
-        aria-label="Menu"
+        aria-label={t('menu')}
       >
         {/* Top: Logo + Language + Close */}
         <div className="flex items-center justify-between gap-4 p-6 border-b border-gray-800">
@@ -130,7 +134,7 @@ export default function MobileMenu({
                 onClick={() => setMartechOpen((o) => !o)}
                 className="p-1 -m-1 text-gray-400 hover:text-gray-200 transition-colors shrink-0"
                 aria-expanded={martechOpen}
-                aria-label={martechOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                aria-label={martechOpen ? t('closeSubmenu') : t('openSubmenu')}
               >
                 <svg
                   className={`w-4 h-4 transition-transform duration-200 ${martechOpen ? 'rotate-90' : ''}`}
@@ -172,7 +176,7 @@ export default function MobileMenu({
                 onClick={() => setProjectsOpen((o) => !o)}
                 className="p-1 -m-1 text-gray-400 hover:text-gray-200 transition-colors shrink-0"
                 aria-expanded={projectsOpen}
-                aria-label={projectsOpen ? 'Fechar submenu' : 'Abrir submenu'}
+                aria-label={projectsOpen ? t('closeSubmenu') : t('openSubmenu')}
               >
                 <svg
                   className={`w-4 h-4 transition-transform duration-200 ${projectsOpen ? 'rotate-90' : ''}`}

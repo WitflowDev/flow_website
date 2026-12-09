@@ -88,7 +88,7 @@ export default async function ProjetosSociaisPage({
               {t('pageLabel')}
             </p>
             <h1 className="text-4xl md:text-6xl font-bold mb-12 text-center">
-              {t('title')} <span className="text-gray-300">{t('titleHighlight')}</span>
+              {t('title')} <span className="text-gray-500">{t('titleHighlight')}</span>
             </h1>
           </AnimateIn>
           <AnimateIn delay={0.2}>

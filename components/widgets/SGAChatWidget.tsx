@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { registerSgaChatConsumer } from '@/lib/openSgaChat';
 import { useMobileMenu } from '@/components/context/MobileMenuContext';
+import { useDialogA11y } from '@/components/a11y/useDialogA11y';
 
 const SGA_URL = 'https://sga.flowproductions.pt/';
 
@@ -17,6 +18,7 @@ export default function SGAChatWidget() {
     setIsOpen(false);
     setDiagnosticContext(null);
   }, []);
+  const dialogRef = useDialogA11y(isOpen, close);
 
   useEffect(() => {
     return registerSgaChatConsumer((detail) => {
@@ -24,15 +26,6 @@ export default function SGAChatWidget() {
       open();
     });
   }, [open]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') close();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, close]);
 
   return (
     <>
@@ -57,9 +50,6 @@ export default function SGAChatWidget() {
       {isOpen && (
         <div
           className="fixed inset-0 z-[9998] flex items-end justify-end p-4 pb-20 sm:p-6 sm:pb-24"
-          aria-modal
-          aria-label="Assistente Flowi"
-          role="dialog"
         >
           {/* Backdrop — click to close, darker */}
           <div
@@ -69,7 +59,14 @@ export default function SGAChatWidget() {
             aria-hidden
           />
           {/* Panel — header black, assistant highlighted */}
-          <div className="relative flex h-[min(85vh,600px)] w-full max-w-[min(420px,100%)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
+          <div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal
+            aria-label="Assistente Flowi"
+            className="relative flex h-[min(85vh,600px)] w-full max-w-[min(420px,100%)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl focus:outline-none"
+          >
             <div className="flex shrink-0 items-center justify-between bg-black px-4 py-3">
               <div className="flex flex-col">
                 <span className="text-sm font-bold tracking-tight text-white">

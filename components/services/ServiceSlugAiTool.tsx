@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { ServiceSlugAssessmentResponse } from '@/app/api/tools/service-slug-assessment/route';
 import { publicToolJson } from '@/lib/publicToolBody';
+import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 import type { ServicePageSlug } from '@/lib/serviceItemRoutes';
 import type { SlugDiagnosticDefinition, SlugSelectBlock } from '@/lib/serviceSlugDiagnostics/types';
 import {
@@ -61,6 +62,9 @@ export default function ServiceSlugAiTool({
   const [result, setResult] = useState<ServiceSlugAssessmentResponse | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   const useWebsiteSuggest = diagnostic.useWebsiteSuggest;
 
@@ -239,8 +243,11 @@ export default function ServiceSlugAiTool({
   }, [result, serviceTitle, serviceSlug, diagnostic.category, form.websiteUrl]);
 
   const downloadPdf = useCallback(async () => {
-    if (!result) return;
-    const { jsPDF } = await import('jspdf');
+    if (!result || pdfBusy) return;
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = chrome.pdfFilename;
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -366,7 +373,12 @@ export default function ServiceSlugAiTool({
     doc.setFont('helvetica', 'normal');
 
     doc.save(filename);
-  }, [result, chrome, locale, serviceSlug]);
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  }, [pdfBusy, result, chrome, locale, serviceSlug]);
 
   if (step === 'result' && result) {
     const maturityMap = {
@@ -419,7 +431,7 @@ export default function ServiceSlugAiTool({
                   </svg>
                   <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">
                     {result.overallScore}
-                    <span className="text-lg font-medium text-gray-400">/100</span>
+                    <span className="text-lg font-medium text-gray-600">/100</span>
                   </span>
                 </div>
                 <div className="text-center sm:text-left flex-1">
@@ -529,7 +541,7 @@ export default function ServiceSlugAiTool({
               className="bg-[#5b54a0] rounded-2xl p-6 md:p-8 text-white shadow-xl shadow-[#5b54a0]/20"
             >
               <p className="text-white/90 text-center mb-6 text-lg font-medium">{result.ctaText || chrome.result.ctaButton}</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center items-center">
                 <button
                   type="button"
                   onClick={openChat}
@@ -540,10 +552,15 @@ export default function ServiceSlugAiTool({
                 <button
                   type="button"
                   onClick={downloadPdf}
-                  className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors"
+                  disabled={pdfBusy}
+                  aria-busy={pdfBusy}
+                  className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors disabled:opacity-60"
                 >
-                  {chrome.result.downloadPdf}
+                  {pdfBusy ? pdfDownloadCopy(lang).loading : chrome.result.downloadPdf}
                 </button>
+                {pdfFailed && (
+                  <p role="alert" className="basis-full text-center text-sm text-white">{pdfDownloadCopy(lang).error}</p>
+                )}
               </div>
             </motion.div>
           </div>
@@ -567,7 +584,7 @@ export default function ServiceSlugAiTool({
             key={idx}
             type="button"
             onClick={() => update(field, idx)}
-            className={`${optionButton} ${form[field] === idx ? optionButtonActive : ''}`}
+            aria-pressed={form[field] === idx} className={`${optionButton} ${form[field] === idx ? optionButtonActive : ''}`}
           >
             {opt[lang]}
           </button>
@@ -594,9 +611,9 @@ export default function ServiceSlugAiTool({
               placeholder="https://"
             />
             {useWebsiteSuggest && suggestLoading && (
-              <p className="text-sm text-gray-500 flex items-center gap-2">{chrome.suggestFromWebsiteLoading}</p>
+              <p className="text-sm text-gray-500 flex items-center gap-2" role="status" aria-live="polite">{chrome.suggestFromWebsiteLoading}</p>
             )}
-            {useWebsiteSuggest && suggestError && <p className="text-sm text-amber-600">{suggestError}</p>}
+            {useWebsiteSuggest && suggestError && <p className="text-sm text-amber-600" role="alert">{suggestError}</p>}
             <label className="flex items-center gap-2 cursor-pointer text-gray-700">
               <input type="checkbox" checked={form.noWebsite} onChange={(e) => update('noWebsite', e.target.checked)} />
               {chrome.fields.noWebsite}
@@ -692,20 +709,20 @@ export default function ServiceSlugAiTool({
           {step === 'quiz' && (
             <motion.div
               key={`quiz-${quizStep}`}
-              initial={{ opacity: 0, x: 50 }}
+              initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -50 }}
-              className="bg-white rounded-2xl p-8 shadow-2xl"
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50 }}
+              className="bg-white rounded-2xl p-4 sm:p-8 shadow-2xl"
             >
-              <div className="flex justify-between items-center mb-6">
+              <div className="flex items-center gap-3 mb-6">
                 <span className="text-sm text-gray-500">
                   {chrome.stepOf} {quizStep} {chrome.of} {TOTAL_STEPS}
                 </span>
-                <div className="flex gap-1">
+                <div className="flex flex-1 min-w-0 gap-1">
                   {Array.from({ length: TOTAL_STEPS }, (_, i) => (
                     <div
                       key={i}
-                      className={`w-6 h-1 rounded-full ${
+                      className={`flex-1 min-w-0 h-1 rounded-full ${
                         i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'
                       }`}
                     />
@@ -766,7 +783,7 @@ export default function ServiceSlugAiTool({
                 className="inline-block w-10 h-10 border-2 border-[#5b54a0] border-t-transparent rounded-full animate-spin mb-4"
                 aria-hidden
               />
-              <p className="text-lg text-gray-700">{chrome.loading}</p>
+              <p className="text-lg text-gray-700" role="status" aria-live="polite">{chrome.loading}</p>
             </motion.div>
           )}
         </AnimatePresence>

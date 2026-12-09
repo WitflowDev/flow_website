@@ -2,10 +2,11 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useTranslations } from 'next-intl';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import type { PaidMediaWasteAuditResponse } from '@/app/api/tools/paid-media-waste-audit/route';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { publicToolJson } from '@/lib/publicToolBody';
+import { pdfDownloadCopy } from '@/lib/pdfDownloadStatus';
 
 const API_VALUES = {
   monthlyAdSpend: {
@@ -116,6 +117,9 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
   const [result, setResult] = useState<PaidMediaWasteAuditResponse | null>(null);
   const [suggestLoading, setSuggestLoading] = useState(false);
   const [suggestError, setSuggestError] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const [pdfFailed, setPdfFailed] = useState(false);
 
   const lang = isAppLocale(locale) ? locale : routing.defaultLocale;
 
@@ -300,8 +304,11 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
   }, [result, form.websiteUrl, form.biggestChallenge]);
 
   const downloadPdf = useCallback(async () => {
-    if (!result) return;
-    const { jsPDF } = await import('jspdf');
+    if (!result || pdfBusy) return;
+    setPdfBusy(true);
+    setPdfFailed(false);
+    try {
+      const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
     const filename = lang === 'pt' ? 'relatorio-auditoria-desperdicio-paid-media.pdf' : lang === 'fr' ? 'rapport-audit-gaspillage-paid-media.pdf' : 'paid-media-waste-audit-report.pdf';
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -398,7 +405,12 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
     doc.setTextColor(0, 0, 0);
     doc.setFont('helvetica', 'normal');
     doc.save(filename);
-  }, [result, lang, t]);
+    } catch {
+      setPdfFailed(true);
+    } finally {
+      setPdfBusy(false);
+    }
+  }, [pdfBusy, result, lang, t]);
 
   if (step === 'result' && result) {
     const auditLevelKey = result.auditLevel === 'efficient and scalable' ? 'efficientScalable' : result.auditLevel.replace(/\s+/g, '');
@@ -425,7 +437,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
                     <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="10" fill="none" className="text-gray-100" />
                     <circle cx="60" cy="60" r="54" stroke="currentColor" strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray={circumference} strokeDashoffset={circumference - strokeDash} className="text-[#5b54a0] transition-all duration-700" />
                   </svg>
-                  <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">{result.overallScore}<span className="text-lg font-medium text-gray-400">/100</span></span>
+                  <span className="relative z-10 text-2xl sm:text-3xl font-bold text-gray-900 tabular-nums">{result.overallScore}<span className="text-lg font-medium text-gray-600">/100</span></span>
                 </div>
                 <div className="text-center sm:text-left flex-1">
                   <p className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">{t('result.scoreLabel')}</p>
@@ -480,9 +492,10 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             </motion.div>
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.24 }} className="bg-[#5b54a0] rounded-2xl p-6 md:p-8 text-white shadow-xl shadow-[#5b54a0]/20">
               <p className="text-white/90 text-center mb-6 text-lg font-medium">{result.ctaText || t('result.ctaButton')}</p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center items-center">
                 <button type="button" onClick={openChat} className="w-full sm:w-auto px-8 py-3.5 bg-white text-[#5b54a0] rounded-full font-semibold hover:bg-gray-100 transition-colors shadow-lg">{t('result.ctaButton')}</button>
-                <button type="button" onClick={downloadPdf} className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors">{t('result.downloadPdf')}</button>
+                <button type="button" onClick={downloadPdf} disabled={pdfBusy} aria-busy={pdfBusy} className="w-full sm:w-auto px-8 py-3.5 border-2 border-white/80 text-white rounded-full font-medium hover:bg-white/10 transition-colors disabled:opacity-60">{pdfBusy ? pdfDownloadCopy(lang).loading : t('result.downloadPdf')}</button>
+                {pdfFailed && <p role="alert" className="basis-full text-center text-sm text-white">{pdfDownloadCopy(lang).error}</p>}
               </div>
             </motion.div>
           </div>
@@ -505,8 +518,8 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
           <div>
             <label htmlFor="pm-website" className="block text-lg font-medium text-gray-900 mb-3">{t('fields.websiteUrl')}</label>
             <input id="pm-website" type="url" value={form.websiteUrl} onChange={(e) => update('websiteUrl', e.target.value)} className={commonInput} placeholder="https://" />
-            {suggestLoading && <p className="text-sm text-gray-500 mt-2 flex items-center gap-2">{t('suggestFromWebsiteLoading')}</p>}
-            {suggestError && <p className="text-sm text-amber-600 mt-2">{suggestError}</p>}
+            {suggestLoading && <p className="text-sm text-gray-500 mt-2 flex items-center gap-2" role="status" aria-live="polite">{t('suggestFromWebsiteLoading')}</p>}
+            {suggestError && <p className="text-sm text-amber-600 mt-2" role="alert">{suggestError}</p>}
           </div>
         );
       case 2:
@@ -523,7 +536,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.monthlyAdSpend')}</p>
             <div className="space-y-3">
               {(['under1k', '1kTo5k', '5kTo15k', 'over15k'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('monthlyAdSpend', opt)} className={`${optionButton} ${form.monthlyAdSpend === opt ? optionButtonActive : ''}`}>{t(`options.monthlyAdSpend.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('monthlyAdSpend', opt)} aria-pressed={form.monthlyAdSpend === opt} className={`${optionButton} ${form.monthlyAdSpend === opt ? optionButtonActive : ''}`}>{t(`options.monthlyAdSpend.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -535,7 +548,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
             <div className="space-y-3">
               {channelKeys.map((k) => (
-                <button key={k} type="button" onClick={() => toggleChannels(k)} className={`${optionButton} ${form.channels.includes(k) ? optionButtonActive : ''}`}>{t(`options.channels.${k}`)}</button>
+                <button key={k} type="button" onClick={() => toggleChannels(k)} aria-pressed={form.channels.includes(k)} className={`${optionButton} ${form.channels.includes(k) ? optionButtonActive : ''}`}>{t(`options.channels.${k}`)}</button>
               ))}
             </div>
           </div>
@@ -546,7 +559,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.campaignGoal')}</p>
             <div className="space-y-3">
               {(['leads', 'meetings', 'sales', 'awareness', 'traffic', 'notDefined'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('campaignGoal', opt)} className={`${optionButton} ${form.campaignGoal === opt ? optionButtonActive : ''}`}>{t(`options.campaignGoal.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('campaignGoal', opt)} aria-pressed={form.campaignGoal === opt} className={`${optionButton} ${form.campaignGoal === opt ? optionButtonActive : ''}`}>{t(`options.campaignGoal.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -558,7 +571,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-sm text-gray-500 mb-3">{t('selectAllApply')}</p>
             <div className="space-y-3">
               {successMetricKeys.map((k) => (
-                <button key={k} type="button" onClick={() => toggleSuccessMetrics(k)} className={`${optionButton} ${form.successMetrics.includes(k) ? optionButtonActive : ''}`}>{t(`options.successMetrics.${k}`)}</button>
+                <button key={k} type="button" onClick={() => toggleSuccessMetrics(k)} aria-pressed={form.successMetrics.includes(k)} className={`${optionButton} ${form.successMetrics.includes(k) ? optionButtonActive : ''}`}>{t(`options.successMetrics.${k}`)}</button>
               ))}
             </div>
           </div>
@@ -569,7 +582,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.testingDiscipline')}</p>
             <div className="space-y-3">
               {(['yesClear', 'yesInconsistent', 'rarely', 'almostNever'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('testingDiscipline', opt)} className={`${optionButton} ${form.testingDiscipline === opt ? optionButtonActive : ''}`}>{t(`options.testingDiscipline.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('testingDiscipline', opt)} aria-pressed={form.testingDiscipline === opt} className={`${optionButton} ${form.testingDiscipline === opt ? optionButtonActive : ''}`}>{t(`options.testingDiscipline.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -580,7 +593,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.adLandingAlignment')}</p>
             <div className="space-y-3">
               {(['highly', 'somewhat', 'mismatched', 'notSure'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('adLandingAlignment', opt)} className={`${optionButton} ${form.adLandingAlignment === opt ? optionButtonActive : ''}`}>{t(`options.adLandingAlignment.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('adLandingAlignment', opt)} aria-pressed={form.adLandingAlignment === opt} className={`${optionButton} ${form.adLandingAlignment === opt ? optionButtonActive : ''}`}>{t(`options.adLandingAlignment.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -591,7 +604,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.postLeadTracking')}</p>
             <div className="space-y-3">
               {(['yesCrm', 'partly', 'basic', 'no'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('postLeadTracking', opt)} className={`${optionButton} ${form.postLeadTracking === opt ? optionButtonActive : ''}`}>{t(`options.postLeadTracking.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('postLeadTracking', opt)} aria-pressed={form.postLeadTracking === opt} className={`${optionButton} ${form.postLeadTracking === opt ? optionButtonActive : ''}`}>{t(`options.postLeadTracking.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -602,7 +615,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             <p className="text-lg font-medium text-gray-900 mb-4">{t('fields.biggestChallenge')}</p>
             <div className="space-y-3">
               {(['highCpl', 'lowQuality', 'poorConversion', 'weakReporting', 'unclearTargeting', 'weakCreatives', 'landingUnderperform', 'cannotScale'] as const).map((opt) => (
-                <button key={opt} type="button" onClick={() => update('biggestChallenge', opt)} className={`${optionButton} ${form.biggestChallenge === opt ? optionButtonActive : ''}`}>{t(`options.biggestChallenge.${opt}`)}</button>
+                <button key={opt} type="button" onClick={() => update('biggestChallenge', opt)} aria-pressed={form.biggestChallenge === opt} className={`${optionButton} ${form.biggestChallenge === opt ? optionButtonActive : ''}`}>{t(`options.biggestChallenge.${opt}`)}</button>
               ))}
             </div>
           </div>
@@ -633,12 +646,12 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
             </motion.div>
           )}
           {step === 'quiz' && (
-            <motion.div key={`quiz-${quizStep}`} initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -50 }} className="bg-white rounded-2xl p-8 shadow-2xl">
-              <div className="flex justify-between items-center mb-6">
+            <motion.div key={`quiz-${quizStep}`} initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: -50 }} className="bg-white rounded-2xl p-4 sm:p-8 shadow-2xl">
+              <div className="flex items-center gap-3 mb-6">
                 <span className="text-sm text-gray-500">{t('stepOf')} {quizStep} {t('of')} {TOTAL_STEPS}</span>
-                <div className="flex gap-1">
+                <div className="flex flex-1 min-w-0 gap-1">
                   {Array.from({ length: TOTAL_STEPS }, (_, i) => (
-                    <div key={i} className={`w-6 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
+                    <div key={i} className={`flex-1 min-w-0 h-1 rounded-full ${i + 1 < quizStep ? 'bg-[#5b54a0]' : i + 1 === quizStep ? 'bg-[#5b54a0]/50' : 'bg-gray-200'}`} />
                   ))}
                 </div>
               </div>
@@ -657,7 +670,7 @@ export default function PaidMediaWasteAudit({ locale }: Props) {
           {step === 'loading' && (
             <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="bg-white rounded-2xl p-12 shadow-2xl text-center">
               <div className="inline-block w-10 h-10 border-2 border-[#5b54a0] border-t-transparent rounded-full animate-spin mb-4" aria-hidden />
-              <p className="text-lg text-gray-700">{t('loading')}</p>
+              <p className="text-lg text-gray-700" role="status" aria-live="polite">{t('loading')}</p>
             </motion.div>
           )}
         </AnimatePresence>
