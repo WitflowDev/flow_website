@@ -1,5 +1,3 @@
-import { ReactNode } from 'react';
-
 interface MartechContentListProps {
   title?: string;
   subtitle?: string;

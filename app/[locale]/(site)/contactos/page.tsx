@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import ContactPageClient from './ContactPageClient';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,

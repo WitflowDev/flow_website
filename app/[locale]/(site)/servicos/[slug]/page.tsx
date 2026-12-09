@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import MartechServiceHero from '@/components/martech/MartechServiceHero';
 import MartechSection from '@/components/martech/MartechSection';
 import MartechContentList from '@/components/martech/MartechContentList';
@@ -20,7 +20,7 @@ function isAppLocale(s: string): s is AppLocale {
   return (LOCALES as readonly string[]).includes(s);
 }
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export function generateStaticParams() {
   return SERVICE_PAGE_SLUGS.map((slug) => ({ slug }));

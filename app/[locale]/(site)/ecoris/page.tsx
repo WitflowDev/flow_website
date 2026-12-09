@@ -2,9 +2,9 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 const ECORIS_URL = 'https://ecoris.pt/';
 
 export async function generateMetadata({

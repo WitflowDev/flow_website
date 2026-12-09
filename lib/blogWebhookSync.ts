@@ -1,5 +1,7 @@
 import { marked } from 'marked';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { routing } from '@/i18n/routing';
+import type { Database } from '@/lib/supabase/database';
 import { extractCoverImageUrl } from '@/lib/blogCms';
 import { parseCmsAuthor, type BlogAuthorLocales } from '@/lib/blogAuthor';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
@@ -19,7 +21,7 @@ function collectAuthorsFromPost(post: Record<string, unknown>): BlogAuthorLocale
   const authors: BlogAuthorLocales = {};
   const translations = post.translations as Record<string, Record<string, unknown>> | undefined;
   const topAuthor = parseCmsAuthor(post.author);
-  const primaryLocale = (post.locale as string) || 'en';
+  const primaryLocale = (post.locale as string) || routing.defaultLocale;
 
   if (translations && Object.keys(translations).length > 0) {
     for (const locale of Object.keys(translations)) {
@@ -55,7 +57,7 @@ function legacyAuthorColumns(authors: BlogAuthorLocales, primaryLocale: string) 
 }
 
 export async function syncBlogPostFromCms(
-  supabase: SupabaseClient,
+  supabase: SupabaseClient<Database>,
   body: BlogWebhookPayload,
 ): Promise<{ ok: true; action: 'inserted' | 'updated'; slug?: string } | { error: string; status: number; detail?: string }> {
   const post = body.post;
@@ -66,7 +68,7 @@ export async function syncBlogPostFromCms(
   const cmsId = post.id as string | undefined;
   const cmsSlug = post.slug as string | undefined;
   const coverImage = extractCoverImageUrl(post);
-  const primaryLocale = (post.locale as string) || 'en';
+  const primaryLocale = (post.locale as string) || routing.defaultLocale;
   const incomingAuthors = collectAuthorsFromPost(post);
 
   const translations = post.translations as Record<string, Record<string, unknown>> | undefined;

@@ -1,7 +1,11 @@
 import { createServerClient } from '@supabase/ssr';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
+import type { Database } from '@/lib/supabase/database';
 
-export async function createClient() {
+export type AppSupabaseClient = SupabaseClient<Database>;
+
+export async function createClient(): Promise<AppSupabaseClient | null> {
   const cookieStore = await cookies();
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,7 +18,9 @@ export async function createClient() {
     return null;
   }
 
-  return createServerClient(
+  // @supabase/ssr 0.6 puts the schema in the 3rd SupabaseClient slot. supabase-js 2.97
+  // reads that slot as a schema name, so the generic collapses every query to never.
+  return createServerClient<Database>(
     supabaseUrl,
     supabaseAnonKey,
     {
@@ -33,5 +39,5 @@ export async function createClient() {
         },
       },
     }
-  );
+  ) as unknown as AppSupabaseClient;
 }

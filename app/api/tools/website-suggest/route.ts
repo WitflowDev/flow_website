@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { routing } from '@/i18n/routing';
 import { extractJsonObject, generateLlmText, getOpenAIApiKey, type LlmPrompt } from '@/lib/openai';
 import { assertPublicToolAccess } from '@/lib/publicApiGuard';
 import { fetchPublicHtml, type PublicHtmlFetch } from '@/lib/safePublicFetch';
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid URL' }, { status: 400 });
     }
 
-    const { url, language = 'en' } = parsed.data;
+    const { url, language = routing.defaultLocale } = parsed.data;
     const fetched = await fetchPublicHtml(url, FETCH_TIMEOUT_MS);
     if (!fetched.ok) return fetchFailureResponse(fetched);
 

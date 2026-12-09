@@ -2,6 +2,9 @@ import sanitizeHtml from 'sanitize-html';
 
 const LANGUAGE_CLASS = /^language-[a-z0-9_+-]+$/i;
 
+/** CMS video embeds. Hostnames are matched exactly; other iframes are dropped. */
+const EMBED_IFRAME_HOSTS = ['www.youtube.com', 'www.youtube-nocookie.com', 'player.vimeo.com'];
+
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: [
     'h1',
@@ -43,6 +46,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     'sup',
     'span',
     'mark',
+    'iframe',
   ],
   allowedAttributes: {
     a: ['href', 'name', 'target', 'rel', 'title'],
@@ -51,6 +55,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     td: ['colspan', 'rowspan'],
     code: ['class'],
     pre: ['class'],
+    iframe: ['src', 'title', 'width', 'height', 'allow', 'allowfullscreen', 'loading', 'referrerpolicy'],
   },
   allowedClasses: {
     code: [LANGUAGE_CLASS],
@@ -59,9 +64,22 @@ const OPTIONS: sanitizeHtml.IOptions = {
   allowedSchemes: ['http', 'https', 'mailto'],
   allowedSchemesByTag: {
     img: ['http', 'https'],
+    iframe: ['https'],
   },
+  allowedIframeHostnames: EMBED_IFRAME_HOSTS,
   allowProtocolRelative: false,
   disallowedTagsMode: 'discard',
+  exclusiveFilter: (frame) => {
+    if (frame.tag !== 'iframe') return false;
+    const src = frame.attribs.src;
+    if (!src) return true;
+    try {
+      const url = new URL(src);
+      return url.protocol !== 'https:' || !EMBED_IFRAME_HOSTS.includes(url.hostname);
+    } catch {
+      return true;
+    }
+  },
   transformTags: {
     a: (_tagName, attribs) => {
       const next: sanitizeHtml.Attributes = {};
@@ -73,6 +91,18 @@ const OPTIONS: sanitizeHtml.IOptions = {
       }
       next.rel = 'noopener noreferrer nofollow';
       return { tagName: 'a', attribs: next };
+    },
+    iframe: (_tagName, attribs) => {
+      const next: sanitizeHtml.Attributes = {};
+      if (attribs.src) next.src = attribs.src;
+      if (attribs.title) next.title = attribs.title;
+      if (attribs.width) next.width = attribs.width;
+      if (attribs.height) next.height = attribs.height;
+      if (attribs.allow) next.allow = attribs.allow;
+      if (attribs.loading === 'lazy' || attribs.loading === 'eager') next.loading = attribs.loading;
+      next.allowfullscreen = 'true';
+      next.referrerpolicy = 'strict-origin-when-cross-origin';
+      return { tagName: 'iframe', attribs: next };
     },
   },
 };

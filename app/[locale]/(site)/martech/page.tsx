@@ -3,11 +3,11 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import MartechDiagnostic from '@/components/martech/MartechDiagnostic';
 import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,

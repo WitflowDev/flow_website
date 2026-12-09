@@ -51,7 +51,7 @@ function contentSecurityPolicy(): string {
 }
 
 const securityHeaders = [
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
@@ -66,6 +66,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: '/favicon.ico', destination: '/Logotipo/L_02.png' },
+      { source: '/images/og-default.jpg', destination: '/opengraph-image' },
     ];
   },
   async headers() {

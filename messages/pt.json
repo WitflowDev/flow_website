@@ -1419,5 +1419,14 @@
       "cta": "Marca uma conversa connosco para vermos como podemos pôr o teu website a fluir."
     },
     "ctaButton": "Marcar conversa"
+  },
+  "statusPages": {
+    "loading": "A carregar",
+    "notFoundTitle": "Página não encontrada",
+    "notFoundBody": "Este endereço não existe ou o conteúdo já não está disponível.",
+    "backHome": "Voltar ao início",
+    "errorTitle": "Não foi possível carregar esta página",
+    "errorBody": "Ocorreu um erro ao obter os dados. Podes tentar outra vez.",
+    "retry": "Tentar novamente"
   }
 }

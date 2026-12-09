@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { resolveLocale } from '@/i18n/routing';
 import { createClient } from '@/lib/supabase/server';
 import { sendMail, isSendGridConfigured } from '@/lib/sendgrid';
 import { getClientIp, rateLimit } from '@/lib/publicApiGuard';
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    const locale = request.headers.get('accept-language')?.split(',')[0] || 'pt';
+    const locale = resolveLocale(null, request.headers.get('accept-language'));
 
     const validatedData = contactSchema.parse(body);
 

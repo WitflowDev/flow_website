@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
+import { routing } from '@/i18n/routing';
 
-const SITE_URL = 'https://flowproductions.pt';
 const SITE_NAME = 'Flow Productions';
-const DEFAULT_OG_IMAGE = `${SITE_URL}/images/og-default.jpg`;
+const DEFAULT_SITE_URL = 'https://flowproductions.pt';
+
+const OPEN_GRAPH_LOCALES: Record<string, string> = {
+  pt: 'pt_PT',
+  en: 'en_US',
+  fr: 'fr_FR',
+};
 
 const descriptions: Record<string, string> = {
   pt: 'Flow Productions — agência criativa em Faro, Portugal. Especializados em Design, Marketing Digital, Audiovisual e Animação 2D/3D.',
@@ -21,50 +27,129 @@ interface PageMetadataOptions {
   modifiedTime?: string;
   /** Page-specific keywords (merged with base keywords). */
   keywords?: string[];
+  /** Absolute hreflang URLs. When omitted, every locale reuses `path`. */
+  languages?: Record<string, string>;
+}
+
+/** Canonical origin without a trailing slash. */
+export function getSiteUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const raw = configured && configured.length > 0 ? configured : DEFAULT_SITE_URL;
+  return raw.replace(/\/+$/, '');
+}
+
+export function getDefaultOgImageUrl(): string {
+  return `${getSiteUrl()}/opengraph-image`;
+}
+
+function openGraphLocale(locale: string): string {
+  return OPEN_GRAPH_LOCALES[locale] ?? OPEN_GRAPH_LOCALES[routing.defaultLocale];
+}
+
+function normalizedPath(path: string): string {
+  return path.replace(/^\/+|\/+$/g, '');
+}
+
+export function localeUrl(locale: string, path = ''): string {
+  const suffix = normalizedPath(path);
+  return `${getSiteUrl()}/${locale}${suffix ? `/${suffix}` : ''}`;
+}
+
+export function staticLanguageAlternates(path = ''): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const locale of routing.locales) {
+    languages[locale] = localeUrl(locale, path);
+  }
+  languages['x-default'] = localeUrl(routing.defaultLocale, path);
+  return languages;
+}
+
+function readLocalizedSlug(slugs: unknown, locale: string): string | null {
+  if (!slugs || typeof slugs !== 'object') return null;
+  const value = (slugs as Record<string, unknown>)[locale];
+  return typeof value === 'string' && value.length > 0 ? value : null;
+}
+
+/** hreflang map for a section whose slug differs by locale. Missing slugs are omitted. */
+export function localizedContentAlternates(section: string, slugs: unknown): Record<string, string> {
+  const normalizedSection = normalizedPath(section);
+  const languages: Record<string, string> = {};
+
+  for (const locale of routing.locales) {
+    const slug = readLocalizedSlug(slugs, locale);
+    if (!slug) continue;
+    languages[locale] = localeUrl(locale, `${normalizedSection}/${slug}`);
+  }
+
+  const defaultSlug = readLocalizedSlug(slugs, routing.defaultLocale);
+  if (defaultSlug) {
+    languages['x-default'] = localeUrl(routing.defaultLocale, `${normalizedSection}/${defaultSlug}`);
+  }
+
+  return languages;
+}
+
+function withXDefault(languages: Record<string, string>): Record<string, string> {
+  const next = { ...languages };
+  const defaultUrl = next[routing.defaultLocale];
+  if (!next['x-default'] && defaultUrl) {
+    next['x-default'] = defaultUrl;
+  }
+  return next;
+}
+
+function resolveLanguageAlternates(path: string, languages?: Record<string, string>): Record<string, string> {
+  if (languages && Object.keys(languages).length > 0) {
+    return withXDefault(languages);
+  }
+  return staticLanguageAlternates(path);
 }
 
 export function getPageMetadata(locale: string, options: PageMetadataOptions = {}): Metadata {
   const {
     title,
-    description = descriptions[locale] || descriptions.pt,
+    description = descriptions[locale] || descriptions[routing.defaultLocale],
     path = '',
-    image = DEFAULT_OG_IMAGE,
+    image,
     type = 'website',
     publishedTime,
     modifiedTime,
     keywords: pageKeywords,
+    languages,
   } = options;
+
+  const siteUrl = getSiteUrl();
+  const normalized = normalizedPath(path);
+  const languageAlternates = resolveLanguageAlternates(normalized, languages);
+  const canonicalUrl = languageAlternates[locale] ?? localeUrl(locale, normalized);
+  const chosenImage = image && image.length > 0 ? image : getDefaultOgImageUrl();
+  const absoluteImage = chosenImage.startsWith('http')
+    ? chosenImage
+    : `${siteUrl}${chosenImage.startsWith('/') ? '' : '/'}${chosenImage}`;
 
   const baseKeywords = ['design', 'marketing digital', 'audiovisual', 'animação', 'agência criativa', 'Faro', 'Portugal', 'flow productions'];
   const keywords = pageKeywords && pageKeywords.length > 0 ? [...pageKeywords, ...baseKeywords] : baseKeywords;
 
-  const canonicalUrl = `${SITE_URL}/${locale}${path ? `/${path}` : ''}`;
   const resolvedTitle = title
     ? { absolute: `${title} | ${SITE_NAME}` }
     : { default: SITE_NAME, template: `%s | ${SITE_NAME}` };
-  const absoluteImage = image?.startsWith('http') ? image : image ? `${SITE_URL}${image.startsWith('/') ? '' : '/'}${image}` : DEFAULT_OG_IMAGE;
 
   return {
-    metadataBase: new URL(SITE_URL),
+    metadataBase: new URL(siteUrl),
     title: resolvedTitle,
     description,
     keywords,
-    authors: [{ name: SITE_NAME, url: SITE_URL }],
+    authors: [{ name: SITE_NAME, url: siteUrl }],
     creator: SITE_NAME,
     publisher: SITE_NAME,
     formatDetection: { email: false, address: false, telephone: false },
     alternates: {
       canonical: canonicalUrl,
-      languages: {
-        'pt': `${SITE_URL}/pt${path ? `/${path}` : ''}`,
-        'en': `${SITE_URL}/en${path ? `/${path}` : ''}`,
-        'fr': `${SITE_URL}/fr${path ? `/${path}` : ''}`,
-        'x-default': `${SITE_URL}/pt${path ? `/${path}` : ''}`,
-      },
+      languages: languageAlternates,
     },
     openGraph: {
       type,
-      locale,
+      locale: openGraphLocale(locale),
       url: canonicalUrl,
       siteName: SITE_NAME,
       title: title || SITE_NAME,
@@ -109,17 +194,18 @@ export function jsonLdScript(data: unknown): string {
 // ─── JSON-LD Structured Data Helpers ─────────────────────────────────────────
 
 export function organizationJsonLd() {
+  const siteUrl = getSiteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': ['Organization', 'LocalBusiness'],
-    '@id': `${SITE_URL}/#organization`,
+    '@id': `${siteUrl}/#organization`,
     name: SITE_NAME,
-    url: SITE_URL,
+    url: siteUrl,
     logo: {
       '@type': 'ImageObject',
-      url: `${SITE_URL}/images/logo.png`,
+      url: `${siteUrl}/images/logo.png`,
     },
-    image: DEFAULT_OG_IMAGE,
+    image: getDefaultOgImageUrl(),
     description: descriptions.pt,
     address: {
       '@type': 'PostalAddress',
@@ -148,20 +234,16 @@ export function organizationJsonLd() {
 }
 
 export function websiteJsonLd() {
+  const siteUrl = getSiteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    '@id': `${siteUrl}/#website`,
     name: SITE_NAME,
-    url: SITE_URL,
+    url: siteUrl,
     description: descriptions.pt,
-    publisher: { '@id': `${SITE_URL}/#organization` },
+    publisher: { '@id': `${siteUrl}/#organization` },
     inLanguage: ['pt-PT', 'en', 'fr'],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/pt/projetos?q={search_term_string}` },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -187,9 +269,10 @@ export function articleJsonLd(opts: {
   dateModified?: string;
   authorName?: string;
 }) {
+  const siteUrl = getSiteUrl();
   const author = opts.authorName
     ? { '@type': 'Person' as const, name: opts.authorName }
-    : { '@type': 'Organization' as const, name: SITE_NAME, url: SITE_URL };
+    : { '@type': 'Organization' as const, name: SITE_NAME, url: siteUrl };
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -203,10 +286,10 @@ export function articleJsonLd(opts: {
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      url: SITE_URL,
-      logo: { '@type': 'ImageObject', url: `${SITE_URL}/images/logo.png` },
+      url: siteUrl,
+      logo: { '@type': 'ImageObject', url: `${siteUrl}/images/logo.png` },
     },
-    isPartOf: { '@id': `${SITE_URL}/#website` },
+    isPartOf: { '@id': `${siteUrl}/#website` },
   };
 }
 
@@ -216,6 +299,7 @@ export function serviceJsonLd(opts: {
   url: string;
   serviceType: string;
 }) {
+  const siteUrl = getSiteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -223,7 +307,7 @@ export function serviceJsonLd(opts: {
     description: opts.description,
     url: opts.url,
     serviceType: opts.serviceType,
-    provider: { '@id': `${SITE_URL}/#organization` },
+    provider: { '@id': `${siteUrl}/#organization` },
     areaServed: { '@type': 'Country', name: 'Portugal' },
   };
 }
@@ -251,6 +335,7 @@ export function creativeWorkJsonLd(opts: {
   dateCreated?: string;
   client?: string;
 }) {
+  const siteUrl = getSiteUrl();
   return {
     '@context': 'https://schema.org',
     '@type': 'CreativeWork',
@@ -259,7 +344,7 @@ export function creativeWorkJsonLd(opts: {
     url: opts.url,
     ...(opts.image ? { image: opts.image } : {}),
     ...(opts.dateCreated ? { dateCreated: opts.dateCreated } : {}),
-    creator: { '@id': `${SITE_URL}/#organization` },
+    creator: { '@id': `${siteUrl}/#organization` },
     ...(opts.client ? { funder: { '@type': 'Organization', name: opts.client } } : {}),
   };
 }

@@ -1,7 +1,20 @@
 import { MetadataRoute } from 'next';
+import { getSiteUrl } from '@/lib/seo';
+
+const AI_CRAWLERS = [
+  'GPTBot',
+  'ChatGPT-User',
+  'Google-Extended',
+  'PerplexityBot',
+  'ClaudeBot',
+  'Amazonbot',
+  'anthropic-ai',
+  'cohere-ai',
+  'CCBot',
+] as const;
 
 export default function robots(): MetadataRoute.Robots {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+  const siteUrl = getSiteUrl();
 
   return {
     rules: [
@@ -10,16 +23,11 @@ export default function robots(): MetadataRoute.Robots {
         allow: '/',
         disallow: ['/api/'],
       },
-      // Allow major AI/LLM crawlers explicitly (GEO)
-      { userAgent: 'GPTBot', allow: '/' },
-      { userAgent: 'ChatGPT-User', allow: '/' },
-      { userAgent: 'Google-Extended', allow: '/' },
-      { userAgent: 'PerplexityBot', allow: '/' },
-      { userAgent: 'ClaudeBot', allow: '/' },
-      { userAgent: 'Amazonbot', allow: '/' },
-      { userAgent: 'anthropic-ai', allow: '/' },
-      { userAgent: 'cohere-ai', allow: '/' },
-      { userAgent: 'CCBot', allow: '/' },
+      ...AI_CRAWLERS.map((userAgent) => ({
+        userAgent,
+        allow: '/',
+        disallow: ['/api/'],
+      })),
     ],
     sitemap: `${siteUrl}/sitemap.xml`,
   };

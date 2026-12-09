@@ -1,5 +1,6 @@
 import { getRequestConfig } from 'next-intl/server';
-import { routing } from '@/i18n/routing';
+import type { AbstractIntlMessages } from 'next-intl';
+import { isAppLocale, routing } from '@/i18n/routing';
 import { servicePagesByLocale } from '@/lib/servicePagesMessages';
 
 // Import all locale files explicitly for edge runtime compatibility
@@ -13,16 +14,16 @@ const messages = {
   fr: { ...fr, servicePages: servicePagesByLocale.fr },
 };
 
-export default getRequestConfig(async ({ requestLocale }) => {
-  let locale = await requestLocale;
+function toIntlMessages(value: object): AbstractIntlMessages {
+  return value as AbstractIntlMessages;
+}
 
-  if (!locale || !routing.locales.includes(locale as any)) {
-    locale = routing.defaultLocale;
-  }
+export default getRequestConfig(async ({ requestLocale }) => {
+  const requested = await requestLocale;
+  const locale = isAppLocale(requested) ? requested : routing.defaultLocale;
 
   return {
     locale,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    messages: messages[locale as keyof typeof messages] as any,
+    messages: toIntlMessages(messages[locale]),
   };
 });

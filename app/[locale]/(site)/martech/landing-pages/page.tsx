@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript } from '@/lib/seo';
+import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import MartechFaqSection from '@/components/martech/MartechFaqSection';
 import MartechServiceHero from '@/components/martech/MartechServiceHero';
 import MartechSection from '@/components/martech/MartechSection';
@@ -10,7 +10,7 @@ import MartechDiagnosticCta from '@/components/martech/MartechDiagnosticCta';
 import LandingPageAndAiOfferPlanner from '@/components/martech/LandingPageAndAiOfferPlanner';
 import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://flowproductions.pt';
+const SITE_URL = getSiteUrl();
 
 export async function generateMetadata({
   params,
