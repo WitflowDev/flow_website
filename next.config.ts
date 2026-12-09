@@ -41,7 +41,7 @@ function contentSecurityPolicy(): string {
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(' ')}`,
     "media-src 'self' blob: https://*.supabase.co",
-    "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://sga.flowproductions.pt",
+    "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://sga.flowproductions.pt",
     "worker-src 'self' blob:",
     "manifest-src 'self'",
     "form-action 'self'",
