@@ -2,7 +2,8 @@
 -- Every folder matches a project that is already published, so this file
 -- does not insert new rows. It adds gallery_images and sets a card cover
 -- only when the new file works as a thumbnail.
--- Vertical boards keep the previous featured_image_path.
+-- Vertical boards stay in gallery_images.
+-- Jardim Aurora, Pizza Lab and Rocket Booster use tumb.webp as the card cover.
 -- Witfy and Dom José keep their video covers.
 -- Safe to run more than once. It does not change gallery.video_url.
 
@@ -21,6 +22,7 @@ WHERE slug->>'pt' = '100lixo';
 
 UPDATE projects
 SET
+  featured_image_path = '/images/projects/jardim-aurora/tumb.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/jardim-aurora/prancha.webp","width":630,"height":1235,"layout":"frame","alt":{"pt":"Prancha do Coletivo Aurora com cartazes, publicações, cartões, placas das salas e a paleta de cores.","en":"Coletivo Aurora board with posters, social posts, cards, room signs and the colour palette.","fr":"Planche du Coletivo Aurora avec affiches, publications, cartes, panneaux des salles et la palette de couleurs."}}
   ]$gallery$::jsonb,
@@ -46,6 +48,7 @@ WHERE slug->>'pt' = 'nature-soul-food';
 
 UPDATE projects
 SET
+  featured_image_path = '/images/projects/pizza-lab/tumb.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/pizza-lab/prancha.webp","width":630,"height":931,"layout":"frame","alt":{"pt":"Prancha Pizza Lab com a fachada, os ecrãs de menus e fotografias de pratos.","en":"Pizza Lab board with the shopfront, menu screens and dish photos.","fr":"Planche Pizza Lab avec la devanture, les écrans de menus et des photos de plats."}}
   ]$gallery$::jsonb,
@@ -54,6 +57,7 @@ WHERE slug->>'pt' = 'pizza-lab';
 
 UPDATE projects
 SET
+  featured_image_path = '/images/projects/rocket-booster/tumb.webp',
   gallery_images = $gallery$[
     {"src":"/images/projects/rocket-booster/prancha.webp","width":631,"height":775,"layout":"frame","alt":{"pt":"Prancha Rocket Booster Tourism Edition com o logótipo em R, a paleta azul e aplicações em roll-up e cartaz.","en":"Rocket Booster Tourism Edition board with the R logo, the blue palette, a roll-up and a poster.","fr":"Planche Rocket Booster Tourism Edition avec le logotype en R, la palette bleue, un roll-up et une affiche."}}
   ]$gallery$::jsonb,

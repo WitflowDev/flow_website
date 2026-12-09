@@ -12,8 +12,8 @@ export const designCarouselProjects: CarouselProject[] = [
   { slug: 'albufeira-digital-nomads', title: 'Albufeira Digital Nomads', img: '/images/projects/design-carousel/albufeira-dn-carousel.png' },
   { slug: 'urlegfix', title: 'URLEGFIX', img: '/images/projects/urlegfix/logotipo.webp' },
   { slug: 'cesarius', title: 'Cesarius', img: '/images/projects/cesarius.jpg' },
-  { slug: 'jardim-aurora', title: 'Jardim Aurora', img: '/images/projects/jardim-aurora/prancha.webp' },
+  { slug: 'jardim-aurora', title: 'Jardim Aurora', img: '/images/projects/jardim-aurora/tumb.webp' },
   { slug: 'nature-soul-food', title: 'Nature Soul Food', img: '/images/projects/nature-soul-food/prancha.webp' },
-  { slug: 'rocket-booster', title: 'Rocket Booster', img: '/images/projects/rocket-booster/prancha.webp' },
-  { slug: 'pizza-lab', title: 'Pizza Lab', img: '/images/projects/pizza-lab/prancha.webp' },
+  { slug: 'rocket-booster', title: 'Rocket Booster', img: '/images/projects/rocket-booster/tumb.webp' },
+  { slug: 'pizza-lab', title: 'Pizza Lab', img: '/images/projects/pizza-lab/tumb.webp' },
 ];
