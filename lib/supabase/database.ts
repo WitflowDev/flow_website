@@ -18,6 +18,14 @@ export type ProjectGallery = {
   video_url?: string | null;
 };
 
+export type ProjectGalleryImage = {
+  src: string;
+  width: number;
+  height: number;
+  layout: 'frame' | 'photo';
+  alt: LocalizedText;
+};
+
 export type BlogAuthorJson = {
   [locale: string]: {
     name?: string | null;
@@ -133,6 +141,7 @@ export type Database = {
         published_at: string | null;
         featured_image_path: string | null;
         gallery: ProjectGallery | null;
+        gallery_images: ProjectGalleryImage[] | null;
         is_featured: boolean | null;
         display_order: number | null;
         status: 'draft' | 'published';

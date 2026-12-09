@@ -19,7 +19,9 @@ import {
   projectDetailHref,
   resolveProjectNavigationCategory,
 } from '@/lib/projectCategoryNavigation';
+import ProjectVisuals from '@/components/projects/ProjectVisuals';
 import Breadcrumb from '@/components/ui/Breadcrumb';
+import { galleryAlt, readProjectGalleryImages } from '@/lib/projectGallery';
 
 const SITE_URL = getSiteUrl();
 
@@ -193,6 +195,13 @@ export default async function ProjectDetailPage({
       : '';
   const yearValue = yearLabel || publishedYear;
   const proof = content.trim() && content.trim() !== summary.trim() ? parseProjectProof(content) : null;
+  const galleryImages = readProjectGalleryImages(project.gallery_images).map((image) => ({
+    src: image.src,
+    width: image.width,
+    height: image.height,
+    layout: image.layout,
+    alt: galleryAlt(image, locale),
+  }));
 
   return (
     <div className="bg-white min-h-screen">
@@ -266,7 +275,13 @@ export default async function ProjectDetailPage({
           ) : null}
           {proof?.mode === 'plain' ? <ProofParagraphs paragraphs={proof.paragraphs} /> : null}
 
-          {project.featured_image_path ? (
+          {galleryImages.length > 0 ? (
+            <ProjectVisuals
+              images={galleryImages}
+              galleryLabel={t('gallery')}
+              closeLabel={t('closeGallery')}
+            />
+          ) : project.featured_image_path ? (
             <div className="relative aspect-[4/3] w-full overflow-hidden">
               <Image
                 src={project.featured_image_path}

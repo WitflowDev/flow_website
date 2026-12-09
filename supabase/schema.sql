@@ -82,6 +82,7 @@ CREATE TABLE projects (
   published_at timestamptz,
   featured_image_path text,
   gallery jsonb,
+  gallery_images jsonb,
   is_featured bool DEFAULT false,
   display_order int,
   status text DEFAULT 'draft' CHECK (status IN ('draft', 'published')),
