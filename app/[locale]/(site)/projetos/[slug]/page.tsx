@@ -8,7 +8,7 @@ import { throwSupabaseError } from '@/lib/supabase/errors';
 import { Link } from '@/i18n/routing';
 import { getPageMetadata, creativeWorkJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, localizedContentAlternates, videoObjectJsonLd, youtubeVideoId } from '@/lib/seo';
 import { appliedServicesForProject } from '@/lib/internalLinks';
-import { ServiceLinks } from '@/components/sections/RelatedWork';
+import { parseProjectProof } from '@/lib/projectProof';
 import { formatBoldHtml } from '@/lib/formatBoldHtml';
 import { normalizeProjectYear, yearFromPublishedAt } from '@/lib/projectYear';
 import {
@@ -85,6 +85,20 @@ function schemaDate(value: string | null | undefined): string | undefined {
   return date.toISOString().slice(0, 10);
 }
 
+function ProofParagraphs({ paragraphs }: { paragraphs: string[] }) {
+  return (
+    <div className="space-y-4">
+      {paragraphs.map((paragraph, index) => (
+        <p
+          key={index}
+          className="text-base leading-relaxed text-gray-700"
+          dangerouslySetInnerHTML={{ __html: formatBoldHtml(paragraph) }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function plainText(value: string): string {
   return value.replace(/<[^>]+>/g, ' ').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 }
@@ -108,7 +122,6 @@ export default async function ProjectDetailPage({
   const { categoria } = await searchParams;
   const t = await getTranslations({ locale, namespace: 'projectDetail' });
   const tNav = await getTranslations({ locale, namespace: 'nav' });
-  const tAuthority = await getTranslations({ locale, namespace: 'authority' });
   const project = await getPublishedProject(locale, slug);
   if (!project) notFound();
   const supabase = requireAnonClient('[projetos/slug]');
@@ -173,14 +186,20 @@ export default async function ProjectDetailPage({
       })
     : null;
   const appliedServices = appliedServicesForProject(locale, navigationCategory, tagKeys);
+  const sectorValue = tags.length > 0
+    ? tags.map((tag) => tag.label?.[locale] || tag.label?.pt || tag.key).join(', ')
+    : navigationCategory
+      ? categoryLabel
+      : '';
+  const yearValue = yearLabel || publishedYear;
+  const proof = content.trim() && content.trim() !== summary.trim() ? parseProjectProof(content) : null;
 
   return (
     <div className="bg-white min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([creativeWorkSchema, breadcrumbSchema, ...(videoSchema ? [videoSchema] : [])]) }} />
 
-      {/* Header: title centered over image area, then two-column — meta left, image right */}
-      <section className="pt-24 md:pt-32 pb-0 px-4 bg-white">
-        <div className="max-w-5xl mx-auto">
+      <section className="bg-white px-4 pb-10 pt-24 md:pt-32">
+        <div className="mx-auto max-w-5xl">
           <Breadcrumb
             items={[
               { name: tNav('home'), href: '/' },
@@ -188,97 +207,91 @@ export default async function ProjectDetailPage({
               { name: title, href: projectHref },
             ]}
           />
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12 items-start">
-            {/* Title: centered over the 2-col image area on desktop */}
-            <h1 className="text-4xl sm:text-5xl font-bold text-black leading-tight text-center mb-8 md:mb-12 md:col-start-2 md:col-span-2">
-              {title}
-            </h1>
-            {/* Left: meta */}
-            <div className="md:col-span-1">
-              {/* Meta */}
-              <div className="space-y-3">
-                {project.client_name && (
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-sm font-bold text-black w-20">{t('client')}</span>
-                    <span className="text-sm text-gray-500">{project.client_name}</span>
-                  </div>
-                )}
-                {yearLabel && (
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-sm font-bold text-black w-20">{t('year')}</span>
-                    <span className="text-sm text-gray-500">{yearLabel}</span>
-                  </div>
-                )}
-                {!yearLabel && publishedYear && (
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-sm font-bold text-black w-20">{t('year')}</span>
-                    <span className="text-sm text-gray-500">{publishedYear}</span>
-                  </div>
-                )}
-                {tags.length > 0 && (
-                  <div className="flex items-baseline gap-4">
-                    <span className="text-sm font-bold text-black w-20">{t('category')}</span>
-                    <span className="text-sm text-gray-500">
-                      {tags.map(tag => tag.label?.[locale] || tag.label?.['pt'] || tag.key).join(', ')}
-                    </span>
-                  </div>
-                )}
+          <h1 className="mb-8 text-4xl font-bold leading-tight text-black sm:text-5xl">{title}</h1>
+          <dl className="mb-8 grid gap-4 sm:grid-cols-3">
+            {project.client_name ? (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('client')}</dt>
+                <dd className="mt-1 text-base text-black">{project.client_name}</dd>
               </div>
+            ) : null}
+            {sectorValue ? (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('sector')}</dt>
+                <dd className="mt-1 text-base text-black">{sectorValue}</dd>
+              </div>
+            ) : null}
+            {yearValue ? (
+              <div>
+                <dt className="text-xs font-bold uppercase tracking-wide text-gray-500">{t('year')}</dt>
+                <dd className="mt-1 text-base text-black">{yearValue}</dd>
+              </div>
+            ) : null}
+          </dl>
+          {appliedServices.length > 0 ? (
+            <div className="mb-8">
+              <h2 className="text-sm font-bold uppercase tracking-wide text-gray-500">{t('services')}</h2>
+              <ul className="mt-3 flex flex-col gap-2">
+                {appliedServices.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="font-medium text-[#5b54a0] hover:underline">
+                      {link.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-
-            {/* Right: featured image + video + description stacked */}
-            <div className="flex flex-col gap-4 md:col-span-2">
-              {project.featured_image_path && (
-                <div className="overflow-hidden relative w-full aspect-[4/3]">
-                  <Image
-                    src={project.featured_image_path}
-                    alt={title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 66vw"
-                    className="object-cover"
-                    priority
-                  />
-                </div>
-              )}
-
-              {(summary || content) && (
-                <div className="space-y-4">
-                  {summary ? (
-                    <p className="text-base leading-relaxed text-gray-700">{summary}</p>
-                  ) : null}
-                  {content && content.trim() !== summary.trim() ? (
-                    <div className="space-y-4">
-                      {content.split('\n\n').map((paragraph: string, index: number) => (
-                        <p
-                          key={index}
-                          className="text-sm leading-relaxed text-gray-600"
-                          dangerouslySetInnerHTML={{ __html: formatBoldHtml(paragraph) }}
-                        />
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              )}
-
-              {embedUrl && (
-                <div className="relative w-full aspect-video overflow-hidden">
-                  <iframe
-                    src={embedUrl}
-                    title={title}
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    className="absolute inset-0 w-full h-full"
-                  />
-                </div>
-              )}
+          ) : null}
+          {summary ? (
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wide text-gray-500">{t('summary')}</h2>
+              <p className="mt-3 text-lg leading-relaxed text-gray-700">{summary}</p>
             </div>
-          </div>
+          ) : null}
         </div>
       </section>
 
-      <div className="max-w-5xl mx-auto px-4 pb-4">
-        <ServiceLinks title={tAuthority('appliedTitle')} links={appliedServices} />
-      </div>
+      <section className="bg-white px-4 pb-16">
+        <div className="mx-auto flex max-w-5xl flex-col gap-8">
+          {proof?.mode === 'sections' ? (
+            <div className="space-y-8">
+              {proof.intro.length > 0 ? <ProofParagraphs paragraphs={proof.intro} /> : null}
+              {proof.blocks.map((block) => (
+                <article key={block.heading} className="border-l-4 border-[#5b54a0] pl-6">
+                  <h2 className="mb-3 text-2xl font-bold text-black">{block.heading}</h2>
+                  <ProofParagraphs paragraphs={block.paragraphs} />
+                </article>
+              ))}
+            </div>
+          ) : null}
+          {proof?.mode === 'plain' ? <ProofParagraphs paragraphs={proof.paragraphs} /> : null}
+
+          {project.featured_image_path ? (
+            <div className="relative aspect-[4/3] w-full overflow-hidden">
+              <Image
+                src={project.featured_image_path}
+                alt={title}
+                fill
+                sizes="(max-width: 768px) 100vw, 66vw"
+                className="object-cover"
+                priority
+              />
+            </div>
+          ) : null}
+
+          {embedUrl ? (
+            <div className="relative aspect-video w-full overflow-hidden">
+              <iframe
+                src={embedUrl}
+                title={title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full"
+              />
+            </div>
+          ) : null}
+        </div>
+      </section>
 
       {/* Prev / Next navigation within same category */}
       {(prevProject || nextProject) && (

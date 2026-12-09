@@ -1,7 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { AnimateIn } from '@/components/ui/AnimateIn';
 import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import MartechServiceHero from '@/components/martech/MartechServiceHero';
 import MartechSection from '@/components/martech/MartechSection';
@@ -84,11 +83,6 @@ export default async function ServiceDetailPage({
     serviceType: page.hero.title,
   });
 
-  const whatIsItems = page.whatIs.items;
-  const forWhoItems = page.forWho.items;
-  const deliversItems = page.delivers.items;
-  const improvementsItems = page.improvements.items;
-
   return (
     <div className="bg-white min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
@@ -99,33 +93,25 @@ export default async function ServiceDetailPage({
         label={page.hero.label}
         title={page.hero.title}
         subtitle={page.hero.subtitle}
-        intro={page.intro.text}
       />
 
       <MartechSection variant="muted">
-        <AnimateIn>
-          <h2 className="text-2xl md:text-3xl font-bold mb-8">{page.whatIs.title}</h2>
-          <div className="space-y-6">
-            {whatIsItems.map((item, i) => (
-              <div key={i} className="border-l-4 border-[#5b54a0] pl-6 py-1">
-                <p className="font-bold text-lg mb-1">{item.term}</p>
-                <p className="text-gray-700">{item.description}</p>
-              </div>
-            ))}
-          </div>
-        </AnimateIn>
+        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{page.definitionTitle}</h2>
+        <p className="text-lg leading-relaxed text-gray-700">{page.definition}</p>
       </MartechSection>
 
       <MartechSection variant="default">
-        <AnimateIn>
-          <MartechContentList
-            title={page.forWho.title}
-            subtitle={page.forWho.subtitle}
-            items={forWhoItems}
-            icon="check"
-            className="mb-10"
-          />
-        </AnimateIn>
+        <MartechContentList title={page.deliverablesTitle} items={page.deliverables} icon="arrow" />
+      </MartechSection>
+
+      <MartechSection variant="muted">
+        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">{page.whenToChooseTitle}</h2>
+        <p className="text-lg leading-relaxed text-gray-700">{page.whenToChoose}</p>
+        <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-12 mb-4">{page.timelineTitle}</h2>
+        <p className="text-lg leading-relaxed text-gray-700">{page.timeline}</p>
+      </MartechSection>
+
+      <MartechSection variant="default">
         <MartechDiagnosticCta
           title={page.diagnostic.title}
           description={page.diagnostic.description}
@@ -138,22 +124,6 @@ export default async function ServiceDetailPage({
             </ScrollToDiagnostic>
           }
         />
-      </MartechSection>
-
-      <MartechSection variant="muted">
-        <div className="flex flex-col gap-12">
-          <AnimateIn>
-            <MartechContentList title={page.delivers.title} items={deliversItems} icon="arrow" />
-          </AnimateIn>
-          <AnimateIn delay={0.1}>
-            <MartechContentList
-              title={page.improvements.title}
-              items={improvementsItems}
-              icon="check"
-              iconClassName="text-green-600"
-            />
-          </AnimateIn>
-        </div>
       </MartechSection>
 
       <MartechFaqSection faqs={page.schemaFaqs} sectionTitle={page.faqSectionTitle} />
