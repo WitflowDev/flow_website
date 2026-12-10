@@ -13,7 +13,7 @@ export const designCarouselProjects: CarouselProject[] = [
   { slug: 'urlegfix', title: 'URLEGFIX', img: '/images/projects/urlegfix/logotipo.webp' },
   { slug: 'cesarius', title: 'Cesarius', img: '/images/projects/cesarius.jpg' },
   { slug: 'jardim-aurora', title: 'Jardim Aurora', img: '/images/projects/jardim-aurora/tumb.webp' },
-  { slug: 'nature-soul-food', title: 'Nature Soul Food', img: '/images/projects/nature-soul-food/prancha.webp' },
+  { slug: 'nature-soul-food', title: 'Nature Soul Food', img: '/images/projects/nature-soul-food/tumb.webp' },
   { slug: 'rocket-booster', title: 'Rocket Booster', img: '/images/projects/rocket-booster/tumb.webp' },
   { slug: 'pizza-lab', title: 'Pizza Lab', img: '/images/projects/pizza-lab/tumb.webp' },
 ];
