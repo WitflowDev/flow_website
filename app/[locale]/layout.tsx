@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { isAppLocale, routing } from '@/i18n/routing';
 import { Poppins } from 'next/font/google';
 import type { Metadata, Viewport } from 'next';
-import { getSEOConfig, organizationJsonLd, websiteJsonLd, jsonLdGraph, jsonLdScript } from '@/lib/seo';
+import { getLocaleShellMetadata, organizationJsonLd, websiteJsonLd, jsonLdGraph, jsonLdScript } from '@/lib/seo';
 import { Analytics } from '@vercel/analytics/next';
 import MotionProvider from '@/components/ui/MotionProvider';
 import '../globals.css';
@@ -42,7 +42,7 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  return getSEOConfig(locale);
+  return getLocaleShellMetadata(locale);
 }
 
 export default async function LocaleLayout({

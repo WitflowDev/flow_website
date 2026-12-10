@@ -1,6 +1,6 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 const DESKTOP_QUERY = '(min-width: 768px)';
 
@@ -25,19 +25,39 @@ type DesktopHeroVideoProps = {
 
 export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps) {
   const isDesktop = useSyncExternalStore(subscribeToDesktop, desktopSnapshot, serverSnapshot);
+  const [loadVideo, setLoadVideo] = useState(false);
+
+  useEffect(() => {
+    if (!isDesktop) return;
+
+    const enable = () => setLoadVideo(true);
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(enable, { timeout: 2000 });
+      return () => window.cancelIdleCallback(id);
+    }
+
+    const timeoutId = window.setTimeout(enable, 1500);
+    return () => window.clearTimeout(timeoutId);
+  }, [isDesktop]);
 
   return (
     <section className="hidden md:block relative w-full overflow-hidden bg-gray-900">
       <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element -- poster URL must match the video poster so the LCP frame is not rewritten */}
-        <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        {isDesktop ? (
+        {/* eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the LCP frame is not rewritten */}
+        <img
+          src={poster}
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {isDesktop && loadVideo ? (
           <video
             autoPlay
             loop
             muted
             playsInline
-            preload="metadata"
+            preload="auto"
             poster={poster}
             className="absolute inset-0 h-full w-full object-cover"
           >

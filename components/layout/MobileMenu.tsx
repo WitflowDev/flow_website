@@ -35,7 +35,7 @@ export default function MobileMenu({
   };
 
   const linkClass = (href: string) =>
-    `block text-lg font-medium transition-colors py-2 ${
+    `flex items-center min-h-11 text-lg font-medium transition-colors ${
       isActive(href) ? 'text-white' : 'text-gray-400 hover:text-gray-200'
     }`;
 
@@ -81,12 +81,13 @@ export default function MobileMenu({
       >
         {/* Top: Logo + Language + Close */}
         <div className="flex items-center justify-between gap-4 p-6 border-b border-gray-800">
-          <Link href="/" onClick={onClose} className="flex-shrink-0">
+          <Link href="/" onClick={onClose} className="inline-flex items-center min-h-11 flex-shrink-0" aria-label="Flow Productions">
             <Image
               src="/Logotipo/Logo Preto-01.png"
-              alt="Flow Productions"
+              alt=""
               width={140}
               height={36}
+              sizes="140px"
               className="h-9 w-auto invert"
             />
           </Link>
@@ -96,7 +97,7 @@ export default function MobileMenu({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-2 text-white text-sm font-medium hover:text-gray-300 transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 text-white text-sm font-medium hover:text-gray-300 transition-colors"
             aria-label={t('close')}
           >
             <span>{t('close')}</span>
@@ -132,7 +133,7 @@ export default function MobileMenu({
               <button
                 type="button"
                 onClick={() => setMartechOpen((o) => !o)}
-                className="p-1 -m-1 text-gray-400 hover:text-gray-200 transition-colors shrink-0"
+                className="inline-flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-200 transition-colors shrink-0"
                 aria-expanded={martechOpen}
                 aria-label={martechOpen ? t('closeSubmenu') : t('openSubmenu')}
               >
@@ -153,7 +154,7 @@ export default function MobileMenu({
                     key={service.key}
                     href={`/martech/${service.key}`}
                     onClick={onClose}
-                    className="block py-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
+                    className="flex items-center min-h-11 text-sm text-gray-400 hover:text-gray-200 transition-colors"
                   >
                     {tMartech(service.labelKey)}
                   </Link>
@@ -174,7 +175,7 @@ export default function MobileMenu({
               <button
                 type="button"
                 onClick={() => setProjectsOpen((o) => !o)}
-                className="p-1 -m-1 text-gray-400 hover:text-gray-200 transition-colors shrink-0"
+                className="inline-flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-200 transition-colors shrink-0"
                 aria-expanded={projectsOpen}
                 aria-label={projectsOpen ? t('closeSubmenu') : t('openSubmenu')}
               >
@@ -195,7 +196,7 @@ export default function MobileMenu({
                     key={cat.key}
                     href={`/${cat.key}`}
                     onClick={onClose}
-                    className="block py-2 text-sm text-gray-400 hover:text-gray-200 transition-colors"
+                    className="flex items-center min-h-11 text-sm text-gray-400 hover:text-gray-200 transition-colors"
                   >
                     {tCat(cat.labelKey)}
                   </Link>

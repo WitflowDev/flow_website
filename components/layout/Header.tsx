@@ -19,12 +19,13 @@ export default function Header({ locale }: { locale: string }) {
           <div className="max-w-7xl mx-auto">
             <div className="flex items-center justify-between h-20 min-w-0 gap-3">
             {/* Logo */}
-            <Link href="/" className="min-w-0 shrink">
+            <Link href="/" className="inline-flex items-center min-h-11 min-w-0 shrink" aria-label="Flow Productions">
               <Image
                 src="/Logotipo/Logo Preto-01.png"
-                alt="Flow Productions"
+                alt=""
                 width={160}
                 height={40}
+                sizes="160px"
                 className="h-10 w-auto max-w-[42vw] sm:max-w-none"
               />
             </Link>
@@ -35,7 +36,7 @@ export default function Header({ locale }: { locale: string }) {
             <LocaleSwitcher locale={locale} />
             <Link
               href="/contactos"
-              className="px-6 py-2 border-2 border-black rounded-full text-sm font-medium hover:bg-black hover:text-white transition-colors"
+              className="inline-flex items-center min-h-11 px-6 border-2 border-black rounded-full text-sm font-medium hover:bg-black hover:text-white transition-colors"
             >
               Flow With Us
             </Link>
@@ -46,7 +47,7 @@ export default function Header({ locale }: { locale: string }) {
               <LocaleSwitcher locale={locale} />
               <button
                 type="button"
-                className="p-2"
+                className="inline-flex h-11 w-11 items-center justify-center"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 aria-label={mobileMenuOpen ? t('closeMenu') : t('openMenu')}
                 aria-expanded={mobileMenuOpen}
