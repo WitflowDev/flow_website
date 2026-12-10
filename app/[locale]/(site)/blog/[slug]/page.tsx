@@ -14,7 +14,7 @@ import { teamMemberSlugForAuthor } from '@/app/[locale]/(site)/team/[slug]/page'
 import { relatedServicesForArticle } from '@/lib/internalLinks';
 import { ServiceLinks } from '@/components/sections/RelatedWork';
 import { resolveBlogAuthor } from '@/lib/blogAuthor';
-import { blogCoverImageClass, resolveBlogCoverImage } from '@/lib/blogCoverImage';
+import { blogCoverImageClass, blogCoverObjectPosition, resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
 const SITE_URL = getSiteUrl();
@@ -241,6 +241,7 @@ export default async function BlogPostPage({
             fill
             sizes="100vw"
             className={blogCoverImageClass(coverImage)}
+            style={{ objectPosition: blogCoverObjectPosition(coverImage) }}
           />
         </div>
       )}
@@ -263,6 +264,7 @@ export default async function BlogPostPage({
               fill
               sizes="100vw"
               className={blogCoverImageClass(coverImage)}
+              style={{ objectPosition: blogCoverObjectPosition(coverImage) }}
               priority
             />
           </div>
@@ -376,6 +378,7 @@ export default async function BlogPostPage({
                           fill
                           sizes="(max-width: 640px) 100vw, 50vw"
                           className={blogCoverImageClass(p.coverImage, 'group-hover:scale-105 transition-transform duration-500')}
+                          style={{ objectPosition: blogCoverObjectPosition(p.coverImage) }}
                         />
                       )}
                     </div>
@@ -393,6 +396,7 @@ export default async function BlogPostPage({
                           fill
                           sizes="(max-width: 640px) 100vw, 50vw"
                           className={blogCoverImageClass(p.coverImage)}
+                          style={{ objectPosition: blogCoverObjectPosition(p.coverImage) }}
                         />
                       )}
                     </div>
