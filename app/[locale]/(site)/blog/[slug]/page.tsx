@@ -5,7 +5,9 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Link, routing } from '@/i18n/routing';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
-import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates, personId } from '@/lib/seo';
+import { getPageMetadata, articleJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, getDefaultOgImageUrl, localizedContentAlternates, personId, youtubeVideoId } from '@/lib/seo';
+import { getGoogleDriveFileId, getGoogleDrivePreviewUrl } from '@/lib/googleDrive';
+import type { LocalizedText } from '@/lib/supabase/database';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { marked } from 'marked';
@@ -22,7 +24,12 @@ const SITE_URL = getSiteUrl();
 export const revalidate = 300;
 
 const BLOG_POST_SELECT =
-  'id, title, excerpt, content, featured_image_path, cms_id, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug, seo_title, meta_description' as const;
+  'id, title, excerpt, content, featured_image_path, cms_id, media_type, video_url, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug, seo_title, meta_description' as const;
+
+const blogImageFrameClass =
+  'relative aspect-video w-full overflow-hidden bg-gray-200 md:aspect-auto md:h-[clamp(240px,46svh,440px)]';
+const blogVideoFrameClass =
+  'relative mx-auto aspect-video w-full overflow-hidden bg-black md:h-[clamp(240px,46svh,440px)] md:w-auto md:max-w-full';
 
 function localeBlogRedirectPath(
   locale: string,
@@ -160,6 +167,106 @@ function formatDate(dateStr: string, locale: string): string {
   );
 }
 
+function labelText(label: LocalizedText | null | undefined, locale: string): string | null {
+  if (!label) return null;
+  return label[locale] || label.pt || null;
+}
+
+async function loadBlogTagLabels(
+  supabase: NonNullable<ReturnType<typeof createAnonClient>>,
+  postId: string,
+  locale: string,
+): Promise<string[]> {
+  const { data, error } = await supabase
+    .from('blog_post_tags')
+    .select('blog_tags ( label )')
+    .eq('post_id', postId);
+
+  if (error || !data) {
+    if (error) console.error('[blog/slug] failed to load tags', error.code);
+    return [];
+  }
+
+  return data.flatMap((row) => {
+    const tags = row.blog_tags;
+    const label = Array.isArray(tags) ? tags[0]?.label : tags?.label;
+    const text = labelText(label, locale);
+    return text ? [text] : [];
+  });
+}
+
+function BlogFeaturedMedia({
+  title,
+  coverImage,
+  mediaType,
+  videoUrl,
+}: {
+  title: string;
+  coverImage: string | null;
+  mediaType: string | null;
+  videoUrl: string | null;
+}) {
+  const showVideo = mediaType === 'video' && Boolean(videoUrl);
+  if (!showVideo && !coverImage) return null;
+
+  if (showVideo && videoUrl) {
+    const youtubeId = youtubeVideoId(videoUrl);
+    const drivePreview = !youtubeId && /drive\.google\.com/.test(videoUrl)
+      ? getGoogleDrivePreviewUrl(getGoogleDriveFileId(videoUrl))
+      : null;
+    const frameSrc = youtubeId ? `https://www.youtube.com/embed/${youtubeId}` : drivePreview;
+
+    if (frameSrc) {
+      return (
+        <div className="mx-auto mt-8 max-w-4xl px-4">
+          <div className={blogVideoFrameClass}>
+            <iframe
+              src={frameSrc}
+              title={title}
+              className="absolute inset-0 h-full w-full border-0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="mx-auto mt-8 max-w-4xl px-4">
+        <div className={blogVideoFrameClass}>
+          <video
+            src={videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            poster={coverImage ?? undefined}
+            className="absolute inset-0 h-full w-full object-contain"
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (!coverImage) return null;
+
+  return (
+    <div className="mx-auto mt-8 max-w-4xl px-4">
+      <div className={blogImageFrameClass}>
+        <Image
+          src={coverImage}
+          alt={title}
+          fill
+          sizes="(max-width: 896px) 100vw, 896px"
+          className={blogCoverImageClass(coverImage)}
+          style={{ objectPosition: blogCoverObjectPosition(coverImage) }}
+          priority
+        />
+      </div>
+    </div>
+  );
+}
+
 export default async function BlogPostPage({
   params,
 }: {
@@ -172,6 +279,7 @@ export default async function BlogPostPage({
   const tAuthority = await getTranslations({ locale, namespace: 'authority' });
   const post = requireBlogPost(await getPublishedBlogPost(locale, slug));
   const supabase = requireAnonClient('[blog/slug]');
+  const tagLabels = await loadBlogTagLabels(supabase, post.id, locale);
 
   const { data: relatedRows, error: relatedError } = await supabase
     .from('blog_posts')
@@ -233,21 +341,7 @@ export default async function BlogPostPage({
       <RegisterSlugMap slugMap={post.slug ?? {}} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([articleSchema, breadcrumbSchema]) }} />
 
-      {coverImage && (
-        <div className="hidden md:block relative w-full aspect-[2/1] overflow-hidden bg-gray-200">
-          <Image
-            src={coverImage}
-            alt={title}
-            fill
-            sizes="100vw"
-            className={blogCoverImageClass(coverImage)}
-            style={{ objectPosition: blogCoverObjectPosition(coverImage) }}
-          />
-        </div>
-      )}
-
-      {/* Content */}
-      <div className="max-w-3xl mx-auto px-4 pt-8 md:pt-14 pb-14">
+      <header className="mx-auto max-w-4xl px-4 pb-2 pt-8 md:pt-12">
         <Breadcrumb
           items={[
             { name: tNav('home'), href: '/' },
@@ -256,27 +350,43 @@ export default async function BlogPostPage({
           ]}
         />
 
-        {coverImage && (
-          <div className="md:hidden relative w-full aspect-video overflow-hidden bg-gray-200 rounded-xl my-6">
-            <Image
-              src={coverImage}
-              alt={title}
-              fill
-              sizes="100vw"
-              className={blogCoverImageClass(coverImage)}
-              style={{ objectPosition: blogCoverObjectPosition(coverImage) }}
-              priority
-            />
-          </div>
-        )}
-
-        {post.published_at && (
-          <p className="text-sm text-gray-600 mb-4">{formatDate(post.published_at, locale)}</p>
-        )}
-        <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-black leading-tight mb-8 md:mb-10 break-words">
+        {tagLabels.length > 0 ? (
+          <p className="mb-4 text-xs font-semibold uppercase tracking-widest text-[#5b54a0]">
+            {tagLabels.join(' · ')}
+          </p>
+        ) : null}
+        <h1 className="mb-6 break-words text-2xl font-bold leading-tight text-black sm:text-3xl md:text-4xl lg:text-5xl">
           {title}
         </h1>
+        {excerpt ? (
+          <p className="mb-6 text-lg leading-relaxed text-gray-600">{excerpt}</p>
+        ) : null}
+        {post.published_at || author?.name ? (
+          <p className="text-sm text-gray-600">
+            {post.published_at ? <time dateTime={post.published_at}>{formatDate(post.published_at, locale)}</time> : null}
+            {post.published_at && author?.name ? ' · ' : null}
+            {author?.name ? (
+              memberSlug ? (
+                <Link href={`/team/${memberSlug}`} className="font-semibold text-black hover:text-[#5b54a0]">
+                  {author.name}
+                </Link>
+              ) : (
+                <span className="font-semibold text-black">{author.name}</span>
+              )
+            ) : null}
+          </p>
+        ) : null}
+      </header>
 
+      <BlogFeaturedMedia
+        title={title}
+        coverImage={coverImage}
+        mediaType={post.media_type}
+        videoUrl={post.video_url}
+      />
+
+      {/* Content */}
+      <div className="max-w-3xl mx-auto px-4 pt-10 md:pt-12 pb-14">
         {locale !== 'pt' && !post.content?.[locale] && post.content?.pt && (
           <p className="text-sm text-gray-600 italic mb-6 border-l-2 border-gray-200 pl-3">
             {t('contentLanguageNotice')}
@@ -289,11 +399,9 @@ export default async function BlogPostPage({
               prose-p:mb-4 prose-strong:text-black"
             dangerouslySetInnerHTML={{ __html: content }}
           />
-        ) : excerpt ? (
-          <p className="text-gray-600 text-lg leading-relaxed">{excerpt}</p>
-        ) : (
+        ) : !excerpt ? (
           <p className="text-gray-600">{t('contentComingSoon')}</p>
-        )}
+        ) : null}
 
         {author?.name && (
           <div className="mt-10 pt-8 border-t border-gray-100">

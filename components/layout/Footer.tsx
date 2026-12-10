@@ -50,22 +50,40 @@ export default async function Footer({ locale }: { locale: string }) {
                 className="h-10 w-auto"
               />
             </Link>
-            <a
-              href="/awards/top5-pme-2026-certificado.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t('top5AwardLabel')}
-              className="mt-8 inline-flex items-center min-h-11"
-            >
-              <Image
-                src="/awards/top5-pme-2026-selo.webp"
-                alt={t('top5AwardAlt')}
-                width={400}
-                height={400}
-                sizes="112px"
-                className="h-auto w-[96px] md:w-[112px]"
-              />
-            </a>
+            <div className="mt-8 flex max-w-full items-center justify-center gap-3 md:justify-start md:gap-4">
+              <a
+                href="/awards/top5-pme-2025-certificado.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('top5Award2025Label')}
+                className="inline-flex shrink-0 items-center"
+              >
+                <Image
+                  src="/awards/top5-pme-2025-selo.webp"
+                  alt={t('top5Award2025Alt')}
+                  width={400}
+                  height={400}
+                  sizes="(max-width: 767px) 80px, 96px"
+                  className="h-20 w-auto md:h-24"
+                />
+              </a>
+              <a
+                href="/awards/top5-pme-2026-certificado.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t('top5AwardLabel')}
+                className="inline-flex shrink-0 items-center"
+              >
+                <Image
+                  src="/awards/top5-pme-2026-selo.webp"
+                  alt={t('top5AwardAlt')}
+                  width={400}
+                  height={400}
+                  sizes="(max-width: 767px) 80px, 96px"
+                  className="h-20 w-auto md:h-24"
+                />
+              </a>
+            </div>
           </div>
 
           {/* Column 2 - Address */}
