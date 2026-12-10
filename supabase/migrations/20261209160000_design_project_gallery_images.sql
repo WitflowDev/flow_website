@@ -3,7 +3,7 @@
 -- does not insert new rows. It adds gallery_images and sets a card cover
 -- only when the new file works as a thumbnail.
 -- Vertical boards stay in gallery_images.
--- Jardim Aurora, Pizza Lab and Rocket Booster use tumb.webp as the card cover.
+-- Jardim Aurora, Pizza Lab, Rocket Booster and Nature Soul Food use tumb.webp as the card cover.
 -- Witfy and Dom José keep their video covers.
 -- Safe to run more than once. It does not change gallery.video_url.
 
@@ -40,8 +40,9 @@ WHERE slug->>'pt' = 'dom-jose-beach-hotel';
 
 UPDATE projects
 SET
+  featured_image_path = '/images/projects/nature-soul-food/tumb.webp',
   gallery_images = $gallery$[
-    {"src":"/images/projects/nature-soul-food/prancha.webp","width":628,"height":1371,"layout":"frame","alt":{"pt":"Prancha Nature Soul Food com logótipo, publicações, saco, têxteis, t-shirts e caneca.","en":"Nature Soul Food board with the logo, social posts, a bag, textiles, t-shirts and a mug.","fr":"Planche Nature Soul Food avec le logotype, des publications, un sac, des textiles, des t-shirts et un mug."}}
+    {"src":"/images/projects/nature-soul-food/prancha.webp","width":1102,"height":2405,"layout":"frame","alt":{"pt":"Prancha Nature Soul Food com logótipo, publicações, saco, têxteis, t-shirts e uniformes.","en":"Nature Soul Food board with the logo, social posts, a bag, textiles, t-shirts and uniforms.","fr":"Planche Nature Soul Food avec le logotype, des publications, un sac, des textiles, des t-shirts et des uniformes."}}
   ]$gallery$::jsonb,
   updated_at = now()
 WHERE slug->>'pt' = 'nature-soul-food';
