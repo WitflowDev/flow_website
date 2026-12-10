@@ -13,10 +13,25 @@ type PostCoverFields = {
  * Published rows use featured_image_path directly.
  * Storage listing is only a fallback and is cached for an hour.
  */
-/** Keep the Scoring banner pinned to its right edge. The frame crops the empty left side. */
+const SCORING_COVER = '/awards/top5-pme-2026-card.webp';
+
+function isScoringCover(src: string | null | undefined): boolean {
+  return Boolean(src?.includes(SCORING_COVER));
+}
+
+/**
+ * Scoring banner: pin the bitmap to the right edge so the frame crops the empty
+ * left side and the seal's right edge stays visible. Height is unchanged.
+ * object-position is also set inline because this file is outside Tailwind's
+ * default scan, and a missing utility leaves the photo centered.
+ */
 export function blogCoverImageClass(src: string | null | undefined, extra = ''): string {
-  const position = src?.includes('/awards/top5-pme-2026-card.webp') ? 'object-right' : 'object-center';
+  const position = isScoringCover(src) ? 'object-right' : 'object-center';
   return ['object-cover', position, extra].filter(Boolean).join(' ');
+}
+
+export function blogCoverObjectPosition(src: string | null | undefined): 'right center' | 'center' {
+  return isScoringCover(src) ? 'right center' : 'center';
 }
 
 export async function resolveBlogCoverImage(post: PostCoverFields): Promise<string | null> {

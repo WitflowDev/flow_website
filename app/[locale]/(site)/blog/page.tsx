@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
-import { blogCoverImageClass, resolveBlogCoverImage } from '@/lib/blogCoverImage';
+import { blogCoverImageClass, blogCoverObjectPosition, resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 export const revalidate = 300;
@@ -118,6 +118,7 @@ export default async function BlogPage({
                       fill
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       className={blogCoverImageClass(post.coverImage, 'group-hover:scale-105 transition-transform duration-500')}
+                      style={{ objectPosition: blogCoverObjectPosition(post.coverImage) }}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200" />
