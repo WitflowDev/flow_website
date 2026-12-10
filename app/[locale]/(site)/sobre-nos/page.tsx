@@ -40,13 +40,13 @@ export default async function AboutPage({
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
       {/* Hero Section with Image - Hidden on mobile */}
-      <section className="relative hidden h-[clamp(260px,48svh,480px)] w-full overflow-hidden bg-gray-200 md:block">
+      <section className="relative hidden w-full overflow-hidden bg-gray-200 md:block md:h-[clamp(380px,calc(48svh+120px),600px)]">
         <Image
           src="/images/hero/about-us.png"
           alt={t('imageAlt')}
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover md:object-[50%_40%]"
           priority
         />
       </section>

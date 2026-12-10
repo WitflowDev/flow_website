@@ -53,13 +53,13 @@ export default async function DesignProjectsPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
       {/* Hero - Hidden on mobile */}
-      <section className="relative hidden h-[clamp(260px,48svh,480px)] w-full overflow-hidden bg-gray-100 md:block">
+      <section className="relative hidden w-full overflow-hidden bg-gray-100 md:block md:h-[clamp(380px,calc(48svh+120px),600px)]">
         <Image
           src="/images/hero/design.png"
           alt={t('imageAlt')}
           fill
           sizes="100vw"
-          className="object-cover object-center"
+          className="object-cover md:object-[50%_40%]"
           priority
         />
       </section>
