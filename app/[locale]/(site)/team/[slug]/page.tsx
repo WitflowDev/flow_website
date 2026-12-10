@@ -224,6 +224,31 @@ Hors du code, il a un solide parcours en autodéfense, avec plus de huit ans de 
 Avec Leandro, les idées prennent vie vite et passent du concept au produit avec beaucoup de flow.`,
     },
   },
+  {
+    slug: 'diogo',
+    name: 'Diogo',
+    role: 'Motion Designer & VFX',
+    image: '/images/team/member-12.webp',
+    imageAlt:
+      'Diogo, Motion Designer & VFX at Flow Productions, seated at a table with cards and a Poké Ball mug',
+    description: {
+      pt: `O Diogo é o Motion Designer & VFX da Flow. Acrescenta aquele detalhe a mais nos projetos de vídeo e animação, transforma ideias e dá ritmo ao que vemos. Há coisas que só precisam de um pequeno efeito, ou de mais cinco segundos de trabalho, para ficarem bem mais interessantes.
+
+Não descansa enquanto não chega ao resultado que tem na cabeça. Pode passar horas nos mesmos cinco segundos de animação, porque se ainda não está lá, ainda não está terminado.
+
+Fora do trabalho, divide-se entre projetos na cave e jogos de cartas. Pokémon, filosofia ou paleontologia dão conversa para horas, e a imitação do Donald merece ser ouvida. Com o Diogo, cada projeto ganha essa mistura de exigência, criatividade e personalidade.`,
+      en: `Diogo is Flow's Motion Designer & VFX. He adds that extra detail to video and animation projects, turns ideas into pictures, and gives rhythm to what we see. Some things only need a small effect, or five more seconds of work, to become much more interesting.
+
+He doesn't rest until he reaches the result he has in his head. He can spend hours on the same five seconds of animation, because if it isn't there yet, it isn't finished.
+
+Outside of work, he splits his time between projects in his basement and card games. Pokémon, philosophy or palaeontology can keep a conversation going for hours, and his Donald impression is worth hearing. With Diogo, every project gains that mix of rigour, creativity and personality.`,
+      fr: `Diogo est le Motion Designer & VFX de Flow. Il ajoute ce détail en plus aux projets de vidéo et d'animation, transforme les idées et donne du rythme à ce que l'on voit. Certaines choses n'ont besoin que d'un petit effet, ou de cinq secondes de travail en plus, pour devenir bien plus intéressantes.
+
+Il ne lâche pas tant qu'il n'atteint pas le résultat qu'il a en tête. Il peut passer des heures sur les mêmes cinq secondes d'animation, parce que si ce n'est pas encore là, ce n'est pas terminé.
+
+En dehors du travail, il se partage entre les projets dans sa cave et les jeux de cartes. Pokémon, philosophie ou paléontologie nourrissent des heures de conversation, et son imitation de Donald mérite d'être entendue. Avec Diogo, chaque projet gagne ce mélange d'exigence, de créativité et de personnalité.`,
+    },
+  },
 ];
 
 type TeamLocale = 'pt' | 'en' | 'fr';
@@ -273,6 +298,11 @@ const TEAM_EXPERTISE: Record<string, Record<TeamLocale, string[]>> = {
     pt: ['Desenvolvimento web', 'Produtos com IA', 'Aplicações'],
     en: ['Web development', 'AI products', 'Applications'],
     fr: ['Développement web', 'Produits IA', 'Applications'],
+  },
+  diogo: {
+    pt: ['Motion design', 'VFX', 'Efeitos visuais', 'Animação 2D e 3D', 'Pós-produção de vídeo'],
+    en: ['Motion Design', 'VFX', 'Visual Effects', '2D & 3D Animation', 'Video Post-Production'],
+    fr: ['Motion design', 'VFX', 'Effets visuels', 'Animation 2D et 3D', 'Post-production vidéo'],
   },
 };
 
@@ -417,7 +447,7 @@ export default async function TeamMemberPage({
             <div className="aspect-[3/4] sm:aspect-[4/5] lg:aspect-[3/4] bg-gray-100 overflow-hidden relative">
               <Image
                 src={member.image}
-                alt={`${member.name}, ${member.role} at Flow Productions`}
+                alt={'imageAlt' in member && member.imageAlt ? member.imageAlt : `${member.name}, ${member.role} at Flow Productions`}
                 fill
                 sizes="(max-width: 1024px) 100vw, 48vw"
                 className="object-cover object-top"

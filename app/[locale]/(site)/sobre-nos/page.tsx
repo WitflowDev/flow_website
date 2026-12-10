@@ -213,6 +213,14 @@ export default async function AboutPage({
                 slug: 'leandro-justino',
                 image: '/images/team/member-11.jpg',
               },
+              {
+                name: 'Diogo',
+                role: 'Motion Designer & VFX',
+                slug: 'diogo',
+                image: '/images/team/member-12-cover.webp',
+                imageAlt:
+                  'Diogo, Motion Designer & VFX, Flow Productions, seated at a table with cards and a Poké Ball mug',
+              },
             ].map((member, index) => (
               <AnimateIn key={index} delay={0.1 * (index + 1)}>
                 <Link href={`/team/${member.slug}`} className="block group cursor-pointer">
@@ -220,7 +228,7 @@ export default async function AboutPage({
                   <div className="aspect-square overflow-hidden relative">
                     <Image
                       src={'image' in member && member.image ? member.image : `/images/team/member-${index + 1}.jpg`}
-                      alt={`${member.name}, ${member.role}, Flow Productions`}
+                      alt={'imageAlt' in member && member.imageAlt ? member.imageAlt : `${member.name}, ${member.role}, Flow Productions`}
                       fill
                       sizes="(max-width: 768px) 50vw, 33vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
