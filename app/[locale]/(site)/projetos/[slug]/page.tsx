@@ -295,14 +295,16 @@ export default async function ProjectDetailPage({
           ) : null}
 
           {embedUrl ? (
-            <div className="relative w-full max-w-full overflow-hidden" style={{ paddingBottom: '56.25%' }}>
-              <iframe
-                src={embedUrl}
-                title={title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full border-0"
-              />
+            <div className="mx-auto w-full md:max-w-[min(100%,calc(58svh*16_/_9))]">
+              <div className="relative w-full overflow-hidden pb-[56.25%]">
+                <iframe
+                  src={embedUrl}
+                  title={title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="absolute inset-0 h-full w-full border-0"
+                />
+              </div>
             </div>
           ) : null}
         </div>

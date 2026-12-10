@@ -349,7 +349,10 @@ export function organizationJsonLd(locale = 'pt') {
     description: descriptions[lang],
     disambiguatingDescription: disambiguatingDescriptions[lang],
     foundingDate: '2019',
-    award: 'SCORING TOP 5% Melhores PME de Portugal 2026 (2.º ano consecutivo - Sustentabilidade Financeira)',
+    award: [
+      'SCORING TOP 5% Melhores PME de Portugal 2025 (Sustentabilidade Financeira)',
+      'SCORING TOP 5% Melhores PME de Portugal 2026 (2.º ano consecutivo - Sustentabilidade Financeira)',
+    ],
     founder: {
       '@type': 'Person',
       '@id': `${siteUrl}/#person-ricardo-pedro`,

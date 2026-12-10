@@ -65,15 +65,14 @@ export default async function MartechPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
 
       {/* Hero Section with Image - Hidden on mobile */}
-      <section className="hidden md:block relative w-full overflow-hidden bg-[#5b54a0]">
+      <section className="relative hidden h-[clamp(260px,48svh,480px)] w-full overflow-hidden bg-[#5b54a0] md:block">
         <Image
           src="/images/hero/martech banner.jpg"
           alt={t('imageAlt')}
-          width={1920}
-          height={600}
+          fill
           priority
           sizes="100vw"
-          className="w-full h-auto"
+          className="object-cover object-center"
         />
       </section>
 

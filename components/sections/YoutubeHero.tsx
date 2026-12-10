@@ -20,10 +20,10 @@ interface Props {
 }
 
 const playerShellClass =
-  'pointer-events-none absolute top-1/2 left-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 [&_iframe]:pointer-events-none [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0 lg:[&_iframe]:h-auto lg:[&_iframe]:w-[177.78%] lg:[&_iframe]:min-h-full lg:[&_iframe]:min-w-[177.78%]';
+  'pointer-events-none absolute inset-0 [&_iframe]:pointer-events-none [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0';
 
 const driveVideoClass =
-  'pointer-events-none absolute top-1/2 left-1/2 h-full w-full -translate-x-1/2 -translate-y-1/2 object-cover lg:h-auto lg:w-[177.78%] lg:min-h-full lg:min-w-[177.78%]';
+  'pointer-events-none absolute inset-0 h-full w-full object-cover object-center';
 
 export default function YoutubeHero({
   videoId,
@@ -165,11 +165,12 @@ export default function YoutubeHero({
         </div>
       )}
 
-      <div ref={containerRef} className="relative w-full max-w-full overflow-hidden pb-[56.25%]">
+      <div className="mx-auto w-full md:max-w-[min(100%,calc(58svh*16_/_9))]">
+      <div ref={containerRef} className="relative w-full overflow-hidden pb-[56.25%]">
           <div className="absolute inset-0 overflow-hidden">
             {poster ? (
               // eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the first frame is not rewritten
-              <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
             ) : null}
             {shouldLoad ? (
               <>
@@ -203,6 +204,7 @@ export default function YoutubeHero({
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-black via-black/70 to-transparent pointer-events-none hidden lg:block" />
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
         </div>
+      </div>
     </section>
   );
 }

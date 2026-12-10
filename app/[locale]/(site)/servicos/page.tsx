@@ -85,7 +85,7 @@ export default async function ServicesPage({
       <DesktopHeroVideo src="/videos/hero/services.mp4" poster="/images/hero/services-poster.webp" />
 
       {/* Content Section */}
-      <section className="py-16 px-4 bg-white">
+      <section className="bg-white px-4 pb-16 pt-6">
         <div className="max-w-7xl mx-auto">
           <AnimateIn>
             <p className="text-sm uppercase tracking-wider text-center mb-4">

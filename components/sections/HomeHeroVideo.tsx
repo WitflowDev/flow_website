@@ -16,10 +16,10 @@ export default function HomeHeroVideo() {
     <>
       <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.webp" />
 
-      <section className="py-16 md:py-20 px-4 bg-white">
+      <section className="bg-white px-4 pb-16 pt-4 md:pb-20">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-xs uppercase tracking-widest text-gray-600 mb-4">{t('label')}</p>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-black leading-tight mb-6">
+          <p className="mb-3 text-xs uppercase tracking-widest text-gray-600">{t('label')}</p>
+          <h1 className="mb-4 text-3xl font-bold leading-tight text-black sm:text-4xl md:text-5xl lg:text-6xl">
             {t('title')}
           </h1>
           <p className="text-gray-700 text-base md:text-lg leading-relaxed max-w-3xl mx-auto">
