@@ -67,9 +67,10 @@ export default function LocaleSwitcher({
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-busy={isPending}
-        className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold hover:bg-black/10 transition-colors whitespace-nowrap ${isPending ? 'opacity-70' : ''}`}
+        aria-label={active.label}
+        className={`inline-flex min-h-11 items-center gap-2 px-3 rounded-full text-xs font-semibold hover:bg-black/10 transition-colors whitespace-nowrap ${isPending ? 'opacity-70' : ''}`}
       >
-        <Image src={active.flag} alt={active.label} width={20} height={14} className="rounded-sm object-cover" />
+        <Image src={active.flag} alt="" width={20} height={14} sizes="20px" className="rounded-sm object-cover" />
         <span>{active.label}</span>
         <svg
           className={`w-3 h-3 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
@@ -90,9 +91,10 @@ export default function LocaleSwitcher({
               type="button"
               onClick={() => switchLocale(loc.code)}
               aria-busy={isPending}
-              className={`flex items-center gap-2 px-3 py-1.5 text-gray-800 text-xs font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap w-full ${isPending ? 'opacity-70' : ''}`}
+              aria-label={loc.label}
+              className={`inline-flex min-h-11 items-center gap-2 px-3 text-gray-800 text-xs font-semibold hover:bg-gray-100 transition-colors whitespace-nowrap w-full ${isPending ? 'opacity-70' : ''}`}
             >
-              <Image src={loc.flag} alt={loc.label} width={20} height={14} className="rounded-sm object-cover" />
+              <Image src={loc.flag} alt="" width={20} height={14} sizes="20px" className="rounded-sm object-cover" />
               <span>{loc.label}</span>
             </button>
           ))}

@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
+import { CANONICAL_ORIGIN, canonicalOrigin } from '@/lib/canonicalHost';
 import { routing } from '@/i18n/routing';
 
 const SITE_NAME = 'Flow Productions';
-const DEFAULT_SITE_URL = 'https://flowproductions.pt';
+const DEFAULT_SITE_URL = CANONICAL_ORIGIN;
 
 const OPEN_GRAPH_LOCALES: Record<string, string> = {
   pt: 'pt_PT',
@@ -55,7 +56,37 @@ export function getSiteUrl(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   const loopbackInProduction = process.env.VERCEL_ENV === 'production' && !!configured && isLoopbackSiteUrl(configured);
   const raw = configured && configured.length > 0 && !loopbackInProduction ? configured : DEFAULT_SITE_URL;
-  return raw.replace(/\/+$/, '');
+  return canonicalOrigin(raw);
+}
+
+/**
+ * Locale shell metadata. Canonical and hreflang stay on each page so the
+ * layout cannot pin every route to the default-locale homepage.
+ */
+export function getLocaleShellMetadata(locale: string): Metadata {
+  const siteUrl = getSiteUrl();
+  const description = descriptions[locale] || descriptions[routing.defaultLocale];
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+    description,
+    authors: [{ name: SITE_NAME, url: siteUrl }],
+    creator: SITE_NAME,
+    publisher: SITE_NAME,
+    formatDetection: { email: false, address: false, telephone: false },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
+    },
+  };
 }
 
 export function getDefaultOgImageUrl(): string {
@@ -198,10 +229,6 @@ export function getPageMetadata(locale: string, options: PageMetadataOptions = {
       },
     },
   };
-}
-
-export function getSEOConfig(locale: string): Metadata {
-  return getPageMetadata(locale);
 }
 
 /**

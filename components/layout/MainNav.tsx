@@ -5,7 +5,7 @@ import { Link, usePathname } from '@/i18n/routing';
 import { useState, useRef, useEffect } from 'react';
 
 const navLinkBase =
-  'text-sm font-medium hover:text-gray-600 transition-colors relative after:absolute after:bottom-0 after:left-0 after:h-0.5 after:bg-black after:transition-all hover:after:w-full';
+  'inline-flex items-center min-h-11 text-sm font-medium hover:text-gray-600 transition-colors relative after:pointer-events-none after:absolute after:bottom-3 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:bg-black after:transition-transform after:duration-200 hover:after:scale-x-100';
 
 function navLinkClass(href: string, pathname: string): string {
   const isHome = href === '/';
@@ -22,7 +22,7 @@ function navLinkClass(href: string, pathname: string): string {
   else if (isProjects) active = pathname === '/projetos' || isProjectCategory;
   else active = pathname === href || pathname.startsWith(href + '/');
 
-  const showLine = active ? 'after:w-full' : 'after:w-0';
+  const showLine = active ? 'after:scale-x-100' : 'after:scale-x-0';
   return `${navLinkBase} ${showLine}`;
 }
 
@@ -104,10 +104,10 @@ export default function MainNav() {
         </Link>
         <button
           type="button"
-          className="p-1 -ml-1 rounded hover:bg-black/5"
           aria-expanded={martechOpen}
           aria-label={`${t('martech')} submenu`}
           onClick={() => setMartechOpen((open) => !open)}
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center -ml-3 rounded hover:bg-black/5"
         >
           <svg
             className={`w-3 h-3 transition-transform ${martechOpen ? 'rotate-180' : ''}`}
@@ -152,7 +152,7 @@ export default function MainNav() {
         </Link>
         <button
           type="button"
-          className="p-1 -ml-1 rounded hover:bg-black/5"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center -ml-3 rounded hover:bg-black/5"
           aria-expanded={projectsOpen}
           aria-label={`${t('projects')} submenu`}
           onClick={() => setProjectsOpen((open) => !open)}

@@ -20,7 +20,7 @@ export default function ClientLogosCarousel({ className = '' }: Props) {
               src={logo.src}
               alt={logo.name}
               fill
-              sizes="160px"
+              sizes="(max-width: 768px) 112px, 160px"
               className="object-contain opacity-80"
             />
           </div>

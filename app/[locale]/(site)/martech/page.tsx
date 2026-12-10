@@ -237,7 +237,8 @@ export default async function MartechPage({
                       </div>
                       <Link
                         href={`/martech/${service.slug}`}
-                        className="shrink-0 px-4 py-2 text-sm font-medium text-[#5b54a0] border border-[#5b54a0] rounded-full hover:bg-[#5b54a0] hover:text-white transition-colors"
+                        aria-label={`${t('servicesSection.learnMore')}: ${t(`servicesSection.${service.key}.title`)}`}
+                        className="inline-flex items-center shrink-0 min-h-11 px-4 py-2 text-sm font-medium text-[#5b54a0] border border-[#5b54a0] rounded-full hover:bg-[#5b54a0] hover:text-white transition-colors"
                       >
                         {t('servicesSection.learnMore')}
                       </Link>

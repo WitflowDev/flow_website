@@ -66,7 +66,7 @@ export default function ProjectsPreview({
                       src={item.image}
                       alt={categories[item.key] || item.imageAlt}
                       fill
-                      sizes="(max-width: 768px) 100vw, 20vw"
+                      sizes="(max-width: 639px) 100vw, (max-width: 1279px) 50vw, 20vw"
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />

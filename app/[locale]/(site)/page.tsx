@@ -42,6 +42,13 @@ export default async function HomePage({
 
   return (
     <div>
+      <link
+        rel="preload"
+        as="image"
+        href="/images/hero/home-poster.png"
+        fetchPriority="high"
+        media="(min-width: 768px)"
+      />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd(faqs)) }} />
       <HomeHeroVideo />
 

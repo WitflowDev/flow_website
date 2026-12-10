@@ -6,6 +6,8 @@ export const routing = defineRouting({
   defaultLocale: 'pt',
   localePrefix: 'always',
   localeDetection: true,
+  // hreflang lives in page metadata so the Link header cannot advertise `/` or the request host.
+  alternateLinks: false,
 });
 
 export type AppLocale = (typeof routing.locales)[number];

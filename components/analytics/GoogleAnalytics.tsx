@@ -42,10 +42,10 @@ export default function GoogleAnalytics() {
     <>
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         onLoad={flushAnalyticsQueue}
       />
-      <Script id="google-analytics" strategy="afterInteractive" onReady={flushAnalyticsQueue}>
+      <Script id="google-analytics" strategy="lazyOnload" onReady={flushAnalyticsQueue}>
         {`
           window.dataLayer = window.dataLayer || [];
           function gtag(){dataLayer.push(arguments);}
