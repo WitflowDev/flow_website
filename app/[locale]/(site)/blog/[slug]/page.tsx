@@ -14,7 +14,7 @@ import { teamMemberSlugForAuthor } from '@/app/[locale]/(site)/team/[slug]/page'
 import { relatedServicesForArticle } from '@/lib/internalLinks';
 import { ServiceLinks } from '@/components/sections/RelatedWork';
 import { resolveBlogAuthor } from '@/lib/blogAuthor';
-import { resolveBlogCoverImage } from '@/lib/blogCoverImage';
+import { blogCoverImageClass, resolveBlogCoverImage } from '@/lib/blogCoverImage';
 import { sanitizeBlogHtml } from '@/lib/sanitizeBlogHtml';
 
 const SITE_URL = getSiteUrl();
@@ -240,7 +240,7 @@ export default async function BlogPostPage({
             alt={title}
             fill
             sizes="100vw"
-            className="object-cover"
+            className={blogCoverImageClass(coverImage)}
           />
         </div>
       )}
@@ -262,7 +262,7 @@ export default async function BlogPostPage({
               alt={title}
               fill
               sizes="100vw"
-              className="object-cover"
+              className={blogCoverImageClass(coverImage)}
               priority
             />
           </div>
@@ -375,7 +375,7 @@ export default async function BlogPostPage({
                           alt={pTitle}
                           fill
                           sizes="(max-width: 640px) 100vw, 50vw"
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          className={blogCoverImageClass(p.coverImage, 'group-hover:scale-105 transition-transform duration-500')}
                         />
                       )}
                     </div>
@@ -392,7 +392,7 @@ export default async function BlogPostPage({
                           alt={pTitle}
                           fill
                           sizes="(max-width: 640px) 100vw, 50vw"
-                          className="object-cover"
+                          className={blogCoverImageClass(p.coverImage)}
                         />
                       )}
                     </div>
