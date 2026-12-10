@@ -45,7 +45,7 @@ export default async function HomePage({
       <link
         rel="preload"
         as="image"
-        href="/images/hero/home-poster.png"
+        href="/images/hero/home-poster.webp"
         fetchPriority="high"
         media="(min-width: 768px)"
       />

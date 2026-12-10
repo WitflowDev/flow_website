@@ -78,12 +78,12 @@ export default async function ServicesPage({
       <link
         rel="preload"
         as="image"
-        href="/images/hero/services-poster.png"
+        href="/images/hero/services-poster.webp"
         fetchPriority="high"
         media="(min-width: 768px)"
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
-      <DesktopHeroVideo src="/videos/hero/services.mp4" poster="/images/hero/services-poster.png" />
+      <DesktopHeroVideo src="/videos/hero/services.mp4" poster="/images/hero/services-poster.webp" />
 
       {/* Content Section */}
       <section className="py-16 px-4 bg-white">

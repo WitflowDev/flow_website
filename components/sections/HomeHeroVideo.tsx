@@ -14,7 +14,7 @@ export default function HomeHeroVideo() {
 
   return (
     <>
-      <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.png" />
+      <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.webp" />
 
       <section className="py-16 md:py-20 px-4 bg-white">
         <div className="max-w-4xl mx-auto text-center">
