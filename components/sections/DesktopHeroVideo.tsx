@@ -1,47 +1,51 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
-
-const DESKTOP_QUERY = '(min-width: 768px)';
-
-function subscribeToDesktop(onStoreChange: () => void) {
-  const media = window.matchMedia(DESKTOP_QUERY);
-  media.addEventListener('change', onStoreChange);
-  return () => media.removeEventListener('change', onStoreChange);
-}
-
-function desktopSnapshot() {
-  return window.matchMedia(DESKTOP_QUERY).matches;
-}
-
-function serverSnapshot() {
-  return false;
-}
+import { useEffect, useRef, useState } from 'react';
 
 type DesktopHeroVideoProps = {
   src: string;
   poster: string;
 };
 
+function scheduleVideoLoad(enable: () => void) {
+  if (typeof window.requestIdleCallback === 'function') {
+    const id = window.requestIdleCallback(enable, { timeout: 2000 });
+    return () => window.cancelIdleCallback(id);
+  }
+
+  const timeoutId = window.setTimeout(enable, 150);
+  return () => window.clearTimeout(timeoutId);
+}
+
 export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps) {
-  const isDesktop = useSyncExternalStore(subscribeToDesktop, desktopSnapshot, serverSnapshot);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [loadVideo, setLoadVideo] = useState(false);
+  const [playingSrc, setPlayingSrc] = useState<string | null>(null);
+  const showVideoFrame = loadVideo && playingSrc === src;
+
+  useEffect(() => scheduleVideoLoad(() => setLoadVideo(true)), []);
 
   useEffect(() => {
-    if (!isDesktop) return;
+    if (!loadVideo) return;
 
-    const enable = () => setLoadVideo(true);
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(enable, { timeout: 2000 });
-      return () => window.cancelIdleCallback(id);
-    }
+    const video = videoRef.current;
+    if (!video) return;
 
-    const timeoutId = window.setTimeout(enable, 1500);
-    return () => window.clearTimeout(timeoutId);
-  }, [isDesktop]);
+    const onPlaying = () => setPlayingSrc(src);
+    video.addEventListener('playing', onPlaying);
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute('playsinline', '');
+    video.load();
+    void video.play().catch(() => {});
+
+    return () => {
+      video.removeEventListener('playing', onPlaying);
+    };
+  }, [loadVideo, src]);
 
   return (
-    <section className="hidden md:block relative w-full overflow-hidden bg-gray-900">
+    <section className="relative w-full max-w-full overflow-hidden bg-gray-900">
       <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the LCP frame is not rewritten */}
         <img
@@ -51,15 +55,16 @@ export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps)
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        {isDesktop && loadVideo ? (
+        {loadVideo ? (
           <video
+            ref={videoRef}
             autoPlay
-            loop
             muted
+            loop
             playsInline
-            preload="auto"
+            preload="metadata"
             poster={poster}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={`absolute inset-0 h-full w-full object-cover ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
           >
             <source src={src} type="video/mp4" />
           </video>

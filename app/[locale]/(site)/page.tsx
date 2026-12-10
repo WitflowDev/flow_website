@@ -47,7 +47,6 @@ export default async function HomePage({
         as="image"
         href="/images/hero/home-poster.webp"
         fetchPriority="high"
-        media="(min-width: 768px)"
       />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd(faqs)) }} />
       <HomeHeroVideo />

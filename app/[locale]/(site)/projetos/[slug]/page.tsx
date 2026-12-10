@@ -109,7 +109,7 @@ function getYouTubeEmbedUrl(url: string): string | null {
   const match = url.match(
     /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([^&?/]+)/
   );
-  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=0&rel=0` : null;
+  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=0&rel=0&playsinline=1` : null;
 }
 
 export default async function ProjectDetailPage({
@@ -295,13 +295,13 @@ export default async function ProjectDetailPage({
           ) : null}
 
           {embedUrl ? (
-            <div className="relative aspect-video w-full overflow-hidden">
+            <div className="relative w-full max-w-full overflow-hidden" style={{ paddingBottom: '56.25%' }}>
               <iframe
                 src={embedUrl}
                 title={title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                className="absolute inset-0 h-full w-full"
+                className="absolute inset-0 h-full w-full border-0"
               />
             </div>
           ) : null}

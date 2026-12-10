@@ -12,6 +12,7 @@ interface Props {
   videoId?: string;
   videoSrc?: string;
   driveFileId?: string;
+  poster?: string;
   label?: string;
   title?: string;
   titleAccent?: string;
@@ -28,6 +29,7 @@ export default function YoutubeHero({
   videoId,
   videoSrc,
   driveFileId,
+  poster,
   label,
   title,
   titleAccent,
@@ -39,9 +41,12 @@ export default function YoutubeHero({
   const playerRef = useRef<YoutubePlayerInstance | null>(null);
   const loopHandlersRef = useRef<ReturnType<typeof createSeamlessLoopHandlers> | null>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [playingSrc, setPlayingSrc] = useState<string | null>(null);
   const hasOverlayText = label || title || description;
   const usesLocalVideo = Boolean(videoSrc);
   const usesDrive = Boolean(driveFileId) && !usesLocalVideo;
+  const inlineSrc = usesLocalVideo ? videoSrc ?? '' : usesDrive ? driveFileId ?? '' : '';
+  const showVideoFrame = Boolean(inlineSrc) && playingSrc === inlineSrc;
 
   useEffect(() => {
     const node = containerRef.current;
@@ -113,20 +118,29 @@ export default function YoutubeHero({
     const video = driveVideoRef.current;
     if (!video) return;
 
+    const onPlaying = () => setPlayingSrc(inlineSrc);
     const tryPlay = () => {
+      video.defaultMuted = true;
+      video.muted = true;
+      video.setAttribute('playsinline', '');
       void video.play().catch(() => {});
     };
 
+    video.addEventListener('playing', onPlaying);
     video.addEventListener('loadeddata', tryPlay);
     video.addEventListener('canplay', tryPlay);
+    video.defaultMuted = true;
+    video.muted = true;
+    video.setAttribute('playsinline', '');
     video.load();
     tryPlay();
 
     return () => {
+      video.removeEventListener('playing', onPlaying);
       video.removeEventListener('loadeddata', tryPlay);
       video.removeEventListener('canplay', tryPlay);
     };
-  }, [shouldLoad, usesDrive, usesLocalVideo, driveFileId, videoSrc]);
+  }, [shouldLoad, usesDrive, usesLocalVideo, driveFileId, videoSrc, inlineSrc]);
 
   return (
     <section className="relative w-full max-w-full overflow-hidden bg-gray-900">
@@ -151,8 +165,12 @@ export default function YoutubeHero({
         </div>
       )}
 
-      <div ref={containerRef} className="relative w-full max-w-full aspect-video lg:aspect-auto lg:pb-[56.25%]">
+      <div ref={containerRef} className="relative w-full max-w-full overflow-hidden pb-[56.25%]">
           <div className="absolute inset-0 overflow-hidden">
+            {poster ? (
+              // eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the first frame is not rewritten
+              <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            ) : null}
             {shouldLoad ? (
               <>
                 {usesLocalVideo || usesDrive ? (
@@ -163,8 +181,9 @@ export default function YoutubeHero({
                     muted
                     playsInline
                     preload="metadata"
+                    poster={poster}
                     aria-label={title || 'Hero video'}
-                    className={driveVideoClass}
+                    className={`${driveVideoClass} ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
                     src={usesLocalVideo ? videoSrc : getGoogleDriveVideoSrc(driveFileId!)}
                   />
                 ) : (
@@ -176,7 +195,7 @@ export default function YoutubeHero({
                 )}
                 <div className="absolute inset-0 z-[1]" aria-hidden tabIndex={-1} />
               </>
-            ) : (
+            ) : poster ? null : (
               <div className="absolute inset-0 bg-gray-900" aria-hidden />
             )}
           </div>
