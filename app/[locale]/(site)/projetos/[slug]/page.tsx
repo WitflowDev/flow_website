@@ -295,7 +295,7 @@ export default async function ProjectDetailPage({
           ) : null}
 
           {embedUrl ? (
-            <div className="mx-auto w-full md:max-w-[min(100%,calc(58svh*16_/_9))]">
+            <div className="mx-auto w-full md:max-w-[min(100%,calc((58svh+120px)*16_/_9))]">
               <div className="relative w-full overflow-hidden pb-[56.25%]">
                 <iframe
                   src={embedUrl}

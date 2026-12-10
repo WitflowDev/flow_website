@@ -46,14 +46,14 @@ export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps)
 
   return (
     <section className="relative w-full max-w-full overflow-hidden bg-gray-900">
-      <div className="relative w-full pb-[56.25%] md:h-[clamp(340px,56svh,540px)] md:pb-0">
+      <div className="relative w-full pb-[56.25%] md:h-[clamp(460px,calc(56svh+120px),660px)] md:pb-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the LCP frame is not rewritten */}
         <img
           src={poster}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center md:object-[50%_38%]"
         />
         {loadVideo ? (
           <video
@@ -64,7 +64,7 @@ export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps)
             playsInline
             preload="metadata"
             poster={poster}
-            className={`absolute inset-0 h-full w-full object-cover object-center ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover object-center md:object-[50%_38%] ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
           >
             <source src={src} type="video/mp4" />
           </video>

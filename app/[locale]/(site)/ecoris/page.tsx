@@ -42,13 +42,13 @@ export default async function EcorisPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
       <section className="-mt-20 w-full overflow-hidden bg-gray-100 pt-20">
-        <div className="relative w-full pb-[56.25%] md:h-[clamp(260px,48svh,480px)] md:pb-0">
+        <div className="relative w-full pb-[56.25%] md:h-[clamp(380px,calc(48svh+120px),600px)] md:pb-0">
           <Image
             src="/images/Banner01.png"
             alt={t('bannerAlt')}
             fill
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-center md:object-[50%_40%]"
             priority
           />
         </div>

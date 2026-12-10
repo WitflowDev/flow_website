@@ -165,7 +165,7 @@ export default function YoutubeHero({
         </div>
       )}
 
-      <div className="mx-auto w-full md:max-w-[min(100%,calc(58svh*16_/_9))]">
+      <div className="mx-auto w-full md:max-w-[min(100%,calc((58svh+120px)*16_/_9))]">
       <div ref={containerRef} className="relative w-full overflow-hidden pb-[56.25%]">
           <div className="absolute inset-0 overflow-hidden">
             {poster ? (

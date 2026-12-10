@@ -27,9 +27,9 @@ const BLOG_POST_SELECT =
   'id, title, excerpt, content, featured_image_path, cms_id, media_type, video_url, published_at, updated_at, author, author_name, author_job_title, author_bio, author_avatar_url, slug, seo_title, meta_description' as const;
 
 const blogImageFrameClass =
-  'relative aspect-video w-full overflow-hidden bg-gray-200 md:aspect-auto md:h-[clamp(240px,46svh,440px)]';
+  'relative aspect-video w-full overflow-hidden bg-gray-200 md:aspect-auto md:h-[clamp(320px,calc(46svh+80px),520px)]';
 const blogVideoFrameClass =
-  'relative mx-auto aspect-video w-full overflow-hidden bg-black md:h-[clamp(240px,46svh,440px)] md:w-auto md:max-w-full';
+  'relative mx-auto aspect-video w-full overflow-hidden bg-black md:h-[clamp(320px,calc(46svh+80px),520px)] md:w-auto md:max-w-full';
 
 function localeBlogRedirectPath(
   locale: string,
