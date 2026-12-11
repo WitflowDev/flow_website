@@ -14,7 +14,11 @@ export default function LocaleError({
   const t = useTranslations('statusPages');
 
   useEffect(() => {
-    console.error('[locale-error]', { message: error.message, digest: error.digest ?? null });
+    console.error('[locale-error]', {
+      message: error.message,
+      digest: error.digest ?? null,
+      stack: error.stack ?? null,
+    });
   }, [error]);
 
   return (
