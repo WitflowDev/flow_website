@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
+import GraphicBanner from '@/components/sections/GraphicBanner';
 import { Link } from '@/i18n/routing';
 import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
@@ -64,17 +64,13 @@ export default async function MartechPage({
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
 
-      {/* Hero Section with Image - Hidden on mobile */}
-      <section className="relative hidden w-full overflow-hidden bg-[#5b54a0] md:block md:h-[clamp(380px,calc(48svh+120px),600px)]">
-        <Image
-          src="/images/hero/martech banner.jpg"
-          alt={t('imageAlt')}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover md:object-[50%_40%]"
-        />
-      </section>
+      <GraphicBanner
+        src="/images/hero/martech banner.jpg"
+        alt={t('imageAlt')}
+        width={7836}
+        height={3500}
+        backgroundColor="#5C54A1"
+      />
 
       {/* Intro Section */}
       <section className="py-20 px-4 bg-white">

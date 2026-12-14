@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import GraphicBanner from '@/components/sections/GraphicBanner';
 import { createAnonClient } from '@/lib/supabase/anon';
 import { throwSupabaseError } from '@/lib/supabase/errors';
 import { AnimateIn } from '@/components/ui/AnimateIn';
@@ -68,17 +69,13 @@ export default async function ProjectsPage({
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
-      {/* Hero Image Section - Hidden on mobile */}
-      <section className="relative hidden w-full overflow-hidden bg-gray-100 md:block md:h-[clamp(380px,calc(48svh+120px),600px)]">
-        <Image
-          src="/images/hero/project.png"
-          alt={t('imageAlt')}
-          fill
-          sizes="100vw"
-          className="object-cover md:object-[50%_40%]"
-          priority
-        />
-      </section>
+      <GraphicBanner
+        src="/images/hero/project.png"
+        alt={t('imageAlt')}
+        width={3918}
+        height={1750}
+        backgroundColor="#333333"
+      />
 
       {/* Text Section */}
       <section className="py-16 px-4 bg-white">

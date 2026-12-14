@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { AnimateIn } from '@/components/ui/AnimateIn';
+import GraphicBanner from '@/components/sections/GraphicBanner';
 import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
 
 const SITE_URL = getSiteUrl();
@@ -41,18 +41,14 @@ export default async function EcorisPage({
     <div className="bg-white min-h-screen">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
 
-      <section className="-mt-20 w-full overflow-hidden bg-gray-100 pt-20">
-        <div className="relative w-full pb-[56.25%] md:h-[clamp(380px,calc(48svh+120px),600px)] md:pb-0">
-          <Image
-            src="/images/Banner01.png"
-            alt={t('bannerAlt')}
-            fill
-            sizes="100vw"
-            className="object-cover object-center md:object-[50%_40%]"
-            priority
-          />
-        </div>
-      </section>
+      <GraphicBanner
+        src="/images/Banner01.png"
+        alt={t('bannerAlt')}
+        width={1920}
+        height={1080}
+        backgroundColor="#79AFCF"
+        showOnMobile
+      />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 lg:py-20">
         <AnimateIn>

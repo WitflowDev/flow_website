@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
+import GraphicBanner from '@/components/sections/GraphicBanner';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
@@ -52,17 +52,13 @@ export default async function DesignProjectsPage({
     <div>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
 
-      {/* Hero - Hidden on mobile */}
-      <section className="relative hidden w-full overflow-hidden bg-gray-100 md:block md:h-[clamp(380px,calc(48svh+120px),600px)]">
-        <Image
-          src="/images/hero/design.png"
-          alt={t('imageAlt')}
-          fill
-          sizes="100vw"
-          className="object-cover md:object-[50%_40%]"
-          priority
-        />
-      </section>
+      <GraphicBanner
+        src="/images/hero/design.png"
+        alt={t('imageAlt')}
+        width={3918}
+        height={1750}
+        backgroundColor="#5C54A0"
+      />
 
       <section className="py-20 px-4 bg-white">
         <div className="max-w-4xl mx-auto">
