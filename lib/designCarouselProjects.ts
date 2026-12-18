@@ -1,8 +1,7 @@
 import type { CarouselProject } from '@/components/sections/ProjectCarousel';
 
 /**
- * Design hub carousel. The nine brand folders from the content hub
- * use the new WebP covers under /images/projects/<slug>/.
+ * Design hub carousel. New covers live under /images/projects/<slug>/.
  */
 export const designCarouselProjects: CarouselProject[] = [
   { slug: 'zion-creative-artisans', title: 'ZION Creative Artisans', img: '/images/projects/zion-creative-artisans/atelier.webp' },
@@ -16,4 +15,5 @@ export const designCarouselProjects: CarouselProject[] = [
   { slug: 'nature-soul-food', title: 'Nature Soul Food', img: '/images/projects/nature-soul-food/tumb.webp' },
   { slug: 'rocket-booster', title: 'Rocket Booster', img: '/images/projects/rocket-booster/tumb.webp' },
   { slug: 'pizza-lab', title: 'Pizza Lab', img: '/images/projects/pizza-lab/tumb.webp' },
+  { slug: 'ria', title: 'Ria Shopping', img: '/images/projects/ria/01-capa.webp' },
 ];

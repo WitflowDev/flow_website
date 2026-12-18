@@ -63,8 +63,9 @@ function Lightbox({
           alt={image.alt}
           width={image.width}
           height={image.height}
-          sizes="100vw"
+          sizes={`${image.width}px`}
           className="h-auto max-h-[80vh] w-auto max-w-full"
+          style={{ maxWidth: image.width }}
         />
       </div>
     </div>
@@ -114,13 +115,18 @@ export default function ProjectVisuals({ images, galleryLabel, closeLabel }: Pro
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {images.map((image, index) => (
               <li key={image.src} className="min-w-0">
-                <button type="button" className="block w-full max-w-full text-left" onClick={() => setActiveIndex(index)}>
+                <button
+                  type="button"
+                  className="mx-auto block w-full max-w-full text-left"
+                  style={{ maxWidth: image.width }}
+                  onClick={() => setActiveIndex(index)}
+                >
                   <Image
                     src={image.src}
                     alt={image.alt}
                     width={image.width}
                     height={image.height}
-                    sizes="(max-width: 640px) 100vw, 32rem"
+                    sizes={`(max-width: 640px) min(100vw, ${image.width}px), min(32rem, ${image.width}px)`}
                     className="h-auto w-full max-w-full"
                     priority={index === 0}
                   />
