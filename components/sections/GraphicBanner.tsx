@@ -1,7 +1,5 @@
 import Image from 'next/image';
 
-const MAX_HEIGHT_PX = 560;
-
 type GraphicBannerProps = {
   src: string;
   alt: string;
@@ -19,8 +17,6 @@ export default function GraphicBanner({
   backgroundColor,
   showOnMobile = false,
 }: GraphicBannerProps) {
-  const maxWidthPx = Math.floor((MAX_HEIGHT_PX * width) / height);
-
   return (
     <section
       className={showOnMobile ? 'w-full' : 'hidden w-full md:block'}
@@ -32,9 +28,8 @@ export default function GraphicBanner({
         width={width}
         height={height}
         priority
-        sizes={`(max-width: ${maxWidthPx}px) 100vw, ${maxWidthPx}px`}
-        className="mx-auto block h-auto w-full object-contain"
-        style={{ maxWidth: maxWidthPx, width: '100%', height: 'auto' }}
+        sizes="100vw"
+        className="block h-auto w-full max-w-none"
       />
     </section>
   );

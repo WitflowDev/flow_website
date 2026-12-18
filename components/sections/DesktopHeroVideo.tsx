@@ -5,8 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 type DesktopHeroVideoProps = {
   src: string;
   poster: string;
-  /** Homepage only: shorter desktop frame so the title and CTAs stay above the fold. */
-  compact?: boolean;
 };
 
 function scheduleVideoLoad(enable: () => void) {
@@ -19,7 +17,7 @@ function scheduleVideoLoad(enable: () => void) {
   return () => window.clearTimeout(timeoutId);
 }
 
-export default function DesktopHeroVideo({ src, poster, compact = false }: DesktopHeroVideoProps) {
+export default function DesktopHeroVideo({ src, poster }: DesktopHeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [loadVideo, setLoadVideo] = useState(false);
   const [playingSrc, setPlayingSrc] = useState<string | null>(null);
@@ -48,20 +46,14 @@ export default function DesktopHeroVideo({ src, poster, compact = false }: Deskt
 
   return (
     <section className="relative w-full max-w-full overflow-hidden bg-gray-900">
-      <div
-        className={
-          compact
-            ? 'relative w-full pb-[56.25%] md:h-[clamp(260px,38svh,390px)] md:pb-0'
-            : 'relative w-full pb-[56.25%] md:h-[clamp(460px,calc(56svh+120px),660px)] md:pb-0'
-        }
-      >
+      <div className="relative aspect-[3918/1750] w-full">
         {/* eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the LCP frame is not rewritten */}
         <img
           src={poster}
           alt=""
           fetchPriority="high"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-center md:object-[50%_38%]"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
         {loadVideo ? (
           <video
@@ -72,7 +64,7 @@ export default function DesktopHeroVideo({ src, poster, compact = false }: Deskt
             playsInline
             preload="metadata"
             poster={poster}
-            className={`absolute inset-0 h-full w-full object-cover object-center md:object-[50%_38%] ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
+            className={`absolute inset-0 h-full w-full object-cover object-center ${showVideoFrame ? 'opacity-100' : 'opacity-0'}`}
           >
             <source src={src} type="video/mp4" />
           </video>
