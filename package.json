@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "browserslist": [
-    "defaults and supports es6-module"
+    "defaults and supports es6-module",
+    "ios_saf >= 15"
   ],
   "scripts": {
     "dev": "next dev --turbopack",

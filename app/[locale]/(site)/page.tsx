@@ -15,17 +15,21 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'home' });
 
   const titles: Record<string, string> = {
-    pt: 'Agência Criativa em Faro — Design, Marketing & Audiovisual',
-    en: 'Creative Agency in Faro — Design, Marketing & Audiovisual',
-    fr: 'Agence Créative à Faro — Design, Marketing & Audiovisuel',
+    pt: 'Agência Criativa e MarTech em Portugal',
+    en: 'Creative, Video & MarTech Agency Portugal',
+    fr: 'Agence Créative, Vidéo & MarTech Portugal',
+  };
+  const descriptions: Record<string, string> = {
+    pt: 'Agência criativa e MarTech em Faro e Lisboa desde 2019. Design, marketing digital, audiovisual, animação 2D/3D, websites e IA para Portugal e UE.',
+    en: 'Creative and MarTech agency in Faro and Lisbon since 2019. Branding, digital marketing, video, 2D/3D animation, web and AI across Portugal and the EU.',
+    fr: 'Agence créative et MarTech à Faro et Lisbonne depuis 2019. Design, marketing digital, vidéo, animation 2D/3D, sites web et IA au Portugal et dans l\'UE.',
   };
 
   return getPageMetadata(locale, {
     title: titles[locale] || titles.pt,
-    description: t('hero.description'),
+    description: descriptions[locale] || descriptions.pt,
     path: '',
     keywords: ['agência criativa Faro', 'design gráfico', 'marketing digital', 'produção audiovisual', 'animação 2D 3D', 'branding', 'motion graphics', 'MarTech', 'Inteligência Artificial'],
   });
@@ -62,7 +66,7 @@ export default async function HomePage({
                     src="/images/about_us_creativo.png"
                     alt={t('team.imageAlt')}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    sizes="(max-width: 1024px) calc(100vw - 2rem), 616px"
                     className="object-contain"
                   />
                 </div>
@@ -139,7 +143,7 @@ export default async function HomePage({
                   src="/images/martech.jpg"
                   alt="MarTech & AI"
                   fill
-                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  sizes="(max-width: 1024px) calc(100vw - 2rem), 616px"
                   className="object-cover"
                 />
               </div>

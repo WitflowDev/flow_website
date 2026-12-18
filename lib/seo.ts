@@ -12,9 +12,9 @@ const OPEN_GRAPH_LOCALES: Record<string, string> = {
 };
 
 const descriptions: Record<string, string> = {
-  pt: 'A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Trabalha em Portugal e na União Europeia nas áreas de Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e Soluções de IA.',
-  en: 'Flow Productions is a creative and MarTech/AI agency founded in 2019, with teams in Faro and Lisbon. It works in Portugal and the European Union across Design, Digital Marketing, Audiovisual, 2D/3D Animation, Websites, MarTech and AI Solutions.',
-  fr: 'Flow Productions est une agence créative et MarTech/IA fondée en 2019, avec des équipes à Faro et à Lisbonne. Elle travaille au Portugal et dans l\'Union européenne dans le Design, le Marketing Digital, l\'Audiovisuel, l\'Animation 2D/3D, les Sites web, le MarTech et les Solutions d\'IA.',
+  pt: 'Agência criativa e MarTech em Faro e Lisboa desde 2019. Design, marketing digital, audiovisual, animação 2D/3D, websites e IA para Portugal e UE.',
+  en: 'Creative and MarTech agency in Faro and Lisbon since 2019. Branding, digital marketing, video, 2D/3D animation, web and AI across Portugal and the EU.',
+  fr: 'Agence créative et MarTech à Faro et Lisbonne depuis 2019. Design, marketing digital, vidéo, animation 2D/3D, sites web et IA au Portugal et dans l\'UE.',
 };
 
 const disambiguatingDescriptions: Record<string, string> = {
@@ -181,8 +181,9 @@ export function getPageMetadata(locale: string, options: PageMetadataOptions = {
   const baseKeywords = ['design', 'marketing digital', 'audiovisual', 'animação', 'agência criativa', 'Faro', 'Portugal', 'flow productions'];
   const keywords = pageKeywords && pageKeywords.length > 0 ? [...pageKeywords, ...baseKeywords] : baseKeywords;
 
+  const documentTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   const resolvedTitle = title
-    ? { absolute: `${title} | ${SITE_NAME}` }
+    ? { absolute: documentTitle }
     : { default: SITE_NAME, template: `%s | ${SITE_NAME}` };
 
   return {
@@ -203,9 +204,9 @@ export function getPageMetadata(locale: string, options: PageMetadataOptions = {
       locale: openGraphLocale(locale),
       url: canonicalUrl,
       siteName: SITE_NAME,
-      title: title || SITE_NAME,
+      title: documentTitle,
       description,
-      images: [{ url: absoluteImage, width: 1200, height: 630, alt: title || SITE_NAME }],
+      images: [{ url: absoluteImage, width: 1200, height: 630, alt: documentTitle }],
       ...(type === 'article' && publishedTime ? { publishedTime } : {}),
       ...(type === 'article' && modifiedTime ? { modifiedTime } : {}),
     },
@@ -213,7 +214,7 @@ export function getPageMetadata(locale: string, options: PageMetadataOptions = {
       card: 'summary_large_image',
       site: '@flowproductions',
       creator: '@flowproductions',
-      title: title || SITE_NAME,
+      title: documentTitle,
       description,
       images: [absoluteImage],
     },

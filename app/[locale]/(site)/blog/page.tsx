@@ -19,14 +19,14 @@ export async function generateMetadata({
   const { locale } = await params;
   setRequestLocale(locale);
   const titles: Record<string, string> = {
-    pt: 'Blog — Artigos sobre Design, Marketing e Criatividade',
-    en: 'Blog — Articles on Design, Marketing & Creativity',
-    fr: 'Blog — Articles sur le Design, Marketing et Créativité',
+    pt: 'Blog de Design, Marketing e Vídeo',
+    en: 'Design, Marketing and Video Articles',
+    fr: 'Articles Design, Marketing et Vidéo',
   };
   const descs: Record<string, string> = {
-    pt: 'Lê os artigos da Flow Productions sobre design, marketing digital, audiovisual, animação e criatividade. Insights e tendências do setor criativo.',
-    en: 'Read Flow Productions articles on design, digital marketing, audiovisual, animation and creativity. Insights and trends from the creative industry.',
-    fr: 'Lisez les articles de Flow Productions sur le design, marketing digital, audiovisuel, animation et créativité.',
+    pt: 'Artigos da Flow sobre design, marketing digital, audiovisual, animação e criatividade. Ideias e tendências do setor para marcas em Portugal e na UE.',
+    en: 'Flow articles on design, digital marketing, video, animation and creativity. Ideas and industry trends for brands across Portugal and the EU.',
+    fr: 'Articles Flow sur le design, le marketing digital, la vidéo, l\'animation et la créativité. Idées et tendances pour les marques au Portugal et dans l\'UE.',
   };
   return getPageMetadata(locale, {
     title: titles[locale] || titles.pt,

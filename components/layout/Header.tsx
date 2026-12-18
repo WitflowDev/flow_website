@@ -25,7 +25,7 @@ export default function Header({ locale }: { locale: string }) {
                 alt=""
                 width={160}
                 height={40}
-                sizes="160px"
+                sizes="(max-width: 639px) 42vw, 160px"
                 className="h-10 w-auto max-w-[42vw] sm:max-w-none"
               />
             </Link>

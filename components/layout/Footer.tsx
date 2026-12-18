@@ -61,8 +61,8 @@ export default async function Footer({ locale }: { locale: string }) {
                 <Image
                   src="/awards/top5-pme-2025-selo.webp"
                   alt={t('top5Award2025Alt')}
-                  width={400}
-                  height={400}
+                  width={192}
+                  height={192}
                   sizes="(max-width: 767px) 80px, 96px"
                   className="h-20 w-auto md:h-24"
                 />
@@ -77,8 +77,8 @@ export default async function Footer({ locale }: { locale: string }) {
                 <Image
                   src="/awards/top5-pme-2026-selo.webp"
                   alt={t('top5AwardAlt')}
-                  width={400}
-                  height={400}
+                  width={192}
+                  height={192}
                   sizes="(max-width: 767px) 80px, 96px"
                   className="h-20 w-auto md:h-24"
                 />
