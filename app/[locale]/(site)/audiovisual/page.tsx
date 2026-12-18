@@ -6,7 +6,8 @@ import MultiSlideCarousel from '@/components/sections/MultiSlideCarousel';
 import YoutubeHero from '@/components/sections/YoutubeHero';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
-import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, videoObjectJsonLd } from '@/lib/seo';
+import CitabilityBlock from '@/components/aeo/CitabilityBlock';
+import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, videoObjectJsonLd, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 
 const SITE_URL = getSiteUrl();
@@ -75,7 +76,7 @@ export default async function AudiovisualProjectsPage({
     url: pageUrl,
     serviceType: getCategoryServiceType('audiovisual'),
   });
-  const faqSchema = faqJsonLd(getCategorySchemaFaqs('audiovisual', locale));
+  const faqSchema = faqJsonLd(getCategorySchemaFaqs('audiovisual', locale), `${pageUrl}#faq`);
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
     { name: t('metaTitle'), url: pageUrl },
@@ -91,7 +92,23 @@ export default async function AudiovisualProjectsPage({
 
   return (
     <div className="overflow-x-clip max-w-full">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema, videoSchema]) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            serviceSchema,
+            faqSchema,
+            breadcrumbSchema,
+            videoSchema,
+            webPageJsonLd({
+              name: t('title'),
+              description: t('description'),
+              url: pageUrl,
+              locale,
+            }),
+          ]),
+        }}
+      />
 
       <YoutubeHero 
         videoId={SHOWREEL_VIDEO_ID}
@@ -100,6 +117,8 @@ export default async function AudiovisualProjectsPage({
         titleAccent={t('titleAccent')}
         description={t('description')}
       />
+
+      <CitabilityBlock locale={locale} page="audiovisual" />
 
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="mx-auto max-w-3xl">

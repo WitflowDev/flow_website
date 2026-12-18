@@ -5,7 +5,8 @@ import ServicesGrid from '@/components/sections/ServicesGrid';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import DesktopHeroVideo from '@/components/sections/DesktopHeroVideo';
 import { AnimateIn } from '@/components/ui/AnimateIn';
-import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import CitabilityBlock from '@/components/aeo/CitabilityBlock';
+import { getPageMetadata, breadcrumbJsonLd, jsonLdScript, getSiteUrl, webPageJsonLd } from '@/lib/seo';
 
 const SITE_URL = getSiteUrl();
 
@@ -81,7 +82,20 @@ export default async function ServicesPage({
         href="/images/hero/services-poster.webp"
         fetchPriority="high"
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            breadcrumbSchema,
+            webPageJsonLd({
+              name: t('title'),
+              description: t('intro'),
+              url: `${SITE_URL}/${locale}/servicos`,
+              locale,
+            }),
+          ]),
+        }}
+      />
       <DesktopHeroVideo src="/videos/hero/services.mp4" poster="/images/hero/services-poster.webp" />
 
       {/* Content Section */}
@@ -94,9 +108,16 @@ export default async function ServicesPage({
             <h1 className="text-4xl md:text-6xl font-bold text-center mb-6">
               {t('title')}
             </h1>
-            <p className="text-lg text-gray-700 text-center max-w-3xl mx-auto mb-16">
+            <p className="text-lg text-gray-700 text-center max-w-3xl mx-auto mb-10">
               {t('intro')}
             </p>
+          </AnimateIn>
+        </div>
+      </section>
+      <CitabilityBlock locale={locale} page="servicos" />
+      <section className="bg-white px-4 pb-16">
+        <div className="max-w-7xl mx-auto">
+          <AnimateIn>
             <h2 className="text-2xl md:text-3xl font-bold text-center mb-12">
               {t('whatWeOffer')}
             </h2>

@@ -7,7 +7,8 @@ import HomeHeroVideo from '@/components/sections/HomeHeroVideo';
 import HomeBelowFoldSections from '@/components/sections/HomeBelowFoldSections';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import ServicesPreview from '@/components/sections/ServicesPreview';
-import { faqJsonLd, getPageMetadata, jsonLdScript } from '@/lib/seo';
+import CitabilityBlock from '@/components/aeo/CitabilityBlock';
+import { faqJsonLd, getPageMetadata, getSiteUrl, jsonLdScript, webPageJsonLd } from '@/lib/seo';
 
 export async function generateMetadata({
   params,
@@ -39,6 +40,7 @@ export default async function HomePage({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'home' });
   const faqs = t.raw('faqs.items') as Array<{ question: string; answer: string }>;
+  const pageUrl = `${getSiteUrl()}/${locale}`;
 
   return (
     <div>
@@ -48,8 +50,22 @@ export default async function HomePage({
         href="/images/hero/home-poster.webp"
         fetchPriority="high"
       />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqJsonLd(faqs)) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            faqJsonLd(faqs, `${pageUrl}#faq`),
+            webPageJsonLd({
+              name: t('hero.title'),
+              description: t('hero.description'),
+              url: pageUrl,
+              locale,
+            }),
+          ]),
+        }}
+      />
       <HomeHeroVideo />
+      <CitabilityBlock locale={locale} page="home" />
 
       {/* Team Section - "Somos Flow" */}
       <section className="py-20 px-4 bg-white">

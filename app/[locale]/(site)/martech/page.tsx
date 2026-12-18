@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import GraphicBanner from '@/components/sections/GraphicBanner';
 import { Link } from '@/i18n/routing';
-import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import CitabilityBlock from '@/components/aeo/CitabilityBlock';
+import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 import MartechDiagnostic from '@/components/martech/MartechDiagnostic';
 import ScrollToDiagnostic from '@/components/martech/ScrollToDiagnostic';
@@ -48,7 +49,7 @@ export default async function MartechPage({
   const howWeWorkSteps = t.raw('howWeWork.steps') as Array<{ title: string; description: string }>;
   const faqs = t.raw('faqs.items') as Array<{ question: string; answer: string }>;
 
-  const faqSchema = faqJsonLd(faqs);
+  const faqSchema = faqJsonLd(faqs, `${SITE_URL}/${locale}/martech#faq`);
 
   const servicesData = [
     { key: 'aeo', hasDescription: false, slug: 'aeo-seo-geo' },
@@ -61,8 +62,21 @@ export default async function MartechPage({
 
   return (
     <div className="bg-white">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(faqSchema) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            breadcrumbSchema,
+            faqSchema,
+            webPageJsonLd({
+              name: t('hero.title'),
+              description: t('metaDescription'),
+              url: `${SITE_URL}/${locale}/martech`,
+              locale,
+            }),
+          ]),
+        }}
+      />
 
       <GraphicBanner
         src="/images/hero/martech banner.jpg"
@@ -88,7 +102,11 @@ export default async function MartechPage({
               </p>
             </div>
           </AnimateIn>
-
+        </div>
+      </section>
+      <CitabilityBlock locale={locale} page="martech" />
+      <section className="px-4 pb-20 bg-white">
+        <div className="max-w-4xl mx-auto text-center md:text-left">
           <AnimateIn delay={0.1}>
             <h2 className="text-2xl md:text-3xl font-bold mb-6">{t('intro.title')}</h2>
             <p className="text-xl text-[#5b54a0] font-medium mb-8">{t('intro.description')}</p>

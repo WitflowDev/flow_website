@@ -5,7 +5,8 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
-import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl } from '@/lib/seo';
+import CitabilityBlock from '@/components/aeo/CitabilityBlock';
+import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 
 const SITE_URL = getSiteUrl();
@@ -59,7 +60,6 @@ export default async function MarketingProjectsPage({
     url: pageUrl,
     serviceType: getCategoryServiceType('marketing'),
   });
-  const faqSchema = faqJsonLd(getCategorySchemaFaqs('marketing', locale));
   const breadcrumbSchema = breadcrumbJsonLd([
     { name: 'Flow Productions', url: `${SITE_URL}/${locale}` },
     { name: t('metaTitle'), url: pageUrl },
@@ -67,7 +67,22 @@ export default async function MarketingProjectsPage({
 
   return (
     <div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript([serviceSchema, faqSchema, breadcrumbSchema]) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdScript([
+            serviceSchema,
+            faqJsonLd(getCategorySchemaFaqs('marketing', locale), `${pageUrl}#faq`),
+            breadcrumbSchema,
+            webPageJsonLd({
+              name: t('title'),
+              description: t('metaDescription'),
+              url: pageUrl,
+              locale,
+            }),
+          ]),
+        }}
+      />
 
       <GraphicBanner
         src="/images/hero/marketing.png"
@@ -101,6 +116,8 @@ export default async function MarketingProjectsPage({
           </AnimateIn>
         </div>
       </section>
+
+      <CitabilityBlock locale={locale} page="marketing" />
 
       <section className="bg-white pb-4">
         <div className="px-4 pb-2 text-center">
