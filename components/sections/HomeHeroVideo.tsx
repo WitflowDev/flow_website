@@ -1,17 +1,8 @@
 'use client';
 
-import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import ScrollNavButton from '@/components/ui/ScrollNavButton';
 import DesktopHeroVideo from '@/components/sections/DesktopHeroVideo';
-import { Link } from '@/i18n/routing';
-import { CLIENT_LOGOS } from '@/lib/clientLogos';
-
-const TRUST_LOGO_SLUGS = ['fujifilm', 'ualg', 'vilamoura', 'indasa', 'greencolab', 'ccdr'] as const;
-const trustLogos = TRUST_LOGO_SLUGS.flatMap((slug) => {
-  const logo = CLIENT_LOGOS.find((item) => item.slug === slug);
-  return logo ? [logo] : [];
-});
 
 const primaryBtnClass =
   'inline-flex min-h-11 items-center justify-center rounded-full bg-[#5b54a0] px-8 py-3 font-medium text-white transition-colors hover:bg-[#4a4480]';
@@ -42,26 +33,6 @@ export default function HomeHeroVideo() {
               {t('ctaSecondary')}
             </ScrollNavButton>
           </div>
-          <Link
-            href="/projetos"
-            className="mt-6 block border-t border-gray-100 pt-4 pr-16 text-gray-600 transition-colors hover:text-black md:pr-0"
-          >
-            <p className="text-xs tracking-wide">{t('trust')}</p>
-            <ul className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-              {trustLogos.map((logo) => (
-                <li key={logo.slug} className="relative h-8 w-[4.5rem]">
-                  <Image
-                    src={logo.src}
-                    alt={logo.name}
-                    fill
-                    sizes="72px"
-                    loading="lazy"
-                    className="object-contain opacity-80"
-                  />
-                </li>
-              ))}
-            </ul>
-          </Link>
         </div>
       </section>
     </>
