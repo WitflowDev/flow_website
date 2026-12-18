@@ -41,11 +41,13 @@ export function galleryAlt(image: ProjectGalleryImage, locale: string): string {
 }
 
 /**
- * Wide campaign banners in a multi-image gallery.
- * Needs enough pixels to fill the 1024px project column without upscaling.
+ * Landscape photos wide enough to take their own row.
+ * Includes panoramas such as Witfy screens and the ZION atelier,
+ * plus other wide shots such as the Witfy stage and ZION cards.
+ * A 4:3 pair like Dom José stays side by side.
  * Narrow crops such as the 546px Ria shop window stay in the normal grid.
  */
-export function isFullWidthPanorama(image: { width: number; height: number }): boolean {
+export function isWideGalleryRow(image: { width: number; height: number }): boolean {
   if (image.height <= 0) return false;
-  return image.width >= 1000 && image.width / image.height >= 1.9;
+  return image.width >= 1000 && image.width / image.height >= 1.39;
 }

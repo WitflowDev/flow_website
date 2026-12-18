@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useDialogA11y } from '@/components/a11y/useDialogA11y';
-import { isFullWidthPanorama, type ProjectGalleryLayout } from '@/lib/projectGallery';
+import { isWideGalleryRow, type ProjectGalleryLayout } from '@/lib/projectGallery';
 
 export type ProjectVisual = {
   src: string;
@@ -297,6 +297,11 @@ function UrlegfixGallery({
   );
 }
 
+function groupClassName(count: number): string {
+  if (count === 3) return 'grid grid-cols-1 gap-4 lg:grid-cols-3';
+  return 'grid grid-cols-1 gap-4 sm:grid-cols-2';
+}
+
 function DefaultGalleryList({
   images,
   onOpen,
@@ -304,23 +309,57 @@ function DefaultGalleryList({
   images: IndexedImage[];
   onOpen: (index: number) => void;
 }) {
+  const rows: Array<{ type: 'full'; item: IndexedImage } | { type: 'group'; items: IndexedImage[] }> = [];
+  let group: IndexedImage[] = [];
+  const flush = () => {
+    if (group.length === 0) return;
+    rows.push({ type: 'group', items: group });
+    group = [];
+  };
+
+  for (const item of images) {
+    if (isWideGalleryRow(item.image)) {
+      flush();
+      rows.push({ type: 'full', item });
+    } else {
+      group.push(item);
+    }
+  }
+  flush();
+
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {images.map((item) => {
-        const panoramic = isFullWidthPanorama(item.image);
-        return (
-          <li key={item.image.src} className={panoramic ? 'col-span-full min-w-0' : 'min-w-0'}>
+    <div className="flex flex-col gap-4">
+      {rows.map((row) => {
+        if (row.type === 'full' || row.items.length === 1) {
+          const item = row.type === 'full' ? row.item : row.items[0];
+          return (
             <GalleryImageButton
+              key={item.image.src}
               item={item}
               onOpen={onOpen}
               priority={item.index === 0}
-              sizes={naturalSizes(item.image, panoramic ? '64rem' : '32rem')}
-              className="mx-auto block w-full max-w-full text-left"
+              sizes={naturalSizes(item.image, '64rem')}
+              className="mx-auto block w-full text-left"
             />
-          </li>
+          );
+        }
+        return (
+          <ul key={row.items[0].image.src} className={groupClassName(row.items.length)}>
+            {row.items.map((item) => (
+              <li key={item.image.src} className="min-w-0">
+                <GalleryImageButton
+                  item={item}
+                  onOpen={onOpen}
+                  priority={item.index === 0}
+                  sizes={naturalSizes(item.image, row.items.length === 3 ? '22rem' : '32rem')}
+                  className="mx-auto block w-full max-w-full text-left"
+                />
+              </li>
+            ))}
+          </ul>
         );
       })}
-    </ul>
+    </div>
   );
 }
 
