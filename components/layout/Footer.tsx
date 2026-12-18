@@ -35,7 +35,7 @@ export default async function Footer({ locale }: { locale: string }) {
 
   return (
     <footer className="bg-white border-t border-gray-200">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div className="max-w-7xl mx-auto px-4 pb-24 pt-16 sm:px-6 md:pb-16 lg:px-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
 
           {/* Column 1 - Logo */}
