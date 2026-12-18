@@ -44,13 +44,14 @@ export default function SGAChatWidget() {
         onClick={open}
         aria-label="Abrir assistente Flowi - Strategic Growth Advisor"
         aria-expanded={isOpen}
-        className={`fixed bottom-6 right-6 z-[9999] flex h-16 w-16 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#5b54a0] focus:ring-offset-2 overflow-hidden border-[3px] border-white ${mobileMenuOpen ? 'invisible pointer-events-none' : ''}`}
+        className={`fixed right-4 z-[9999] flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#5b54a0] focus:ring-offset-2 bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-6 md:right-6 md:h-16 md:w-16 md:border-[3px] ${mobileMenuOpen ? 'invisible pointer-events-none' : ''}`}
       >
         <Image
           src="/images/flowi-avatar.png"
           alt="Flowi"
           width={64}
           height={64}
+          sizes="64px"
           className="h-full w-full object-cover"
         />
       </button>
