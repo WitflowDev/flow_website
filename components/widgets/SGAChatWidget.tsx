@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useLocale } from 'next-intl';
 import { trackEvent } from '@/lib/analytics';
 import Image from 'next/image';
 import { registerSgaChatConsumer } from '@/lib/openSgaChat';
@@ -9,7 +10,22 @@ import { useDialogA11y } from '@/components/a11y/useDialogA11y';
 
 const SGA_URL = 'https://sga.flowproductions.pt/';
 
+const CHAT_LABELS = {
+  pt: 'Falar com a Flowi',
+  en: 'Ask Flowi',
+  fr: 'Parler à Flowi',
+} as const;
+
+function chatLabel(locale: string): string {
+  if (locale === 'pt' || locale === 'en' || locale === 'fr') {
+    return CHAT_LABELS[locale];
+  }
+  return CHAT_LABELS.pt;
+}
+
 export default function SGAChatWidget() {
+  const locale = useLocale();
+  const label = chatLabel(locale);
   const [isOpen, setIsOpen] = useState(false);
   const isOpenRef = useRef(false);
   const [diagnosticContext, setDiagnosticContext] = useState<Record<string, unknown> | null>(null);
@@ -39,22 +55,33 @@ export default function SGAChatWidget() {
   return (
     <>
       {/* Floating bubble — hidden when mobile menu is open */}
-      <button
-        type="button"
-        onClick={open}
-        aria-label="Abrir assistente Flowi - Strategic Growth Advisor"
-        aria-expanded={isOpen}
-        className={`fixed right-4 z-[9999] flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#5b54a0] focus:ring-offset-2 bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-6 md:right-6 md:h-16 md:w-16 md:border-[3px] ${mobileMenuOpen ? 'invisible pointer-events-none' : ''}`}
+      <div
+        className={`group fixed right-4 z-[9999] bottom-[max(1rem,env(safe-area-inset-bottom))] md:bottom-6 md:right-6 ${mobileMenuOpen ? 'invisible pointer-events-none' : ''}`}
       >
-        <Image
-          src="/images/flowi-avatar.png"
-          alt="Flowi"
-          width={64}
-          height={64}
-          sizes="64px"
-          className="h-full w-full object-cover"
-        />
-      </button>
+        <button
+          type="button"
+          onClick={open}
+          aria-label={label}
+          aria-expanded={isOpen}
+          className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border-2 border-white shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#5b54a0] focus-visible:ring-offset-2 md:h-16 md:w-16 md:border-[3px]"
+        >
+          <Image
+            src="/images/flowi-avatar.png"
+            alt=""
+            width={64}
+            height={64}
+            sizes="64px"
+            className="h-full w-full object-cover"
+          />
+        </button>
+        <span
+          role="tooltip"
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full right-0 mb-2 hidden whitespace-nowrap rounded-full bg-black/90 px-3 py-1.5 text-xs font-medium text-white shadow-md [@media(hover:hover)]:group-hover:block group-has-[:focus-visible]:block"
+        >
+          {label}
+        </span>
+      </div>
 
       {/* Panel with iframe — only mounted when open for performance */}
       {isOpen && (
