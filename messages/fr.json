@@ -190,8 +190,8 @@
     }
   },
   "services": {
-    "metaTitle": "Services - Flow Productions",
-    "metaDescription": "Services Flow Productions à Faro et Lisbonne : Design, Marketing Digital, Audiovisuel, Animation 2D/3D, Sites web, MarTech et solutions d'IA pour les marques au Portugal et dans l'Union européenne.",
+    "metaTitle": "Services Design, Marketing et Vidéo",
+    "metaDescription": "Services de design, marketing, vidéo et animation à Faro et Lisbonne. Sites web, MarTech et IA pour les marques au Portugal et dans l'UE.",
     "pageLabel": "Comment nous coulons",
     "title": "Nos services",
     "whatWeOffer": "Que propose Flow Productions ?",
@@ -260,8 +260,8 @@
     }
   },
   "about": {
-    "metaTitle": "À Propos - Flow Productions",
-    "metaDescription": "Flow Productions est une agence créative et MarTech/IA fondée en 2019, avec des équipes à Faro et à Lisbonne. Design, Marketing Digital, Audiovisuel, Animation, Sites web et Intelligence Artificielle au Portugal et dans l'UE.",
+    "metaTitle": "Agence Créative à Faro et Lisbonne",
+    "metaDescription": "Agence créative et MarTech fondée en 2019, avec des équipes à Faro et Lisbonne. Design, marketing, vidéo, animation, sites web et IA au Portugal.",
     "imageAlt": "Équipe de Flow Productions, agence créative et MarTech fondée en 2019 à Faro et Lisbonne",
     "history": {
       "label": "NOTRE HISTOIRE",
@@ -305,8 +305,8 @@
     }
   },
   "projects": {
-    "metaTitle": "Projets - Flow Productions",
-    "metaDescription": "Explorez nos projets de Design, Marketing, Audiovisuel et Animation",
+    "metaTitle": "Projets Design, Vidéo et Marque",
+    "metaDescription": "Projets de design, marketing, vidéo et animation par Flow. Marques, films et campagnes réalisés au Portugal pour des clients au Portugal et dans l'UE.",
     "pageLabel": "TRAVAUX QUI PARLENT D'EUX-MÊMES",
     "title": "Projets",
     "titleHighlight": "Flow",
@@ -316,8 +316,8 @@
     "videoLabel": "Vidéo"
   },
   "blog": {
-    "metaTitle": "Blog Flow - Flow Productions",
-    "metaDescription": "Articles et insights sur la créativité, le design et le marketing",
+    "metaTitle": "Articles Design, Marketing et Vidéo",
+    "metaDescription": "Articles Flow sur le design, le marketing digital, la vidéo, l'animation et la créativité. Idées et tendances pour les marques au Portugal et dans l'UE.",
     "contentLanguageNotice": "Cet article n'est disponible qu'en portugais.",
     "contentComingSoon": "Contenu à venir.",
     "youMayAlsoLike": "Vous aimerez aussi",
@@ -339,8 +339,8 @@
     "credit": "Produit par Flow Productions."
   },
   "contact": {
-    "metaTitle": "Contact - Flow Productions",
-    "metaDescription": "Contactez-nous",
+    "metaTitle": "Contacter le Studio à Faro",
+    "metaDescription": "Contactez Flow Productions à Faro et Lisbonne. Nous sommes prêts pour le prochain projet de design, marketing, vidéo, animation, site ou IA.",
     "label": "CONTACTEZ-NOUS",
     "title": "Faisons couler vos projets",
     "titleHighlight": "ensemble?",
@@ -377,8 +377,8 @@
     "closeGallery": "Fermer"
   },
   "animacao": {
-    "metaTitle": "Animation 2D et Motion Graphics",
-    "metaDescription": "Flow Productions — animation 2D, 3D et motion graphics au Portugal. Nous créons des animations explicatives, des pièces pour les réseaux sociaux et des campagnes institutionnelles qui captivent les audiences.",
+    "metaTitle": "Animation 2D, 3D et Motion Graphics",
+    "metaDescription": "Animation 2D, 3D et motion graphics au Portugal. Films explicatifs, pièces sociales et campagnes pour les marques, depuis Faro et Lisbonne.",
     "label": "QUAND L'IMAGINATION PREND MOUVEMENT",
     "title": "Flow",
     "titleAccent": "Animation",
@@ -388,8 +388,8 @@
     "carouselTitle": "Animations Promotionnelles"
   },
   "audiovisual": {
-    "metaTitle": "Production Audiovisuelle et Photographie",
-    "metaDescription": "Flow Productions — production audiovisuelle, vidéo publicitaire et photographie professionnelle au Portugal. Nous transformons les moments en récits percutants pour les marques et les événements.",
+    "metaTitle": "Production Audiovisuelle et Photo",
+    "metaDescription": "Production vidéo, films publicitaires et photographie au Portugal. Nous filmons marques et événements depuis Faro et Lisbonne, pour l'UE.",
     "label": "DES HISTOIRES QUI SE VOIENT, SE RESSENTENT ET RESTENT EN MÉMOIRE",
     "title": "Flow",
     "titleAccent": "Audiovisuel",
@@ -403,7 +403,7 @@
   },
   "design": {
     "metaTitle": "Design Graphique et Identité Visuelle",
-    "metaDescription": "Flow Productions — design graphique, branding, identité visuelle et création de logos au Portugal. Nous donnons un visage aux marques avec créativité et intention.",
+    "metaDescription": "Design graphique, branding et identité visuelle au Portugal. Logos, sites web et systèmes visuels pour les marques à Faro, Lisbonne et dans l'UE.",
     "label": "LÀ OÙ LES IDÉES PRENNENT FORME",
     "title": "Flow",
     "titleHighlight": "Design",
@@ -424,8 +424,8 @@
     "imageAlt": "Flow Productions Projets Sociaux"
   },
   "marketing": {
-    "metaTitle": "Marketing Digital et Gestion des Réseaux Sociaux",
-    "metaDescription": "Flow Productions — marketing digital, gestion des réseaux sociaux et content writing au Portugal. Stratégies personnalisées qui connectent marques et personnes avec intention.",
+    "metaTitle": "Marketing Digital et Réseaux Sociaux",
+    "metaDescription": "Marketing digital et gestion des réseaux sociaux au Portugal. Stratégies et contenus qui rapprochent marques et personnes, depuis Faro et Lisbonne.",
     "pageLabel": "STRATÉGIE ET CRÉATIVITÉ POUR FAIRE AVANCER LES MARQUES",
     "title": "Flow",
     "titleHighlight": "Marketing",
@@ -453,8 +453,8 @@
     "error": "Erreur lors de l'abonnement. Veuillez réessayer."
   },
   "martech": {
-    "metaTitle": "MarTech - Technologie au Service du Marketing",
-    "metaDescription": "Nous organisons la maison du marketing: données, automatisations et rapports. Du site web aux campagnes, tout parle le même langage.",
+    "metaTitle": "MarTech et IA pour le Marketing",
+    "metaDescription": "MarTech et intelligence artificielle pour le marketing au Portugal. Données, automatisation et sites web alignés, depuis Faro et Lisbonne.",
     "imageAlt": "Systèmes MarTech et intelligence artificielle de Flow Productions pour les marques à Faro et Lisbonne",
     "hero": {
       "label": "MARTECH",

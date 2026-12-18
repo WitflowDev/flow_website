@@ -190,8 +190,8 @@
     }
   },
   "services": {
-    "metaTitle": "Serviços - Flow Productions",
-    "metaDescription": "Serviços da Flow Productions em Faro e Lisboa: Design, Marketing Digital, Audiovisual, Animação 2D/3D, Websites, MarTech e soluções de IA para marcas em Portugal e na União Europeia.",
+    "metaTitle": "Serviços de Design, Marketing e Vídeo",
+    "metaDescription": "Serviços de design, marketing, audiovisual e animação em Faro e Lisboa. Websites, MarTech e IA para marcas em Portugal e na União Europeia.",
     "pageLabel": "Como fluímos",
     "title": "Os nossos serviços",
     "whatWeOffer": "O que oferece a Flow Productions?",
@@ -260,8 +260,8 @@
     }
   },
   "about": {
-    "metaTitle": "Sobre Nós - Flow Productions",
-    "metaDescription": "A Flow Productions é uma agência criativa e de MarTech/IA fundada em 2019, com equipas em Faro e Lisboa. Design, Marketing Digital, Audiovisual, Animação, Websites e Inteligência Artificial em Portugal e na UE.",
+    "metaTitle": "Agência Criativa em Faro e Lisboa",
+    "metaDescription": "Agência criativa e MarTech fundada em 2019, com equipas em Faro e Lisboa. Design, marketing, audiovisual, animação, websites e IA em Portugal e na UE.",
     "imageAlt": "Equipa da Flow Productions, agência criativa e de MarTech fundada em 2019 em Faro e Lisboa",
     "history": {
       "label": "A NOSSA HISTÓRIA",
@@ -305,8 +305,8 @@
     }
   },
   "projects": {
-    "metaTitle": "Projetos - Flow Productions",
-    "metaDescription": "Explore os nossos projetos de Design, Marketing, Audiovisual e Animação",
+    "metaTitle": "Projetos de Design, Vídeo e Marca",
+    "metaDescription": "Projetos de design, marketing, audiovisual e animação da Flow. Veja marcas, filmes e peças feitas em Portugal para clientes em Portugal e na UE.",
     "pageLabel": "TRABALHOS QUE FALAM POR SI",
     "title": "Projetos",
     "titleHighlight": "Flow",
@@ -316,8 +316,8 @@
     "videoLabel": "Vídeo"
   },
   "blog": {
-    "metaTitle": "Blog Flow - Flow Productions",
-    "metaDescription": "Artigos e insights sobre criatividade, design e marketing",
+    "metaTitle": "Blog de Design, Marketing e Vídeo",
+    "metaDescription": "Artigos da Flow sobre design, marketing digital, audiovisual, animação e criatividade. Ideias e tendências do setor para marcas em Portugal e na UE.",
     "contentLanguageNotice": null,
     "contentComingSoon": "Conteúdo em breve.",
     "youMayAlsoLike": "Poderá também gostar",
@@ -339,8 +339,8 @@
     "credit": "Produzido pela Flow Productions."
   },
   "contact": {
-    "metaTitle": "Contactos - Flow Productions",
-    "metaDescription": "Entre em contacto connosco",
+    "metaTitle": "Contactos da Agência em Faro",
+    "metaDescription": "Fale com a Flow Productions em Faro e Lisboa. Estamos prontos para o próximo projeto de design, marketing, vídeo, animação, websites ou IA.",
     "label": "CONTACTA-NOS",
     "title": "Vamos pôr os teus projetos",
     "titleHighlight": "a fluir?",
@@ -377,8 +377,8 @@
     "closeGallery": "Fechar"
   },
   "animacao": {
-    "metaTitle": "Animação 2D e Motion Graphics",
-    "metaDescription": "Flow Productions — animação 2D, 3D e motion graphics em Portugal. Criamos animações explicativas, peças para redes sociais e campanhas institucionais que conquistam audiências.",
+    "metaTitle": "Animação 2D, 3D e Motion Graphics",
+    "metaDescription": "Animação 2D, 3D e motion graphics em Portugal. Explicamos produtos e marcas com peças para redes, campanhas e apresentações, desde 2019.",
     "label": "QUANDO A IMAGINAÇÃO GANHA MOVIMENTO",
     "title": "Flow",
     "titleAccent": "Animação",
@@ -389,7 +389,7 @@
   },
   "audiovisual": {
     "metaTitle": "Produção Audiovisual e Fotografia",
-    "metaDescription": "Flow Productions — produção audiovisual, vídeo publicitário e fotografia profissional em Portugal. Transformamos momentos em narrativas com impacto para marcas e eventos.",
+    "metaDescription": "Produção audiovisual, vídeo publicitário e fotografia em Portugal. Filmamos marcas e eventos com equipas em Faro e Lisboa, para Portugal e a UE.",
     "label": "HISTÓRIAS QUE SE VÊEM, SE SENTEM E FICAM NA MEMÓRIA",
     "title": "Flow",
     "titleAccent": "Audiovisual",
@@ -403,7 +403,7 @@
   },
   "design": {
     "metaTitle": "Design Gráfico e Identidade Visual",
-    "metaDescription": "Flow Productions — design gráfico, branding, identidade visual e criação de logótipos em Portugal. Damos rosto às marcas com criatividade e propósito.",
+    "metaDescription": "Design gráfico, branding e identidade visual em Portugal. A Flow cria logótipos, websites e sistemas visuais para marcas em Faro, Lisboa e na UE.",
     "label": "ONDE AS IDEIAS GANHAM FORMA",
     "title": "Flow",
     "titleHighlight": "Design",
@@ -424,8 +424,8 @@
     "imageAlt": "Projetos Sociais Flow Productions"
   },
   "marketing": {
-    "metaTitle": "Marketing Digital e Gestão de Redes Sociais",
-    "metaDescription": "Flow Productions — marketing digital, gestão de redes sociais e content writing em Portugal. Estratégias personalizadas que ligam marcas e pessoas com propósito.",
+    "metaTitle": "Marketing Digital e Redes Sociais",
+    "metaDescription": "Marketing digital e gestão de redes sociais em Portugal. Estratégias e conteúdo que aproximam marcas e pessoas, com equipas em Faro e Lisboa.",
     "pageLabel": "ESTRATÉGIA E CRIATIVIDADE A MOVER MARCAS",
     "title": "Flow",
     "titleHighlight": "Marketing",
@@ -453,8 +453,8 @@
     "error": "Erro ao subscrever. Tente novamente."
   },
   "martech": {
-    "metaTitle": "MarTech - Tecnologia ao Serviço do Marketing",
-    "metaDescription": "Arrumamos a casa do marketing: dados, automações e relatórios. Do website às campanhas, tudo a falar a mesma língua.",
+    "metaTitle": "MarTech e IA para Marketing",
+    "metaDescription": "MarTech e inteligência artificial para marketing em Portugal. Dados, automação e websites alinhados, com equipas em Faro e Lisboa desde 2019.",
     "imageAlt": "Sistemas de MarTech e inteligência artificial da Flow Productions para marcas em Faro e Lisboa",
     "hero": {
       "label": "MARTECH",

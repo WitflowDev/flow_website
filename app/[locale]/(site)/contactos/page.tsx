@@ -12,14 +12,14 @@ export async function generateMetadata({
   const { locale } = await params;
 
   const titles: Record<string, string> = {
-    pt: 'Contactos — Fale Connosco',
-    en: 'Contact — Get in Touch',
-    fr: 'Contact — Contactez-nous',
+    pt: 'Contactos da Agência em Faro',
+    en: 'Contact Our Faro and Lisbon Studio',
+    fr: 'Contacter le Studio à Faro',
   };
   const descs: Record<string, string> = {
-    pt: 'Entre em contacto com a Flow Productions. Estamos em Faro, Portugal — prontos para dar vida ao seu próximo projeto criativo.',
-    en: 'Get in touch with Flow Productions. Based in Faro, Portugal — ready to bring your next creative project to life.',
-    fr: 'Contactez Flow Productions. Basés à Faro, Portugal — prêts à donner vie à votre prochain projet créatif.',
+    pt: 'Fale com a Flow Productions em Faro e Lisboa. Estamos prontos para o próximo projeto de design, marketing, vídeo, animação, websites ou IA.',
+    en: 'Talk to Flow Productions in Faro and Lisbon today. We are ready for the next design, marketing, video, animation, website or AI project.',
+    fr: 'Contactez Flow Productions à Faro et Lisbonne. Nous sommes prêts pour le prochain projet de design, marketing, vidéo, animation, site ou IA.',
   };
 
   return getPageMetadata(locale, {
