@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import { useDialogA11y } from '@/components/a11y/useDialogA11y';
-import type { ProjectGalleryLayout } from '@/lib/projectGallery';
+import { isFullWidthPanorama, type ProjectGalleryLayout } from '@/lib/projectGallery';
 
 export type ProjectVisual = {
   src: string;
@@ -15,16 +15,26 @@ export type ProjectVisual = {
 
 type ProjectVisualsProps = {
   images: ProjectVisual[];
+  slug?: string;
   galleryLabel: string;
   closeLabel: string;
 };
 
 type GalleryMode = 'empty' | 'frame' | 'gallery';
 
+type IndexedImage = {
+  image: ProjectVisual;
+  index: number;
+};
+
 function galleryMode(images: ProjectVisual[]): GalleryMode {
   if (images.length === 0) return 'empty';
   if (images.length === 1 && images[0].layout === 'frame') return 'frame';
   return 'gallery';
+}
+
+function naturalSizes(image: ProjectVisual, desktop: string): string {
+  return `(max-width: 640px) min(100vw, ${image.width}px), min(${desktop}, ${image.width}px)`;
 }
 
 function Lightbox({
@@ -72,7 +82,165 @@ function Lightbox({
   );
 }
 
-export default function ProjectVisuals({ images, galleryLabel, closeLabel }: ProjectVisualsProps) {
+function GalleryImageButton({
+  item,
+  onOpen,
+  priority,
+  sizes,
+  className,
+  width,
+}: {
+  item: IndexedImage;
+  onOpen: (index: number) => void;
+  priority?: boolean;
+  sizes: string;
+  className: string;
+  width?: number;
+}) {
+  const cap = item.image.width;
+  return (
+    <button
+      type="button"
+      className={className}
+      style={width ? { width, maxWidth: '100%' } : { maxWidth: cap }}
+      onClick={() => onOpen(item.index)}
+    >
+      <Image
+        src={item.image.src}
+        alt={item.image.alt}
+        width={item.image.width}
+        height={item.image.height}
+        sizes={sizes}
+        className="h-auto w-full max-w-full"
+        priority={priority}
+      />
+    </button>
+  );
+}
+
+function takeMatch(pool: IndexedImage[], token: string): IndexedImage | null {
+  const found = pool.findIndex((item) => item.image.src.includes(token));
+  if (found === -1) return null;
+  const [item] = pool.splice(found, 1);
+  return item ?? null;
+}
+
+function RiaEditorialGallery({
+  images,
+  galleryLabel,
+  onOpen,
+}: {
+  images: ProjectVisual[];
+  galleryLabel: string;
+  onOpen: (index: number) => void;
+}) {
+  const pool = images.map((image, index) => ({ image, index }));
+  const banner = takeMatch(pool, '/ria/02-banner');
+  const cover = takeMatch(pool, '/ria/01-capa');
+  const trio = [
+    takeMatch(pool, '/ria/05-totem'),
+    takeMatch(pool, '/ria/06-mupi'),
+    takeMatch(pool, '/ria/07-cartaz'),
+  ].filter((item): item is IndexedImage => item !== null);
+  const montra = takeMatch(pool, '/ria/04-montra');
+  const pair = [
+    takeMatch(pool, '/ria/03-painel'),
+    takeMatch(pool, '/ria/08-facebook'),
+  ].filter((item): item is IndexedImage => item !== null);
+
+  return (
+    <div className="w-full max-w-full overflow-x-clip">
+      <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">{galleryLabel}</h2>
+      <div className="flex flex-col gap-4">
+        {banner ? (
+          <GalleryImageButton
+            item={banner}
+            onOpen={onOpen}
+            priority
+            sizes={naturalSizes(banner.image, '64rem')}
+            className="mx-auto block w-full text-left"
+          />
+        ) : null}
+        {cover ? (
+          <GalleryImageButton
+            item={cover}
+            onOpen={onOpen}
+            sizes={naturalSizes(cover.image, `${cover.image.width}px`)}
+            className="mx-auto block w-full text-left"
+          />
+        ) : null}
+        {trio.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {trio.map((item) => (
+              <li key={item.image.src} className="min-w-0">
+                <GalleryImageButton
+                  item={item}
+                  onOpen={onOpen}
+                  sizes={naturalSizes(item.image, '22rem')}
+                  className="mx-auto block w-full text-left"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {montra ? (
+          <GalleryImageButton
+            item={montra}
+            onOpen={onOpen}
+            sizes={naturalSizes(montra.image, `${montra.image.width}px`)}
+            className="mx-auto block w-full text-left"
+          />
+        ) : null}
+        {pair.length > 0 ? (
+          <div className="flex min-w-0 flex-wrap items-center justify-center gap-4 rounded-2xl bg-neutral-50 p-6 sm:p-8">
+            {pair.map((item) => (
+              <GalleryImageButton
+                key={item.image.src}
+                item={item}
+                onOpen={onOpen}
+                sizes={`${item.image.width}px`}
+                className="block min-w-0 max-w-full text-left"
+                width={item.image.width}
+              />
+            ))}
+          </div>
+        ) : null}
+        {pool.length > 0 ? (
+          <DefaultGalleryList images={pool} onOpen={onOpen} />
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function DefaultGalleryList({
+  images,
+  onOpen,
+}: {
+  images: IndexedImage[];
+  onOpen: (index: number) => void;
+}) {
+  return (
+    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {images.map((item) => {
+        const panoramic = isFullWidthPanorama(item.image);
+        return (
+          <li key={item.image.src} className={panoramic ? 'col-span-full min-w-0' : 'min-w-0'}>
+            <GalleryImageButton
+              item={item}
+              onOpen={onOpen}
+              priority={item.index === 0}
+              sizes={naturalSizes(item.image, panoramic ? '64rem' : '32rem')}
+              className="mx-auto block w-full max-w-full text-left"
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export default function ProjectVisuals({ images, slug, galleryLabel, closeLabel }: ProjectVisualsProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const mode = galleryMode(images);
   const active = activeIndex !== null ? images[activeIndex] : null;
@@ -80,6 +248,15 @@ export default function ProjectVisuals({ images, galleryLabel, closeLabel }: Pro
   const lightbox = active ? (
     <Lightbox image={active} label={galleryLabel} closeLabel={closeLabel} onClose={() => setActiveIndex(null)} />
   ) : null;
+
+  if (slug === 'ria' && mode === 'gallery') {
+    return (
+      <>
+        <RiaEditorialGallery images={images} galleryLabel={galleryLabel} onOpen={setActiveIndex} />
+        {lightbox}
+      </>
+    );
+  }
 
   switch (mode) {
     case 'empty':
@@ -112,28 +289,10 @@ export default function ProjectVisuals({ images, galleryLabel, closeLabel }: Pro
       return (
         <div className="w-full max-w-full overflow-x-clip">
           <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">{galleryLabel}</h2>
-          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {images.map((image, index) => (
-              <li key={image.src} className="min-w-0">
-                <button
-                  type="button"
-                  className="mx-auto block w-full max-w-full text-left"
-                  style={{ maxWidth: image.width }}
-                  onClick={() => setActiveIndex(index)}
-                >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={image.width}
-                    height={image.height}
-                    sizes={`(max-width: 640px) min(100vw, ${image.width}px), min(32rem, ${image.width}px)`}
-                    className="h-auto w-full max-w-full"
-                    priority={index === 0}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <DefaultGalleryList
+            images={images.map((image, index) => ({ image, index }))}
+            onOpen={setActiveIndex}
+          />
           {lightbox}
         </div>
       );

@@ -39,3 +39,13 @@ export function readProjectGalleryImages(value: unknown): ProjectGalleryImage[] 
 export function galleryAlt(image: ProjectGalleryImage, locale: string): string {
   return image.alt[locale] || image.alt.pt || image.alt.en || image.alt.fr || '';
 }
+
+/**
+ * Wide campaign banners in a multi-image gallery.
+ * Needs enough pixels to fill the 1024px project column without upscaling.
+ * Narrow crops such as the 546px Ria shop window stay in the normal grid.
+ */
+export function isFullWidthPanorama(image: { width: number; height: number }): boolean {
+  if (image.height <= 0) return false;
+  return image.width >= 1000 && image.width / image.height >= 1.9;
+}
