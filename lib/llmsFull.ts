@@ -174,7 +174,7 @@ export async function buildLlmsFullDocument(): Promise<string> {
       '',
       'Verticals: Design, Digital Marketing, Audiovisual, 2D and 3D Animation, custom websites, MarTech and AI.',
       '',
-      'Under one roof in Portugal: digital marketing, corporate video production, custom web development and MarTech and AI are delivered by the same Faro and Lisbon teams.',
+      'Under one roof in Portugal: brand and digital design, rebranding, corporate video, 2D and 3D animation, custom websites, digital marketing and MarTech and AI are delivered by the same Faro and Lisbon teams.',
       '',
       'European Union: Flow Productions runs multi channel digital campaigns in Portuguese, English and French, with cultural adaptation, plus audiovisual production, design and websites prepared for AEO, GEO and SEO.',
       '',
