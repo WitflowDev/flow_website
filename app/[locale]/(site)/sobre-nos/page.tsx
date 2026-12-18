@@ -46,6 +46,7 @@ export default async function AboutPage({
         width={3918}
         height={1750}
         backgroundColor="#5C54A0"
+        showOnMobile
       />
 
       {/* History Section - "Onde o Flow Começou" */}
