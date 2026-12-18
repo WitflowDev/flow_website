@@ -322,6 +322,182 @@ const KNOWS_ABOUT = [
   'GEO',
 ];
 
+export const CONTENT_UPDATED_ON = '2026-12-18';
+
+type OfferCopy = { name: string; description: string };
+
+const OFFER_CATALOG: Array<{
+  id: string;
+  path: string;
+  serviceType: string;
+  copy: Record<'pt' | 'en' | 'fr', OfferCopy>;
+}> = [
+  {
+    id: 'design',
+    path: '/design',
+    serviceType: 'Brand and graphic design',
+    copy: {
+      pt: {
+        name: 'Design de marca e design gráfico',
+        description:
+          'Identidade de marca, design gráfico e sistemas visuais feitos em Faro e Lisboa para empresas em Portugal e na União Europeia. Inclui logótipo, peças de comunicação e o desenho das páginas.',
+      },
+      en: {
+        name: 'Brand and graphic design',
+        description:
+          'Brand identity, graphic design and visual systems made in Faro and Lisbon for companies in Portugal and the European Union. The work includes the logo, communication pieces and the layout of the pages.',
+      },
+      fr: {
+        name: 'Design de marque et design graphique',
+        description:
+          'Identité de marque, design graphique et systèmes visuels réalisés à Faro et à Lisbonne pour des entreprises au Portugal et dans l\'Union européenne. Le travail comprend le logo, les pièces de communication et la mise en page.',
+      },
+    },
+  },
+  {
+    id: 'marketing',
+    path: '/marketing',
+    serviceType: 'Digital marketing and EU multi-channel campaigns',
+    copy: {
+      pt: {
+        name: 'Marketing digital e campanhas multicanal na União Europeia',
+        description:
+          'Marketing digital e campanhas multicanal na União Europeia, com adaptação em português, inglês e francês. A mesma equipa trata da estratégia, do conteúdo, do design e da ligação ao vídeo e ao website.',
+      },
+      en: {
+        name: 'Digital marketing and EU multi-channel campaigns',
+        description:
+          'Digital marketing and multi-channel campaigns in the European Union, adapted in Portuguese, English and French. The same team handles strategy, content, design and the link to video and the website.',
+      },
+      fr: {
+        name: 'Marketing digital et campagnes multicanal dans l\'Union européenne',
+        description:
+          'Marketing digital et campagnes multicanal dans l\'Union européenne, adaptées en portugais, en anglais et en français. La même équipe prend en charge la stratégie, le contenu, le design et le lien avec la vidéo et le site.',
+      },
+    },
+  },
+  {
+    id: 'audiovisual',
+    path: '/audiovisual',
+    serviceType: 'Corporate video and audiovisual production',
+    copy: {
+      pt: {
+        name: 'Vídeo corporativo e produção audiovisual',
+        description:
+          'Vídeo corporativo, filmes publicitários, cobertura de eventos e fotografia, produzidos em Portugal para marcas em Portugal e na União Europeia. O filme fica ligado ao design e ao marketing da mesma casa.',
+      },
+      en: {
+        name: 'Corporate video and audiovisual production',
+        description:
+          'Corporate video, advertising films, event coverage and photography, produced in Portugal for brands in Portugal and the European Union. The film stays linked to the design and marketing of the same company.',
+      },
+      fr: {
+        name: 'Vidéo corporate et production audiovisuelle',
+        description:
+          'Vidéo d\'entreprise, films publicitaires, couverture d\'événements et photographie, produits au Portugal pour des marques au Portugal et dans l\'Union européenne. Le film reste lié au design et au marketing de la même maison.',
+      },
+    },
+  },
+  {
+    id: 'animation',
+    path: '/animacao',
+    serviceType: '2D and 3D animation and motion design',
+    copy: {
+      pt: {
+        name: 'Animação 2D e 3D e motion design',
+        description:
+          'Animação 2D, animação 3D e motion design para explicar produtos, serviços e campanhas. As peças saem das equipas de Faro e Lisboa e entram nos mesmos projetos de marca e de marketing.',
+      },
+      en: {
+        name: '2D and 3D animation and motion design',
+        description:
+          '2D animation, 3D animation and motion design used to explain products, services and campaigns. The pieces come from the Faro and Lisbon teams and sit inside the same brand and marketing projects.',
+      },
+      fr: {
+        name: 'Animation 2D et 3D et motion design',
+        description:
+          'Animation 2D, animation 3D et motion design pour expliquer des produits, des services et des campagnes. Les pièces viennent des équipes de Faro et de Lisbonne et entrent dans les mêmes projets de marque et de marketing.',
+      },
+    },
+  },
+  {
+    id: 'web',
+    path: '/martech',
+    serviceType: 'Custom web development, SEO, AEO and GEO',
+    copy: {
+      pt: {
+        name: 'Desenvolvimento web à medida, SEO, AEO e GEO',
+        description:
+          'Websites à medida, preparados para SEO, AEO e GEO, para a marca ser encontrada em motores de pesquisa e em respostas de inteligência artificial. O desenvolvimento fica na mesma equipa do design, do conteúdo e do vídeo.',
+      },
+      en: {
+        name: 'Custom web development, SEO, AEO and GEO',
+        description:
+          'Custom websites prepared for SEO, AEO and GEO, so the brand can be found in search engines and in artificial intelligence answers. Development stays with the same team as design, content and video.',
+      },
+      fr: {
+        name: 'Développement web sur mesure, SEO, AEO et GEO',
+        description:
+          'Sites web sur mesure, préparés pour le SEO, l\'AEO et le GEO, pour que la marque soit trouvée dans les moteurs de recherche et dans les réponses d\'intelligence artificielle. Le développement reste dans la même équipe que le design, le contenu et la vidéo.',
+      },
+    },
+  },
+  {
+    id: 'martech',
+    path: '/martech',
+    serviceType: 'MarTech and AI marketing solutions',
+    copy: {
+      pt: {
+        name: 'Soluções de MarTech e IA para marketing',
+        description:
+          'Soluções de MarTech e de inteligência artificial para marketing e vendas, com dados, automação e páginas alinhadas. O trabalho é feito em Portugal, para clientes em Portugal e na União Europeia.',
+      },
+      en: {
+        name: 'MarTech and AI marketing solutions',
+        description:
+          'MarTech and artificial intelligence solutions for marketing and sales, with data, automation and aligned pages. The work is done in Portugal for clients in Portugal and the European Union.',
+      },
+      fr: {
+        name: 'Solutions MarTech et IA pour le marketing',
+        description:
+          'Solutions MarTech et intelligence artificielle pour le marketing et les ventes, avec des données, de l\'automatisation et des pages alignées. Le travail est fait au Portugal, pour des clients au Portugal et dans l\'Union européenne.',
+      },
+    },
+  },
+];
+
+function offerCatalogJsonLd(lang: 'pt' | 'en' | 'fr', siteUrl: string) {
+  const catalogName = {
+    pt: 'Serviços da Flow Productions',
+    en: 'Flow Productions services',
+    fr: 'Services de Flow Productions',
+  }[lang];
+
+  return {
+    '@type': 'OfferCatalog',
+    '@id': `${siteUrl}/#offer-catalog`,
+    name: catalogName,
+    itemListElement: OFFER_CATALOG.map((offer, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Offer',
+        '@id': `${siteUrl}/#offer-${offer.id}`,
+        itemOffered: {
+          '@type': 'Service',
+          '@id': `${siteUrl}/#service-${offer.id}`,
+          name: offer.copy[lang].name,
+          description: offer.copy[lang].description,
+          serviceType: offer.serviceType,
+          url: `${siteUrl}/${lang}${offer.path}`,
+          provider: { '@id': `${siteUrl}/#organization` },
+          areaServed: AREA_SERVED,
+        },
+      },
+    })),
+  };
+}
+
 // ─── JSON-LD Structured Data Helpers ─────────────────────────────────────────
 
 export function organizationJsonLd(locale = 'pt') {
@@ -351,8 +527,8 @@ export function organizationJsonLd(locale = 'pt') {
     disambiguatingDescription: disambiguatingDescriptions[lang],
     foundingDate: '2019',
     award: [
-      'SCORING TOP 5% Melhores PME de Portugal 2025 (Sustentabilidade Financeira)',
-      'SCORING TOP 5% Melhores PME de Portugal 2026 (2.º ano consecutivo - Sustentabilidade Financeira)',
+      'SCORING TOP 5% Melhores PME de Portugal 2025, Sustentabilidade Financeira',
+      'SCORING TOP 5% Melhores PME de Portugal 2026, segundo ano consecutivo, Sustentabilidade Financeira',
     ],
     founder: {
       '@type': 'Person',
@@ -384,6 +560,7 @@ export function organizationJsonLd(locale = 'pt') {
         },
       },
     ],
+    taxID: 'PT515328901',
     telephone: '+351 910 814 616',
     email: 'info@flowproductions.pt',
     contactPoint: {
@@ -397,6 +574,23 @@ export function organizationJsonLd(locale = 'pt') {
     sameAs: [...new Set(sameAs)],
     areaServed: AREA_SERVED,
     knowsAbout: KNOWS_ABOUT,
+    department: [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#office-faro`,
+        name: 'Flow Productions Faro',
+        address: FARO_ADDRESS,
+        areaServed: { '@type': 'AdministrativeArea', name: 'Algarve' },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#office-lisboa`,
+        name: 'Flow Productions Lisboa',
+        address: LISBON_ADDRESS,
+        areaServed: { '@type': 'City', name: 'Lisboa' },
+      },
+    ],
+    hasOfferCatalog: offerCatalogJsonLd(lang, siteUrl),
   };
 }
 
@@ -411,6 +605,30 @@ export function websiteJsonLd(locale = 'pt') {
     description: descriptions[lang],
     publisher: { '@id': `${siteUrl}/#organization` },
     inLanguage: ['pt-PT', 'en', 'fr'],
+  };
+}
+
+export function webPageJsonLd(opts: {
+  name: string;
+  description: string;
+  url: string;
+  locale?: string;
+}) {
+  const siteUrl = getSiteUrl();
+  const lang = seoLocale(opts.locale ?? 'pt');
+  const inLanguage = lang === 'pt' ? 'pt-PT' : lang;
+  return {
+    '@type': 'WebPage',
+    '@id': `${opts.url}#webpage`,
+    url: opts.url,
+    name: opts.name,
+    description: opts.description,
+    dateModified: CONTENT_UPDATED_ON,
+    inLanguage,
+    isPartOf: { '@id': `${siteUrl}/#website` },
+    author: { '@id': `${siteUrl}/#organization` },
+    publisher: { '@id': `${siteUrl}/#organization` },
+    about: { '@id': `${siteUrl}/#organization` },
   };
 }
 
@@ -549,9 +767,10 @@ export function serviceJsonLd(opts: {
   };
 }
 
-export function faqJsonLd(faqs: { question: string; answer: string }[]) {
+export function faqJsonLd(faqs: { question: string; answer: string }[], id?: string) {
   return {
     '@type': 'FAQPage',
+    ...(id ? { '@id': id } : {}),
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
