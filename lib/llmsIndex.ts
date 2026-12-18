@@ -13,7 +13,7 @@ export function buildLlmsIndex(): string {
     '',
     '## One company in Portugal',
     '',
-    'Flow Productions keeps digital marketing, corporate video production, custom web development and MarTech and AI under the same roof in Portugal. The Faro and Lisbon teams work together on brand design, campaigns, films and websites.',
+    'Flow Productions delivers everything under one roof in Portugal: brand and digital design, rebranding, corporate video and 2D/3D animation, custom websites, digital marketing and MarTech and AI. The Faro and Lisbon teams, founded in 2019, do this work together.',
     '',
     '## Multi channel campaigns in the European Union',
     '',

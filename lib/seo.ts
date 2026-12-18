@@ -322,6 +322,7 @@ const KNOWS_ABOUT = [
   'GEO',
 ];
 
+export const CONTENT_PUBLISHED_ON = '2019';
 export const CONTENT_UPDATED_ON = '2026-12-18';
 
 type OfferCopy = { name: string; description: string };
@@ -335,20 +336,20 @@ const OFFER_CATALOG: Array<{
   {
     id: 'design',
     path: '/design',
-    serviceType: 'Brand and graphic design',
+    serviceType: 'Brand and digital design and rebranding',
     copy: {
       pt: {
-        name: 'Design de marca e design gráfico',
+        name: 'Design de marca, design digital e rebranding',
         description:
           'Identidade de marca, design gráfico e sistemas visuais feitos em Faro e Lisboa para empresas em Portugal e na União Europeia. Inclui logótipo, peças de comunicação e o desenho das páginas.',
       },
       en: {
-        name: 'Brand and graphic design',
+        name: 'Brand and digital design and rebranding',
         description:
           'Brand identity, graphic design and visual systems made in Faro and Lisbon for companies in Portugal and the European Union. The work includes the logo, communication pieces and the layout of the pages.',
       },
       fr: {
-        name: 'Design de marque et design graphique',
+        name: 'Design de marque, design digital et rebranding',
         description:
           'Identité de marque, design graphique et systèmes visuels réalisés à Faro et à Lisbonne pour des entreprises au Portugal et dans l\'Union européenne. Le travail comprend le logo, les pièces de communication et la mise en page.',
       },
@@ -466,7 +467,20 @@ const OFFER_CATALOG: Array<{
   },
 ];
 
-function offerCatalogJsonLd(lang: 'pt' | 'en' | 'fr', siteUrl: string) {
+function serviceNodes(lang: 'pt' | 'en' | 'fr', siteUrl: string) {
+  return OFFER_CATALOG.map((offer) => ({
+    '@type': 'Service',
+    '@id': `${siteUrl}/#service-${offer.id}`,
+    name: offer.copy[lang].name,
+    description: offer.copy[lang].description,
+    serviceType: offer.serviceType,
+    url: `${siteUrl}/${lang}${offer.path}`,
+    provider: { '@id': `${siteUrl}/#organization` },
+    areaServed: AREA_SERVED,
+  }));
+}
+
+function offerCatalogNode(lang: 'pt' | 'en' | 'fr', siteUrl: string) {
   const catalogName = {
     pt: 'Serviços da Flow Productions',
     en: 'Flow Productions services',
@@ -480,22 +494,40 @@ function offerCatalogJsonLd(lang: 'pt' | 'en' | 'fr', siteUrl: string) {
     itemListElement: OFFER_CATALOG.map((offer, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      item: {
-        '@type': 'Offer',
-        '@id': `${siteUrl}/#offer-${offer.id}`,
-        itemOffered: {
-          '@type': 'Service',
-          '@id': `${siteUrl}/#service-${offer.id}`,
-          name: offer.copy[lang].name,
-          description: offer.copy[lang].description,
-          serviceType: offer.serviceType,
-          url: `${siteUrl}/${lang}${offer.path}`,
-          provider: { '@id': `${siteUrl}/#organization` },
-          areaServed: AREA_SERVED,
-        },
-      },
+      item: { '@id': `${siteUrl}/#service-${offer.id}` },
     })),
   };
+}
+
+function localBusinessNodes(siteUrl: string) {
+  return [
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${siteUrl}/#local-faro`,
+      name: 'Flow Productions Faro',
+      url: siteUrl,
+      telephone: '+351 910 814 616',
+      parentOrganization: { '@id': `${siteUrl}/#organization` },
+      address: FARO_ADDRESS,
+      areaServed: AREA_SERVED,
+    },
+    {
+      '@type': 'LocalBusiness',
+      '@id': `${siteUrl}/#local-lisboa`,
+      name: 'Flow Productions Lisboa',
+      url: siteUrl,
+      telephone: '+351 910 814 616',
+      parentOrganization: { '@id': `${siteUrl}/#organization` },
+      address: LISBON_ADDRESS,
+      areaServed: AREA_SERVED,
+    },
+  ];
+}
+
+export function aeoGraphNodes(locale = 'pt') {
+  const siteUrl = getSiteUrl();
+  const lang = seoLocale(locale);
+  return [...localBusinessNodes(siteUrl), offerCatalogNode(lang, siteUrl), ...serviceNodes(lang, siteUrl)];
 }
 
 // ─── JSON-LD Structured Data Helpers ─────────────────────────────────────────
@@ -575,22 +607,10 @@ export function organizationJsonLd(locale = 'pt') {
     areaServed: AREA_SERVED,
     knowsAbout: KNOWS_ABOUT,
     department: [
-      {
-        '@type': 'Organization',
-        '@id': `${siteUrl}/#office-faro`,
-        name: 'Flow Productions Faro',
-        address: FARO_ADDRESS,
-        areaServed: { '@type': 'AdministrativeArea', name: 'Algarve' },
-      },
-      {
-        '@type': 'Organization',
-        '@id': `${siteUrl}/#office-lisboa`,
-        name: 'Flow Productions Lisboa',
-        address: LISBON_ADDRESS,
-        areaServed: { '@type': 'City', name: 'Lisboa' },
-      },
+      { '@id': `${siteUrl}/#local-faro` },
+      { '@id': `${siteUrl}/#local-lisboa` },
     ],
-    hasOfferCatalog: offerCatalogJsonLd(lang, siteUrl),
+    hasOfferCatalog: { '@id': `${siteUrl}/#offer-catalog` },
   };
 }
 
@@ -623,6 +643,7 @@ export function webPageJsonLd(opts: {
     url: opts.url,
     name: opts.name,
     description: opts.description,
+    datePublished: CONTENT_PUBLISHED_ON,
     dateModified: CONTENT_UPDATED_ON,
     inLanguage,
     isPartOf: { '@id': `${siteUrl}/#website` },
