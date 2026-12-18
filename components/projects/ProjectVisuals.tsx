@@ -213,6 +213,90 @@ function RiaEditorialGallery({
   );
 }
 
+function StackedGallery({
+  images,
+  galleryLabel,
+  onOpen,
+}: {
+  images: ProjectVisual[];
+  galleryLabel: string;
+  onOpen: (index: number) => void;
+}) {
+  return (
+    <div className="w-full max-w-full overflow-x-clip">
+      <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">{galleryLabel}</h2>
+      <div className="flex flex-col gap-4">
+        {images.map((image, index) => {
+          const item = { image, index };
+          return (
+            <GalleryImageButton
+              key={image.src}
+              item={item}
+              onOpen={onOpen}
+              priority={index === 0}
+              sizes={naturalSizes(image, `${image.width}px`)}
+              className="mx-auto block w-full text-left"
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function UrlegfixGallery({
+  images,
+  galleryLabel,
+  onOpen,
+}: {
+  images: ProjectVisual[];
+  galleryLabel: string;
+  onOpen: (index: number) => void;
+}) {
+  const pool = images.map((image, index) => ({ image, index }));
+  const logo = takeMatch(pool, '/urlegfix/logotipo');
+  const shopWindow = takeMatch(pool, '/urlegfix/montra');
+
+  return (
+    <div className="w-full max-w-full overflow-x-clip">
+      <h2 className="mb-4 text-sm font-bold uppercase tracking-wide text-gray-500">{galleryLabel}</h2>
+      <div className="flex flex-col gap-4">
+        {logo ? (
+          <GalleryImageButton
+            item={logo}
+            onOpen={onOpen}
+            priority
+            sizes={naturalSizes(logo.image, '64rem')}
+            className="mx-auto block w-full text-left"
+          />
+        ) : null}
+        {shopWindow ? (
+          <GalleryImageButton
+            item={shopWindow}
+            onOpen={onOpen}
+            sizes={naturalSizes(shopWindow.image, '64rem')}
+            className="mx-auto block w-full text-left"
+          />
+        ) : null}
+        {pool.length > 0 ? (
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {pool.map((item) => (
+              <li key={item.image.src} className="min-w-0">
+                <GalleryImageButton
+                  item={item}
+                  onOpen={onOpen}
+                  sizes={naturalSizes(item.image, '32rem')}
+                  className="mx-auto block w-full max-w-full text-left"
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function DefaultGalleryList({
   images,
   onOpen,
@@ -249,10 +333,24 @@ export default function ProjectVisuals({ images, slug, galleryLabel, closeLabel 
     <Lightbox image={active} label={galleryLabel} closeLabel={closeLabel} onClose={() => setActiveIndex(null)} />
   ) : null;
 
-  if (slug === 'ria' && mode === 'gallery') {
+  if (mode === 'gallery' && (slug === 'ria' || slug === '100lixo' || slug === 'urlegfix')) {
+    const gallery = (() => {
+      switch (slug) {
+        case 'ria':
+          return <RiaEditorialGallery images={images} galleryLabel={galleryLabel} onOpen={setActiveIndex} />;
+        case '100lixo':
+          return <StackedGallery images={images} galleryLabel={galleryLabel} onOpen={setActiveIndex} />;
+        case 'urlegfix':
+          return <UrlegfixGallery images={images} galleryLabel={galleryLabel} onOpen={setActiveIndex} />;
+        default: {
+          const _never: never = slug;
+          return _never;
+        }
+      }
+    })();
     return (
       <>
-        <RiaEditorialGallery images={images} galleryLabel={galleryLabel} onOpen={setActiveIndex} />
+        {gallery}
         {lightbox}
       </>
     );
