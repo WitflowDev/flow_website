@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { AnimateIn } from '@/components/ui/AnimateIn';
 import GraphicBanner from '@/components/sections/GraphicBanner';
 import { Link } from '@/i18n/routing';
-import CitabilityBlock from '@/components/aeo/CitabilityBlock';
 import { getPageMetadata, breadcrumbJsonLd, faqJsonLd, jsonLdScript, getSiteUrl, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 import MartechDiagnostic from '@/components/martech/MartechDiagnostic';
@@ -104,7 +103,6 @@ export default async function MartechPage({
           </AnimateIn>
         </div>
       </section>
-      <CitabilityBlock locale={locale} page="martech" />
       <section className="px-4 pb-20 bg-white">
         <div className="max-w-4xl mx-auto text-center md:text-left">
           <AnimateIn delay={0.1}>

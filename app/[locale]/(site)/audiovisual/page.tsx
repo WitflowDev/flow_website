@@ -6,7 +6,6 @@ import MultiSlideCarousel from '@/components/sections/MultiSlideCarousel';
 import YoutubeHero from '@/components/sections/YoutubeHero';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
-import CitabilityBlock from '@/components/aeo/CitabilityBlock';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, videoObjectJsonLd, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 
@@ -117,8 +116,6 @@ export default async function AudiovisualProjectsPage({
         titleAccent={t('titleAccent')}
         description={t('description')}
       />
-
-      <CitabilityBlock locale={locale} page="audiovisual" />
 
       <section className="bg-white px-4 py-12 md:py-16">
         <div className="mx-auto max-w-3xl">
