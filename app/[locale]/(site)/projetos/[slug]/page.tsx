@@ -278,6 +278,7 @@ export default async function ProjectDetailPage({
           {galleryImages.length > 0 ? (
             <ProjectVisuals
               images={galleryImages}
+              slug={ptSlug}
               galleryLabel={t('gallery')}
               closeLabel={t('closeGallery')}
             />
