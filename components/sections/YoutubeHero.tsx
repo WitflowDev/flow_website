@@ -19,8 +19,8 @@ interface Props {
   description?: string;
 }
 
-const playerShellClass =
-  'pointer-events-none absolute inset-0 [&_iframe]:pointer-events-none [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0';
+const playerFrameClass =
+  'absolute inset-0 overflow-hidden [container-type:size] [&_iframe]:pointer-events-none [&_iframe]:!absolute [&_iframe]:!left-1/2 [&_iframe]:!top-1/2 [&_iframe]:!block [&_iframe]:!max-h-none [&_iframe]:!max-w-none [&_iframe]:!-translate-x-1/2 [&_iframe]:!-translate-y-1/2 [&_iframe]:!border-0 [&_iframe]:![width:max(100cqw,calc(100cqh*16/9))] [&_iframe]:![height:max(100cqh,calc(100cqw*9/16))]';
 
 const driveVideoClass =
   'pointer-events-none absolute inset-0 h-full w-full object-cover object-center';
@@ -165,9 +165,8 @@ export default function YoutubeHero({
         </div>
       )}
 
-      <div className="mx-auto w-full md:max-w-[min(100%,calc((58svh+120px)*16_/_9))]">
-      <div ref={containerRef} className="relative w-full overflow-hidden pb-[56.25%]">
-          <div className="absolute inset-0 overflow-hidden">
+      <div ref={containerRef} className="relative w-full overflow-hidden pb-[56.25%] md:h-[clamp(460px,calc(56svh+120px),660px)] md:pb-0">
+          <div className={playerFrameClass}>
             {poster ? (
               // eslint-disable-next-line @next/next/no-img-element -- same URL as the video poster so the first frame is not rewritten
               <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover object-center" />
@@ -190,7 +189,7 @@ export default function YoutubeHero({
                 ) : (
                   <div
                     ref={playerMountRef}
-                    className={playerShellClass}
+                    className="absolute inset-0"
                     aria-label={title || 'Hero video'}
                   />
                 )}
@@ -203,7 +202,6 @@ export default function YoutubeHero({
 
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-black via-black/70 to-transparent pointer-events-none hidden lg:block" />
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
-        </div>
       </div>
     </section>
   );
