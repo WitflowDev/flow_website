@@ -7,7 +7,6 @@ import HomeHeroVideo from '@/components/sections/HomeHeroVideo';
 import HomeBelowFoldSections from '@/components/sections/HomeBelowFoldSections';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import ServicesPreview from '@/components/sections/ServicesPreview';
-import CitabilityBlock from '@/components/aeo/CitabilityBlock';
 import { faqJsonLd, getPageMetadata, getSiteUrl, jsonLdScript, webPageJsonLd } from '@/lib/seo';
 
 export async function generateMetadata({
@@ -65,7 +64,6 @@ export default async function HomePage({
         }}
       />
       <HomeHeroVideo />
-      <CitabilityBlock locale={locale} page="home" />
 
       {/* Team Section - "Somos Flow" */}
       <section className="py-20 px-4 bg-white">

@@ -5,7 +5,6 @@ import { AnimateIn } from '@/components/ui/AnimateIn';
 import ProjectCarousel from '@/components/sections/ProjectCarousel';
 import ClientLogosCarousel from '@/components/sections/ClientLogosCarousel';
 import { getCategorySchemaFaqs, getCategoryServiceType } from '@/lib/categoryPageSchemas';
-import CitabilityBlock from '@/components/aeo/CitabilityBlock';
 import { getPageMetadata, serviceJsonLd, faqJsonLd, breadcrumbJsonLd, jsonLdScript, getSiteUrl, webPageJsonLd } from '@/lib/seo';
 import RelatedWork from '@/components/sections/RelatedWork';
 
@@ -116,8 +115,6 @@ export default async function MarketingProjectsPage({
           </AnimateIn>
         </div>
       </section>
-
-      <CitabilityBlock locale={locale} page="marketing" />
 
       <section className="bg-white pb-4">
         <div className="px-4 pb-2 text-center">
