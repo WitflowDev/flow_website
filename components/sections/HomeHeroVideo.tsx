@@ -14,7 +14,7 @@ export default function HomeHeroVideo() {
 
   return (
     <>
-      <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.webp" compact />
+      <DesktopHeroVideo src="/videos/hero/home.mp4" poster="/images/hero/home-poster.webp" />
 
       <section className="bg-white px-4 pb-6 pt-2 md:pb-4 md:pt-1">
         <div className="max-w-4xl mx-auto text-center">
