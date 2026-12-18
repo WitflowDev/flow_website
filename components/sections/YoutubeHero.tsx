@@ -144,27 +144,6 @@ export default function YoutubeHero({
 
   return (
     <section className="relative w-full max-w-full overflow-hidden bg-gray-900">
-      {hasOverlayText && (
-        <div className="relative z-10 bg-white px-4 py-16 text-center lg:absolute lg:inset-0 lg:z-10 lg:flex lg:flex-col lg:justify-center lg:bg-transparent lg:px-12 lg:py-0 lg:text-left xl:px-20">
-          <div className="mx-auto max-w-4xl lg:mx-0 lg:max-w-3xl">
-            {label && (
-              <p className="mb-4 text-xs uppercase tracking-widest text-gray-600 lg:text-white/60">{label}</p>
-            )}
-            {title && (
-              <h1 className="mb-6 text-3xl font-bold leading-tight text-black sm:text-4xl lg:mb-4 lg:text-5xl lg:text-white xl:text-6xl">
-                {title}{' '}
-                {titleAccent && <span className="text-gray-500 lg:text-white/30">{titleAccent}</span>}
-              </h1>
-            )}
-            {description && (
-              <p className="mx-auto max-w-xl text-base leading-relaxed text-gray-700 lg:mx-0 lg:text-lg lg:text-white/80">
-                {description}
-              </p>
-            )}
-          </div>
-        </div>
-      )}
-
       <div ref={containerRef} className="relative w-full overflow-hidden pb-[56.25%] md:h-[clamp(460px,calc(56svh+120px),660px)] md:pb-0">
           <div className={playerFrameClass}>
             {poster ? (
@@ -203,6 +182,26 @@ export default function YoutubeHero({
           <div className="absolute inset-y-0 left-0 w-2/3 bg-gradient-to-r from-black via-black/70 to-transparent pointer-events-none hidden lg:block" />
           <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black to-transparent pointer-events-none" />
       </div>
+      {hasOverlayText && (
+        <div className="relative z-10 bg-white px-4 py-16 text-center lg:absolute lg:inset-0 lg:z-10 lg:flex lg:flex-col lg:justify-center lg:bg-transparent lg:px-12 lg:py-0 lg:text-left xl:px-20">
+          <div className="mx-auto max-w-4xl lg:mx-0 lg:max-w-3xl">
+            {label && (
+              <p className="mb-4 text-xs uppercase tracking-widest text-gray-600 lg:text-white/60">{label}</p>
+            )}
+            {title && (
+              <h1 className="mb-6 text-3xl font-bold leading-tight text-black sm:text-4xl lg:mb-4 lg:text-5xl lg:text-white xl:text-6xl">
+                {title}{' '}
+                {titleAccent && <span className="text-gray-500 lg:text-white/30">{titleAccent}</span>}
+              </h1>
+            )}
+            {description && (
+              <p className="mx-auto max-w-xl text-base leading-relaxed text-gray-700 lg:mx-0 lg:text-lg lg:text-white/80">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

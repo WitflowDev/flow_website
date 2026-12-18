@@ -58,6 +58,7 @@ export default async function DesignProjectsPage({
         width={3918}
         height={1750}
         backgroundColor="#5C54A0"
+        showOnMobile
       />
 
       <section className="py-20 px-4 bg-white">
